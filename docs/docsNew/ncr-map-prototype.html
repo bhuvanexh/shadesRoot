@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Shades · Delhi</title>
+
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet" />
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+
+<style>
+/* ─────────────────────────────────────────────────────────────
+   UI TOKENS per time of day. Map colours live in JS (PALETTE).
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --font: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --bounce: cubic-bezier(.34,1.56,.64,1);
+  --fade: 1.2s;
+}
+[data-theme="dawn"]  { --ui:#fff6f1; --ink:#4a2438; --soft:#a0677f; --pop:#ff5c8a; --pop-ink:#fff; --edge:#ffd0dc; }
+[data-theme="day"]   { --ui:#ffffff; --ink:#1d2a4a; --soft:#6a7898; --pop:#3d7bff; --pop-ink:#fff; --edge:#d6e4ff; }
+[data-theme="dusk"]  { --ui:#3a2656; --ink:#fff0e6; --soft:#d7b9d9; --pop:#ffa24c; --pop-ink:#3a1a00; --edge:#6a4a8a; }
+[data-theme="night"] { --ui:#141c3f; --ink:#eef1ff; --soft:#8f9ac8; --pop:#ffd166; --pop-ink:#2a1d00; --edge:#2c3870; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font); color: var(--ink); background: #0a0f24; overflow: hidden; -webkit-font-smoothing: antialiased; }
+#map { position: fixed; inset: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
+
+/* chunky "sticker" surface: solid, offset shadow, no blur */
+.card {
+  background: var(--ui);
+  color: var(--ink);
+  border: 2px solid var(--edge);
+  box-shadow: 0 4px 0 var(--edge);
+  transition: background var(--fade) var(--ease), color var(--fade) var(--ease), border-color var(--fade) var(--ease), box-shadow var(--fade) var(--ease);
+}
+
+/* ───── Clock ───── */
+.clock {
+  position: fixed; z-index: 5;
+  top: calc(16px + env(safe-area-inset-top, 0px)); left: 16px;
+  padding: 12px 18px 14px; border-radius: 22px;
+  transform: rotate(-2deg);
+}
+.clock-time { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.clock-time span { font-size: 17px; font-weight: 700; color: var(--soft); margin-left: 3px; }
+.clock-mood { font-size: 16px; font-weight: 700; color: var(--pop); margin-top: 4px; transition: color var(--fade) var(--ease); }
+
+/* ───── Theme dial (top-right) ───── */
+.dial {
+  position: fixed; z-index: 5;
+  top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px;
+  display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+}
+.dial button {
+  width: 40px; height: 40px; border-radius: 50%;
+  font-size: 19px; line-height: 1;
+  transition: transform .35s var(--bounce), background .3s var(--ease);
+}
+.dial button:hover { transform: scale(1.12) rotate(-6deg); }
+.dial button[aria-pressed="true"] { background: var(--pop); }
+
+/* ───── Category row ───── */
+.cats {
+  position: fixed; z-index: 5;
+  left: 16px; right: 76px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 8px;
+  scrollbar-width: none;
+}
+.cats::-webkit-scrollbar { display: none; }
+.cat {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px 8px 10px; border-radius: 999px;
+  font-size: 15px; font-weight: 700;
+  transition: transform .35s var(--bounce), background var(--fade) var(--ease);
+}
+.cat .e { font-size: 18px; }
+.cat:hover { transform: translateY(-2px); }
+.cat[aria-pressed="true"] { background: var(--pop); color: var(--pop-ink); border-color: var(--pop); box-shadow: 0 4px 0 color-mix(in srgb, var(--pop) 60%, #000); }
+
+/* ───── Zoom-out toggle ───── */
+.globe-btn {
+  position: fixed; z-index: 5; right: 16px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  width: 50px; height: 50px; border-radius: 50%;
+  font-size: 24px;
+  transition: transform .4s var(--bounce);
+}
+.globe-btn:hover { transform: rotate(-20deg) scale(1.08); }
+
+/* ───── Event stickers ───── */
+.sticker {
+  --c: #ffd166;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 22px; line-height: 1;
+  background: var(--c);
+  border: 3px solid #fff;
+  box-shadow: 0 5px 0 rgba(0,0,0,.18), 0 10px 22px rgba(0,0,0,.18);
+  cursor: pointer;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform .35s var(--bounce);
+  animation: float 3.6s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.sticker:hover { transform: rotate(0deg) scale(1.22); animation-play-state: paused; }
+@keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+
+.bunch {
+  display: flex; align-items: center; gap: 2px;
+  padding: 5px 12px 5px 6px; border-radius: 999px;
+  background: #fff; color: #1d2a4a;
+  border: 3px solid var(--pop);
+  box-shadow: 0 5px 0 rgba(0,0,0,.18), 0 10px 22px rgba(0,0,0,.2);
+  font-weight: 800; font-size: 15px; cursor: pointer;
+  transition: transform .35s var(--bounce);
+}
+.bunch:hover { transform: scale(1.12) rotate(-3deg); }
+.bunch .e { font-size: 20px; margin-right: -5px; filter: drop-shadow(0 1px 0 #fff); }
+.bunch b { margin-left: 10px; }
+
+/* ───── Locality names ───── */
+.place {
+  font-weight: 800; font-size: 14px; letter-spacing: -0.01em;
+  color: var(--ink);
+  text-shadow: 0 0 6px var(--ui), 0 0 2px var(--ui), 0 0 12px var(--ui);
+  pointer-events: none; white-space: nowrap;
+  opacity: 0; transition: opacity .6s var(--ease), color var(--fade) var(--ease);
+}
+.place.show { opacity: .85; }
+
+/* ───── City pins at globe zoom ───── */
+.city {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px 5px 8px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  transition: opacity .5s var(--ease);
+}
+.city small { font-weight: 600; color: var(--soft); }
+.city.live { border-color: var(--pop); cursor: pointer; }
+.city.live small { color: var(--pop); }
+.city.hide { opacity: 0; pointer-events: none; }
+
+/* ───── Event card ───── */
+.sheet {
+  position: fixed; z-index: 8;
+  right: 16px; bottom: 84px;
+  width: min(360px, calc(100vw - 32px));
+  border-radius: 26px; padding: 20px 22px 22px;
+  transform: translateY(30px) scale(.94); opacity: 0; pointer-events: none;
+  transition: transform .45s var(--bounce), opacity .25s var(--ease), background var(--fade) var(--ease), color var(--fade) var(--ease);
+}
+.sheet.open { transform: none; opacity: 1; pointer-events: auto; }
+.sheet-top { display: flex; align-items: center; gap: 12px; }
+.sheet-emoji {
+  width: 56px; height: 56px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-size: 28px;
+  border: 3px solid #fff; box-shadow: 0 4px 0 rgba(0,0,0,.15);
+  transform: rotate(-8deg);
+}
+.sheet-when { font-size: 15px; font-weight: 700; color: var(--pop); }
+.sheet-where { font-size: 14px; color: var(--soft); font-weight: 500; }
+.sheet h2 { font-size: 27px; line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; margin: 14px 0 8px; }
+.sheet p { margin: 0 0 18px; font-size: 15px; line-height: 1.5; font-weight: 500; opacity: .85; }
+.sheet-row { display: flex; gap: 10px; }
+.sheet-row button {
+  flex: 1; height: 46px; border-radius: 16px; font-weight: 800; font-size: 15px;
+  border: 2px solid var(--edge); box-shadow: 0 3px 0 var(--edge);
+  transition: transform .2s var(--ease);
+}
+.sheet-row button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.sheet-row .go { background: var(--pop); color: var(--pop-ink); border-color: var(--pop); box-shadow: 0 3px 0 color-mix(in srgb, var(--pop) 60%, #000); }
+.x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--soft); }
+
+/* ───── Intro ───── */
+.intro {
+  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center;
+  pointer-events: none; text-align: center; transition: opacity 1.2s var(--ease);
+}
+.intro h1 {
+  margin: 0; font-weight: 800; letter-spacing: -0.04em; line-height: .9;
+  font-size: clamp(44px, 8vw, 104px);
+  color: #fff; -webkit-text-stroke: 0; text-shadow: 0 6px 0 rgba(0,0,0,.15), 0 12px 40px rgba(0,0,0,.35);
+  transform: rotate(-3deg);
+}
+.intro.gone { opacity: 0; }
+
+.toast {
+  position: fixed; z-index: 9; left: 50%; bottom: 90px;
+  padding: 10px 18px; border-radius: 999px; font-weight: 700;
+  transform: translate(-50%, 20px); opacity: 0;
+  transition: transform .35s var(--bounce), opacity .25s var(--ease);
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+.fail {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px;
+  background: #0a0f24; color: #eef1ff; text-align: center;
+}
+.fail h1 { font-size: 34px; margin: 0 0 8px; }
+.fail p { color: #8f9ac8; max-width: 460px; line-height: 1.5; }
+
+.mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right { bottom: 70px; opacity: .55; }
+
+@media (max-width: 720px) {
+  .clock-time { font-size: 34px; }
+  .dial button { width: 36px; height: 36px; font-size: 17px; }
+  .sheet { left: 16px; right: 16px; width: auto; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01s !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div class="intro gone" id="intro"><h1 id="introLine"></h1></div>
+
+<section class="clock card" aria-live="polite">
+  <div class="clock-time" id="time">--:--</div>
+  <div class="clock-mood" id="mood"></div>
+</section>
+
+<nav class="dial card" id="dial" aria-label="Theme">
+  <button data-mode="auto"  aria-label="Follow Delhi time" title="Follow Delhi time" aria-pressed="true">✨</button>
+  <button data-mode="dawn"  aria-label="Morning"  title="Morning"  aria-pressed="false">🌅</button>
+  <button data-mode="day"   aria-label="Day"      title="Day"      aria-pressed="false">☀️</button>
+  <button data-mode="dusk"  aria-label="Evening"  title="Evening"  aria-pressed="false">🌆</button>
+  <button data-mode="night" aria-label="Night"    title="Night"    aria-pressed="false">🌙</button>
+</nav>
+
+<div class="cats" id="cats" role="toolbar" aria-label="What are you into?"></div>
+
+<button class="globe-btn card" id="globeBtn" aria-label="Zoom out to the world" title="Zoom out to the world">🌍</button>
+
+<aside class="sheet card" id="sheet" aria-hidden="true">
+  <button class="x" id="x" aria-label="Close">✕</button>
+  <div class="sheet-top">
+    <div class="sheet-emoji" id="sEmoji"></div>
+    <div>
+      <div class="sheet-when" id="sWhen"></div>
+      <div class="sheet-where" id="sWhere"></div>
+    </div>
+  </div>
+  <h2 id="sTitle"></h2>
+  <p id="sBlurb"></p>
+  <div class="sheet-row">
+    <button id="sSave">I'm in</button>
+    <button class="go" id="sGo">Take me there</button>
+  </div>
+</aside>
+
+<div class="toast card" id="toast"></div>
+
+<script>
+/* ═════════════════════════════════════════════════════════════
+   CONFIG
+   ═════════════════════════════════════════════════════════════ */
+// Reference prototype. No token is committed: open with ?token=pk.xxx once, it is remembered locally.
+const MAPBOX_TOKEN = (() => {
+  const q = new URLSearchParams(location.search).get('token');
+  try { if (q) localStorage.setItem('shades_proto_token', q); return q || localStorage.getItem('shades_proto_token') || ''; }
+  catch { return q || ''; }
+})();
+
+const DELHI = { center: [77.17, 28.585], zoom: 10.6, pitch: 45, bearing: -10 };
+const WORLD = { center: [72, 22], zoom: 1.5, pitch: 0, bearing: 0 };
+
+/* Simple fixed IST bands */
+const bandFor = (h) => h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+
+const COPY = {
+  dawn:  { mood: 'chai o\'clock',   intro: 'Morning, Delhi.' },
+  day:   { mood: 'out and about',   intro: 'Delhi\'s up to something.' },
+  dusk:  { mood: 'golden hour',     intro: 'Plans tonight?' },
+  night: { mood: 'after dark',      intro: 'Delhi\'s still awake.' },
+};
+
+/* Map palettes: land, water, parks, roads, buildings, borders, outside-NCR veil, sky */
+const PALETTE = {
+  dawn: {
+    land: '#ffe6dc', water: '#a9d4ff', park: '#c8efc0', road: '#ffffff', roadMinor: '#fff1ea',
+    building: '#ffcfc0', border: '#e7a9b8', veil: '#ffd9e2', veilOp: .55, ring: '#ff5c8a',
+    fog: { color: '#ffe0d6', 'high-color': '#ffb0c8', 'space-color': '#f8c4d8', 'horizon-blend': .08, 'star-intensity': 0 },
+  },
+  day: {
+    land: '#eef5e3', water: '#86ceff', park: '#bbe7a0', road: '#ffffff', roadMinor: '#f7faef',
+    building: '#dde8cf', border: '#a9bfd8', veil: '#e3ecf7', veilOp: .5, ring: '#3d7bff',
+    fog: { color: '#eaf5ff', 'high-color': '#8fcaff', 'space-color': '#c4e4ff', 'horizon-blend': .06, 'star-intensity': 0 },
+  },
+  dusk: {
+    land: '#4b3572', water: '#2c2766', park: '#5c4a8c', road: '#ff9f6b', roadMinor: '#6d5294',
+    building: '#6a4d90', border: '#8a6fb0', veil: '#1e1236', veilOp: .55, ring: '#ffa24c',
+    fog: { color: '#ff9e8a', 'high-color': '#8c5ad8', 'space-color': '#28164e', 'horizon-blend': .12, 'star-intensity': .25 },
+  },
+  night: {
+    land: '#16204a', water: '#0a1130', park: '#1b2a57', road: '#ffc15e', roadMinor: '#243466',
+    building: '#23326a', border: '#34458a', veil: '#04060f', veilOp: .6, ring: '#ffd166',
+    fog: { color: '#1c2760', 'high-color': '#0c1235', 'space-color': '#03040d', 'horizon-blend': .1, 'star-intensity': .8 },
+  },
+};
+
+const CATS = {
+  music:    { name: 'Music',   e: '🎸', c: '#b9a8ff' },
+  comedy:   { name: 'Comedy',  e: '🎤', c: '#ffb08a' },
+  art:      { name: 'Art',     e: '🎨', c: '#ff9ccb' },
+  tech:     { name: 'Tech',    e: '💻', c: '#8fdcff' },
+  fitness:  { name: 'Move',    e: '🏃', c: '#8ee8b0' },
+  food:     { name: 'Food',    e: '🍜', c: '#ffe08a' },
+  heritage: { name: 'Walks',   e: '🏛️', c: '#e8c9a0' },
+};
+
+const NCR_RING = [
+  [76.84,28.88],[77.05,28.93],[77.22,28.89],[77.40,28.82],[77.52,28.72],
+  [77.56,28.58],[77.49,28.42],[77.36,28.33],[77.20,28.30],[77.02,28.33],
+  [76.90,28.40],[76.82,28.52],[76.80,28.70],[76.84,28.88]
+];
+
+const PLACES = [
+  ['Connaught Place',77.2167,28.6315],['Hauz Khas',77.1943,28.5535],['Khan Market',77.2273,28.6003],
+  ['Lodhi',77.2197,28.5859],['Saket',77.2066,28.5245],['Mehrauli',77.1855,28.5183],
+  ['Chandni Chowk',77.2303,28.6506],['Majnu ka Tilla',77.2270,28.7011],['Karol Bagh',77.1900,28.6519],
+  ['Rajouri Garden',77.1223,28.6415],['Vasant Kunj',77.1590,28.5200],['Shahpur Jat',77.2154,28.5494],
+  ['Nizamuddin',77.2440,28.5910],['GK',77.2375,28.5470],['Okhla',77.2760,28.5355],
+  ['Aerocity',77.1210,28.5485],['Dwarka',77.0460,28.5921],['Cyber Hub',77.0888,28.4950],
+  ['Golf Course Rd',77.1000,28.4520],['Gurugram',77.0650,28.4687],['Noida 18',77.3260,28.5700],
+  ['Film City',77.3180,28.5960],['Indirapuram',77.3700,28.6420],['Faridabad',77.3178,28.4089],
+  ['Mayur Vihar',77.2950,28.6080],['North Campus',77.2100,28.6880],
+];
+
+const EVENTS = [
+  ['Sunday jazz at the Piano Room','music','Piano Man Jazz Club, Safdarjung',77.1970,28.5640,0,'9 PM','A house trio with open-mic sit-ins after 11.'],
+  ['Indie night, three bands','music','Summer House Cafe, Hauz Khas',77.2020,28.5530,0,'8:30 PM','Three Delhi indie acts, 40-minute sets, free before 9.'],
+  ['Qawwali at the dargah','music','Nizamuddin Dargah',77.2415,28.5912,0,'6:30 PM','Thursday qawwali in the courtyard. Get there early.'],
+  ['Lo-fi rooftop session','music','Rooftop, Shahpur Jat',77.2150,28.5490,1,'7 PM','Vinyl-only DJ set with sunset over Siri Fort.'],
+  ['Salsa social','music','Dance studio, Indirapuram',77.3690,28.6410,1,'8 PM','Beginner class at 8, dancing from 9.'],
+  ['Disco till late','music','Worldmark, Aerocity',77.1225,28.5500,1,'10 PM','House and disco until the metro stops.'],
+  ['Open mic, first-timers welcome','comedy','Cafe in Khirki Extension',77.2180,28.5300,0,'8 PM','Five minutes each. Sign up at the door.'],
+  ['Crowd work special','comedy','Akshara Theatre, CP',77.2080,28.6270,1,'7:30 PM','One comic, no script, all audience.'],
+  ['Hinglish stand-up night','comedy','Epicentre, Gurugram',77.0730,28.4530,2,'8 PM','Six comics, mixed Hindi and English sets.'],
+  ['Short films + Q&A','art','India Habitat Centre',77.2250,28.5890,0,'7 PM','Four student shorts, directors in the room.'],
+  ['Life drawing, all levels','art','Studio in Lado Sarai',77.1900,28.5260,1,'11 AM','Bring paper. Charcoal on us.'],
+  ['New South Asian art walk','art','Museum, Saket',77.2170,28.5280,2,'4 PM','A guided hour through the new wing.'],
+  ['Zine-making afternoon','art','Community space, Majnu ka Tilla',77.2275,28.7005,2,'3 PM','Cut, paste, print. Take home a riso copy.'],
+  ['Book swap in the park','art','Nehru Park, Chanakyapuri',77.1850,28.5810,2,'10 AM','Bring one book, leave with another.'],
+  ['AI side-project demos','tech','Coworking, Okhla',77.2740,28.5470,0,'7 PM','Five demos, then pizza.'],
+  ['Design roast night','tech','Cafe, Cyber Hub',77.0890,28.4955,1,'7:30 PM','Bring one screen, get ten honest opinions.'],
+  ['Board game night','tech','Cafe, Noida Sector 18',77.3250,28.5705,0,'7 PM','Catan, Codenames and a box of new ones.'],
+  ['Lodhi Garden 5K','fitness','Lodhi Garden, Gate 1',77.2200,28.5930,1,'6:15 AM','Easy pace, nobody gets left behind. Coffee after.'],
+  ['Sunrise yoga','fitness','Sunder Nursery',77.2440,28.5950,1,'6 AM','Bring a mat. Beginners up front.'],
+  ['Night ride past the monuments','fitness','India Gate lawns',77.2295,28.6129,0,'10:30 PM','A 20 km loop through lit-up Lutyens Delhi.'],
+  ['Aravalli trail run','fitness','Aravalli Biodiversity Park',77.1150,28.4830,2,'6 AM','8 km of dirt trails and a few climbs.'],
+  ['Pickleball social','fitness','Sports complex, Gurugram',77.0660,28.4680,0,'7 PM','Mixed doubles, paddles to borrow.'],
+  ['Old Delhi food walk','food','Jama Masjid, Gate 1',77.2334,28.6507,1,'5:30 PM','Eight stops, from nihari to shahi tukda.'],
+  ['Momo crawl','food','Majnu ka Tilla',77.2268,28.7015,2,'1 PM','Laphing, thukpa and butter tea.'],
+  ['Home bakers market','food','Dilli Haat, INA',77.2090,28.5730,1,'12 PM','Thirty home bakers, one afternoon.'],
+  ['Twelve-seat supper club','food','A home in Vasant Vihar',77.1600,28.5600,0,'8:30 PM','Seven courses at one long table.'],
+  ['Mehrauli ruins walk','heritage','Mehrauli Archaeological Park',77.1860,28.5190,1,'7:30 AM','Tombs, stepwells and stories.'],
+  ['Qutub at golden hour','heritage','Qutub Minar',77.1855,28.5245,0,'5:15 PM','Photo walk as the stone turns orange.'],
+  ['Walled city by night','heritage','Near Red Fort',77.2410,28.6560,0,'9 PM','Old Delhi lanes, lamp-lit.'],
+];
+
+/* ═════════════════════════════════════════════════════════════
+   STATE + HELPERS
+   ═════════════════════════════════════════════════════════════ */
+let map, theme = null, mode = 'auto', activeCat = 'all', zoomedOut = false;
+const $ = (id) => document.getElementById(id);
+const cityEls = [], placeEls = [];
+const markerCache = {}; let markersOnScreen = {};
+
+function ist() {
+  const now = new Date();
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }).format(now)) % 24;
+  const p = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true }).formatToParts(now);
+  const g = (t) => p.find(x => x.type === t)?.value || '';
+  return { hour, hm: `${g('hour')}:${g('minute')}`, ap: g('dayPeriod').toLowerCase() };
+}
+const dayWord = (d) => d === 0 ? 'Today' : d === 1 ? 'Tomorrow' :
+  new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date(Date.now() + d * 864e5));
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function eventData() {
+  return {
+    type: 'FeatureCollection',
+    features: EVENTS.map((e, i) => ({
+      type: 'Feature', id: i,
+      geometry: { type: 'Point', coordinates: [e[3], e[4]] },
+      properties: { i, title: e[0], cat: e[1], where: e[2], day: e[5], time: e[6], blurb: e[7] },
+    })).filter(f => activeCat === 'all' || f.properties.cat === activeCat),
+  };
+}
+
+/* ═════════════════════════════════════════════════════════════
+   CUSTOM MAP STYLE: only land, water, parks, main roads, soft buildings
+   ═════════════════════════════════════════════════════════════ */
+function buildStyle(p) {
+  return {
+    version: 8,
+    glyphs: 'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+    sources: { base: { type: 'vector', url: 'mapbox://mapbox.mapbox-streets-v8' } },
+    layers: [
+      { id: 'land', type: 'background', paint: { 'background-color': p.land } },
+      { id: 'park', type: 'fill', source: 'base', 'source-layer': 'landuse',
+        filter: ['match', ['get', 'class'], ['park', 'grass', 'pitch', 'wood', 'scrub'], true, false],
+        paint: { 'fill-color': p.park, 'fill-opacity': .9 } },
+      { id: 'water', type: 'fill', source: 'base', 'source-layer': 'water', paint: { 'fill-color': p.water } },
+      { id: 'river', type: 'line', source: 'base', 'source-layer': 'waterway', minzoom: 8,
+        paint: { 'line-color': p.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 6] } },
+      { id: 'border', type: 'line', source: 'base', 'source-layer': 'admin', maxzoom: 7,
+        filter: ['==', ['get', 'admin_level'], 0],
+        paint: { 'line-color': p.border, 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': .7 } },
+      { id: 'road-minor', type: 'line', source: 'base', 'source-layer': 'road', minzoom: 12,
+        filter: ['match', ['get', 'class'], ['secondary', 'tertiary'], true, false],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': p.roadMinor, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 16, 6], 'line-opacity': .8 } },
+      { id: 'road-major', type: 'line', source: 'base', 'source-layer': 'road', minzoom: 8,
+        filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': p.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, .6, 12, 2.4, 16, 10], 'line-opacity': .85 } },
+      { id: 'buildings', type: 'fill-extrusion', source: 'base', 'source-layer': 'building', minzoom: 13.5,
+        filter: ['==', ['get', 'extrude'], 'true'],
+        paint: {
+          'fill-extrusion-color': p.building,
+          'fill-extrusion-height': ['*', ['coalesce', ['get', 'height'], 8], .7],
+          'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, .85],
+        } },
+    ],
+  };
+}
+
+function addOverlays(p) {
+  map.addSource('veil', {
+    type: 'geojson',
+    data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [
+      [[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]], [...NCR_RING].reverse(),
+    ] } },
+  });
+  map.addLayer({ id: 'veil', type: 'fill', source: 'veil', paint: { 'fill-color': p.veil, 'fill-opacity': p.veilOp } }, 'buildings');
+
+  map.addSource('ring', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: NCR_RING } } });
+  map.addLayer({ id: 'ring', type: 'line', source: 'ring',
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': p.ring, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.5, 11, 4], 'line-dasharray': [0.1, 2.2] } });
+
+  map.addSource('events', {
+    type: 'geojson', data: eventData(),
+    cluster: true, clusterRadius: 55, clusterMaxZoom: 13,
+    clusterProperties: Object.fromEntries(Object.keys(CATS).map(k => [k, ['+', ['case', ['==', ['get', 'cat'], k], 1, 0]]])),
+  });
+  // invisible layer so the source loads tiles; stickers are HTML
+  map.addLayer({ id: 'events-hit', type: 'circle', source: 'events', paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
+}
+
+function paint(p) {
+  const set = (l, k, v) => map.getLayer(l) && map.setPaintProperty(l, k, v);
+  set('land', 'background-color', p.land);
+  set('park', 'fill-color', p.park);
+  set('water', 'fill-color', p.water);
+  set('river', 'line-color', p.water);
+  set('border', 'line-color', p.border);
+  set('road-minor', 'line-color', p.roadMinor);
+  set('road-major', 'line-color', p.road);
+  set('buildings', 'fill-extrusion-color', p.building);
+  set('veil', 'fill-color', p.veil);
+  set('veil', 'fill-opacity', p.veilOp);
+  set('ring', 'line-color', p.ring);
+  map.setFog(p.fog);
+}
+
+/* ═════════════════════════════════════════════════════════════
+   STICKERS (HTML markers kept in sync with the clustered source)
+   ═════════════════════════════════════════════════════════════ */
+function stickerEl(props) {
+  const cat = CATS[props.cat];
+  const el = document.createElement('button');
+  el.className = 'sticker';
+  el.style.setProperty('--c', cat.c);
+  el.style.setProperty('--rot', `${((props.i * 37) % 21) - 10}deg`);
+  el.style.setProperty('--delay', `${(props.i % 7) * -0.5}s`);
+  el.setAttribute('aria-label', props.title);
+  el.textContent = cat.e;
+  el.addEventListener('click', (ev) => { ev.stopPropagation(); openSheet(props); });
+  return el;
+}
+
+function bunchEl(props, coords) {
+  const top = Object.keys(CATS).map(k => [k, props[k] || 0]).filter(x => x[1] > 0)
+    .sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const el = document.createElement('button');
+  el.className = 'bunch';
+  el.setAttribute('aria-label', `${props.point_count} events here, zoom in`);
+  el.innerHTML = top.map(([k]) => `<span class="e">${CATS[k].e}</span>`).join('') + `<b>${props.point_count}</b>`;
+  el.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    map.getSource('events').getClusterExpansionZoom(props.cluster_id, (err, z) => {
+      if (!err) map.easeTo({ center: coords, zoom: z + .4, duration: 900 });
+    });
+  });
+  return el;
+}
+
+function syncMarkers() {
+  if (!map.getSource('events') || !map.isSourceLoaded('events')) return;
+  const next = {};
+  for (const f of map.querySourceFeatures('events')) {
+    const coords = f.geometry.coordinates;
+    const p = f.properties;
+    const key = p.cluster ? `c${p.cluster_id}-${activeCat}` : `e${p.i}`;
+    if (next[key]) continue;
+    let m = markerCache[key];
+    if (!m) {
+      const el = p.cluster ? bunchEl(p, coords) : stickerEl(p);
+      m = markerCache[key] = new mapboxgl.Marker({ element: el }).setLngLat(coords);
+    }
+    next[key] = m;
+    if (!markersOnScreen[key]) m.addTo(map);
+  }
+  for (const k in markersOnScreen) if (!next[k]) markersOnScreen[k].remove();
+  markersOnScreen = next;
+}
+
+function clearMarkers() {
+  for (const k in markersOnScreen) markersOnScreen[k].remove();
+  markersOnScreen = {};
+  for (const k in markerCache) if (k.startsWith('c')) delete markerCache[k];
+}
+
+/* Place names + world city pins */
+function addLabels() {
+  for (const [name, lng, lat] of PLACES) {
+    const el = document.createElement('div');
+    el.className = 'place'; el.textContent = name;
+    new mapboxgl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map);
+    placeEls.push(el);
+  }
+  const cities = [
+    ['📍 Delhi NCR', 77.21, 28.61, true], ['Mumbai', 72.88, 19.08], ['Bengaluru', 77.59, 12.97],
+    ['Kolkata', 88.36, 22.57], ['Dubai', 55.27, 25.2], ['London', -0.12, 51.5], ['New York', -74, 40.71],
+    ['Singapore', 103.82, 1.35], ['Tokyo', 139.69, 35.69], ['Berlin', 13.4, 52.52],
+  ];
+  for (const [name, lng, lat, live] of cities) {
+    const el = document.createElement('div');
+    el.className = `city card${live ? ' live' : ''}`;
+    el.innerHTML = `${name}<small>${live ? 'live' : 'soon'}</small>`;
+    if (live) el.addEventListener('click', goDelhi);
+    new mapboxgl.Marker({ element: el, anchor: 'bottom' }).setLngLat([lng, lat]).addTo(map);
+    cityEls.push(el);
+  }
+  onZoom();
+}
+
+function onZoom() {
+  const z = map.getZoom();
+  placeEls.forEach(el => el.classList.toggle('show', z >= 11 && z < 15.5));
+  cityEls.forEach(el => el.classList.toggle('hide', z > 4.2));
+  const out = z < 6;
+  if (out !== zoomedOut) {
+    zoomedOut = out;
+    $('globeBtn').textContent = out ? '📍' : '🌍';
+    $('globeBtn').setAttribute('aria-label', out ? 'Back to Delhi' : 'Zoom out to the world');
+    $('globeBtn').title = $('globeBtn').getAttribute('aria-label');
+  }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   THEME + CLOCK
+   ═════════════════════════════════════════════════════════════ */
+function applyTheme(force) {
+  const next = mode === 'auto' ? bandFor(ist().hour) : mode;
+  if (!force && next === theme) return;
+  theme = next;
+  document.documentElement.dataset.theme = theme;
+  if (map && map.isStyleLoaded()) paint(PALETTE[theme]);
+  tick();
+}
+function tick() {
+  const { hm, ap } = ist();
+  $('time').innerHTML = `${hm}<span>${ap}</span>`;
+  $('mood').textContent = mode === 'auto' ? COPY[theme].mood : `${COPY[theme].mood} (preview)`;
+}
+
+/* ═════════════════════════════════════════════════════════════
+   CAMERA, SHEET, CONTROLS
+   ═════════════════════════════════════════════════════════════ */
+function goDelhi(d = 4200) { closeSheet(); map.flyTo({ ...DELHI, duration: typeof d === 'number' ? d : 4200, curve: 1.6, essential: true }); }
+function goWorld() { closeSheet(); map.flyTo({ ...WORLD, duration: 3200, curve: 1.4, essential: true }); }
+
+function openSheet(p) {
+  const cat = CATS[p.cat];
+  $('sEmoji').textContent = cat.e;
+  $('sEmoji').style.background = cat.c;
+  $('sWhen').textContent = `${dayWord(Number(p.day))}, ${p.time}`;
+  $('sWhere').textContent = p.where;
+  $('sTitle').textContent = p.title;
+  $('sBlurb').textContent = p.blurb;
+  $('sheet').classList.add('open');
+  $('sheet').setAttribute('aria-hidden', 'false');
+}
+function closeSheet() {
+  $('sheet').classList.remove('open');
+  $('sheet').setAttribute('aria-hidden', 'true');
+}
+
+function buildCats() {
+  const wrap = $('cats');
+  const add = (key, label, e) => {
+    const b = document.createElement('button');
+    b.className = 'cat card'; b.dataset.k = key;
+    b.setAttribute('aria-pressed', key === activeCat);
+    b.innerHTML = `<span class="e">${e}</span>${label}`;
+    b.addEventListener('click', () => {
+      activeCat = key;
+      wrap.querySelectorAll('.cat').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === key));
+      closeSheet(); clearMarkers();
+      map.getSource('events').setData(eventData());
+    });
+    wrap.appendChild(b);
+  };
+  add('all', 'Everything', '🎉');
+  for (const [k, c] of Object.entries(CATS)) add(k, c.name, c.e);
+}
+
+function wire() {
+  $('dial').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.mode;
+    $('dial').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    applyTheme(true);
+  });
+  $('globeBtn').addEventListener('click', () => zoomedOut ? goDelhi() : goWorld());
+  $('x').addEventListener('click', closeSheet);
+  $('sSave').addEventListener('click', () => toast('Added to your plans 🎉'));
+  $('sGo').addEventListener('click', () => toast('Directions come in the real app'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+}
+
+function playIntro() {
+  $('introLine').textContent = COPY[theme].intro;
+  $('intro').classList.remove('gone');
+  setTimeout(() => { goDelhi(6000); setTimeout(() => $('intro').classList.add('gone'), 2000); }, 1300);
+  try { localStorage.setItem('shades_intro_v4', '1'); } catch {}
+}
+
+function fail(title, msg) {
+  const d = document.createElement('div');
+  d.className = 'fail';
+  d.innerHTML = `<div><h1>${title}</h1><p>${msg}</p></div>`;
+  document.body.appendChild(d);
+}
+
+/* ═════════════════════════════════════════════════════════════
+   BOOT
+   ═════════════════════════════════════════════════════════════ */
+(function boot() {
+  if (typeof mapboxgl === 'undefined') {
+    fail('The map didn\'t load', 'Couldn\'t download Mapbox. Check your connection or ad blocker, and open this file in Chrome or Edge rather than the chat preview.');
+    return;
+  }
+  mapboxgl.accessToken = MAPBOX_TOKEN;
+  theme = mode === 'auto' ? bandFor(ist().hour) : mode;
+  document.documentElement.dataset.theme = theme;
+
+  let seen = false;
+  try { seen = localStorage.getItem('shades_intro_v4') === '1'; } catch {}
+
+  try {
+    map = new mapboxgl.Map({
+      container: 'map',
+      style: buildStyle(PALETTE[theme]),
+      projection: 'globe',
+      ...(seen ? DELHI : WORLD),
+      antialias: true,
+      attributionControl: true,
+    });
+  } catch (err) {
+    fail('The map hit an error', String(err.message || err));
+    return;
+  }
+
+  map.on('error', (e) => console.error('Mapbox:', e?.error?.status, e?.error?.message || e?.error));
+
+  map.on('load', () => {
+    const p = PALETTE[theme];
+    map.setFog(p.fog);
+    addOverlays(p);
+    addLabels();
+    map.on('render', syncMarkers);
+    map.on('zoom', onZoom);
+    map.on('click', closeSheet);
+    if (!seen) playIntro();
+  });
+
+  buildCats();
+  wire();
+  tick();
+  setInterval(() => { applyTheme(false); tick(); }, 15000);
+})();
+</script>
+</body>
+</html>

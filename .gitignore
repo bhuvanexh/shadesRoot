@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────────────────────
+# Root repository — tracks docs/ and root-level files ONLY.
+#
+# backend/ and frontend/ are INDEPENDENT git repositories with
+# their own history and their own .gitignore. They are ignored
+# here on purpose: without this, git would record them as
+# gitlinks (broken submodule pointers) instead of files.
+# Run git commands for their code from inside those folders.
+# ─────────────────────────────────────────────────────────────
+/backend/
+/frontend/
+
+# Dependencies and build output (in case anything lands at root)
+node_modules/
+dist/
+.vite/
+
+# Environment — never commit real secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test / coverage
+coverage/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.idea/
+.vscode/
+*.swp
