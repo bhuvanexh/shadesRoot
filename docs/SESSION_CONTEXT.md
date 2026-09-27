@@ -1,183 +1,165 @@
 # Shades — Session Context & Decisions Log
 
-> Running record of bugs fixed, architectural decisions made, and gotchas discovered
-> during active development. Read this before continuing work in a new session.
+> Running record of bugs fixed, architectural decisions made, and gotchas discovered during
+> active development. **Read this before continuing work in a new session.**
+>
+> **v2 document. Where this doc and v1 disagree, v2 wins.** The globe-specific invariants from
+> v1 are retained under §4 for historical reference, but the globe is removed — do not apply
+> them to new code.
 
 ---
 
-## 1. Bugs Fixed
+## 1. Live Invariants
 
-### 1.1 Login → 500 Internal Server Error (`locationPlaceName` required)
+These apply to current code. Breaking one reintroduces a bug that has already been paid for.
+
+| Rule | Reason |
+|---|---|
+| `User.updateOne()` not `user.save()` for partial updates | `save()` runs full-document validation, which fails for documents missing a field that later became `required`. See §2.1 |
+| Navigate to a **concrete** route after login, never `/` | A chain of index redirects has a window where a guard fires before Redux hydration completes. See §2.2 |
+| `JWT_SECRET` must be ≥ 32 chars and not the placeholder | Enforced at boot in `config/env.js`. A placeholder secret makes every token forgeable by anyone who has read the repo |
+| Only artist search is used from Spotify | `/v1/playlists/*`, `/v1/audio-features/*` and `/v1/recommendations` are blocked for new Client Credentials apps (Nov 2024 / Feb 2026 policy). Do not restore the playlist flow without re-checking |
+| `backend/` and `frontend/` are separate git repos | The root repo tracks `docs/` only and gitignores both. Committing from the root would record them as gitlinks, not files. See §5.1 |
+
+---
+
+## 2. Bugs Fixed (still relevant)
+
+### 2.1 Login → 500 (`locationPlaceName` required)
 
 **File:** `backend/src/modules/auth/auth.service.js`
 
-**Root cause:** `login()` called `user.save()` to stamp `lastSeenAt`. Mongoose's `save()`
-runs full-document validation — every `required` field is checked against the stored document.
-Users created before `locationPlaceName` became a required schema field don't have that field
-in MongoDB, so validation throws `ValidationError`.
+`login()` called `user.save()` to stamp `lastSeenAt`. Mongoose's `save()` validates the whole
+document, so users created before `locationPlaceName` became `required` threw a
+`ValidationError` on every login.
 
-**Fix:** Replaced `user.save()` with `User.updateOne({ _id: user._id }, { $set: { lastSeenAt: now } })`.
-`updateOne` is a surgical write — no document-level validation. Applied the same fix to
-`changePassword()` which had the identical pattern.
+**Fix:** `User.updateOne({ _id }, { $set: { lastSeenAt } })` — a surgical write with no
+document-level validation. The same fix was applied to `changePassword()`.
 
-**Data fix needed (one-time):** Any existing user documents missing `locationPlaceName` should
-be backfilled:
+**Still outstanding:** `uploadAvatar()` in `user.service.js` is the one remaining `user.save()`
+on a User document and carries the same latent failure. Tracked in `ROADMAP.md`.
+
+**Data backfill still not done:**
 ```js
 db.users.updateMany(
   { locationPlaceName: { $exists: false } },
   { $set: { locationPlaceName: "Unknown location" } }
 )
 ```
+The v1 migration `001-location-overhaul.js` handles `locationLabel → locationPlaceName` but has
+no branch for documents missing both. Fold this into the Phase 5 locality migration.
 
----
-
-### 1.2 Login Not Redirecting to `/world`
+### 2.2 Login not redirecting
 
 **File:** `frontend/src/pages/auth/Login.jsx`
 
-**Root cause:** `onSubmit` navigated to `'/'` expecting the router index route to issue a
-second `<Navigate to="/world">`. The two-hop chain (`/` → render ProtectedRoute →
-render OnboardingGate → render MainLayout → mount Outlet → fire index Navigate) is
-fragile. During the intermediate frame at `/`, if OnboardingGate hasn't received fresh
-Redux state yet it can redirect to `/onboarding` even for users who have shades.
+`onSubmit` navigated to `'/'` and relied on the router's index route to issue a second
+`<Navigate>`. During the intermediate frame, a guard that had not yet received fresh Redux
+state could redirect elsewhere.
 
-**Fix:** Both `navigate()` calls in Login now go directly to `'/world'`. `OnboardingGate`
-still acts as the safety net — if the user has no unlocked shades it redirects to
-`/onboarding` regardless.
+**Fix:** navigate directly to the destination. **In v2 that destination is `/`** — which is now
+a real public route rendering the map, not a redirect hop. Honour `?next=` when present.
 
 ---
 
-### 1.3 Globe Sphere (Ocean) Was Black
+## 3. v2 Map Invariants
 
-**File:** `frontend/src/globe/GlobeScene.jsx`, `frontend/src/globe/layers/atmosphereLayer.js`
-
-**Root cause:** `globeImageUrl={null}` with no `globeMaterial` prop leaves Three.js using
-its default dark material. `GLOBE_TOKENS.globeColor` (`#B0B6F9`, periwinkle-300) was
-defined but never wired to the globe.
-
-**Fix:** Created a module-level `THREE.MeshPhongMaterial` (must be module-level, not inside
-a `useMemo` — Three.js materials leak GPU memory if re-instantiated). Passed as
-`globeMaterial={globeMaterial}` to `<Globe>`.
-
-Also changed `backgroundColor` in `ATMOSPHERE_PROPS` from `'rgba(0,0,0,0)'` to `'#F4F5FF'`
-(periwinkle-50). WebGL canvas transparency is driver-dependent and falls back to opaque black
-on some systems; a solid pastel colour is guaranteed safe.
-
----
-
-### 1.4 Cluster Label Pills Flickering / Disappearing
-
-**Files:** `frontend/src/globe/GlobeScene.jsx`, `frontend/src/globe/layers/labelsLayer.js`
-
-**Root cause (flickering):** `labelProps` was built from `buildLabelsProps({ pointsData })`
-where `pointsData` had `labels` in its `useMemo` deps. Every 500 ms the shuffle hook
-ticked, `setLabels` fired, `pointsData` rebuilt, `htmlElementsData` got a new array
-reference → `react-globe.gl` tore down **all** HTML nodes and rebuilt them. The teardown
-gap was the visible flicker.
-
-**Fix:** Introduced `htmlPointsData` — a second memo depending only on `clusters` (NOT
-`labels`). `htmlElementsData` only changes at zoom-level boundaries (when clusters change),
-not on every shuffle tick. Label text is updated via **direct DOM mutation**:
-```js
-// In-place update — no element rebuild
-useEffect(() => {
-  for (const [id, text] of Object.entries(labels)) {
-    const el = labelRefsMap.current.get(id);
-    if (el) updateTextInElement(el, text);  // mutates .lbl-text span
-  }
-}, [labels]);
-```
-
-**Root cause (count showing instead of text):** `htmlElementFactory` (a stable
-`useCallback(fn, [])`) had no access to current labels, so it set initial `textContent`
-to `String(p.count)`. The real text arrived a render cycle later.
-
-**Fix:** Added `labelsRef = useRef({})` that is kept current (`labelsRef.current = labels`)
-on every render. `htmlElementFactory` reads `labelsRef.current[id]` for initial text —
-element is created with correct label immediately.
-
-**Root cause (disappearing at max zoom):** CSS `transform: translate(-50%, -110%)` used a
-percentage vertical offset. At extreme zoom levels the CSS perspective transform scales
-elements to large pixel sizes; `-110%` of a large element pushes it far off screen.
-
-**Fix:** Changed to `transform: translate(-50%, calc(-100% - 12px))` — a fixed pixel gap,
-predictable at any zoom scale. Also raised `htmlAltitude` from `0.04` → `0.08`.
-
----
-
-## 2. Globe Enhancements Added
-
-### 2.1 Faceted Hex Polygon Continent Texture
-
-**Files:** `countriesLayer.js`, `globeTokens.js`
-
-`buildCountriesProps()` now returns both `polygonsData` (solid sage-300 base fill +
-subtle borders) **and** `hexPolygonsData` (same features at H3 resolution 3, sage-500
-at 50% opacity, floating 3px above). Creates the "faceted low-poly" look from PRODUCT.md §2.2.
-
-Requires `hexPolygonGeoJsonGeometry: (d) => d.geometry` because react-globe.gl's hex layer
-expects GeoJSON Geometry objects, not Feature objects.
-
-### 2.2 Country Name Labels
-
-**Files:** `geoLabels.js` (new), `GlobeScene.jsx`
-
-Uses react-globe.gl's native `labelsData` layer (Three.js sprite text) for ~75 country
-names. Key decisions:
-- Centroids computed via `d3-geo`'s `geoCentroid()` — already a dependency
-- Manual overrides for Russia, USA, Canada, Indonesia, Australia (geometric centroid
-  falls in ocean or distant territory for these)
-- Labels hidden when `zoom > 2` to avoid cluttering the cluster view
-- Country IDs in `countries-110m.json` are ISO 3166-1 **numeric** codes (e.g. `840` for USA)
-  stored as numbers — coerce to zero-padded 3-char string for the lookup map
-
-### 2.3 Better Atmosphere
-
-`atmosphereAltitude` raised from `0.15` → `0.22`. Globe sphere now has a faint
-blue-white specular highlight (`#D0D4FF`) via `MeshPhongMaterial.specular`.
-
-### 2.4 Redesigned Label Pills
-
-Three-part structure: `[● shade dot]  [text span]  [count badge]`.
-- Dot colour = shade accent (periwinkle for Music, coral for Cinema, sage for Books…)
-- Count badge uses abbreviated notation (`1.2k`, `4m`)
-- Frosted glass background: `backdrop-filter: blur(10px)` on cream-50 at 90% opacity
-- `labelRefsMap` (a `useRef(new Map())`) stores `id → DOM element` for in-place updates
-
----
-
-## 3. Key Architectural Invariants to Preserve
+New rules for the Mapbox map. Most of these are things that fail *silently* or only in dev, so
+they are worth knowing before writing map code.
 
 | Rule | Reason |
 |---|---|
-| `globeMaterial` MUST be module-level (not `useMemo`) | Three.js materials leak GPU memory if re-created |
-| `COUNTRY_PROPS` is also module-level | Both polygon arrays are stable references; prevents unnecessary globe layer rebuilds |
-| `htmlPointsData` must NOT include `labels` in its deps | Including them causes a full HTML element rebuild on every shuffle tick |
-| `htmlElementFactory` must have `[]` deps | A changing function reference makes react-globe.gl tear down all HTML nodes |
-| `User.updateOne()` not `user.save()` for partial updates | `save()` triggers full Mongoose document validation — breaks for legacy documents missing `required` fields |
-| `navigate('/world')` not `navigate('/')` after login | Two-hop redirect via index route is fragile; OnboardingGate still intercepts if no shades |
+| Create the `mapboxgl.Map` **once** per mount, and always `map.remove()` in cleanup | React StrictMode mounts twice in dev. Without cleanup you get two live WebGL contexts, doubled markers, and doubled event handlers |
+| **Never rebuild the style to change theme.** Use `setPaintProperty` + `setFog` | A style rebuild drops every overlay, source and marker that was added on `load`, and flashes the canvas |
+| Marker DOM is created **imperatively** and cached; React owns only the surrounding UI | Re-rendering markers per frame at 60fps is the single easiest way to make this map unusable. React owns the card, chips, dial and clock — nothing inside the canvas |
+| Marker DOM calls back into React through a **stable ref**, not by re-rendering | A changing callback identity would force the marker cache to be rebuilt on every render, defeating it |
+| **Invalidate cluster marker cache keys whenever the events source data changes** | Mapbox reassigns cluster ids on `setData`. A stale `c<id>` key will point at a different cluster, or at one that no longer exists |
+| Layer ids in `buildStyle.js` are an API | `paint.js` addresses layers by name. Renaming a layer silently breaks theming for it — `setPaintProperty` on a missing layer is a no-op by design |
+| Keep **Mapbox attribution visible** | Terms of service, not a style choice |
+| Do not use a built-in Mapbox style URL | The aesthetic is minimal by subtraction. Starting from a hosted style means fighting dozens of layers we do not want |
+| The `events-hit` layer must exist even though it is invisible | It is what makes Mapbox load tiles for the clustered source. Without it, `querySourceFeatures` returns nothing and no markers appear |
+| Theme bands are **fixed IST hours**, never computed sunrise/sunset | `PRODUCT.md` §2.4 — this is a feel decision, and real solar times would drift the palette away from the intended mood |
 
 ---
 
-## 4. Known Limitations / Future Work
+## 4. Retired with the v1 Globe
 
-- **State/province boundaries** — not yet implemented. Requires a separate GeoJSON file
-  (e.g. Natural Earth `ne_10m_admin_1_states_provinces.json`) added to `src/assets/geo/`.
-  Render via a second `polygonsData` layer or `pathsData` layer in `GlobeScene`.
+Kept for reference only. `src/globe/` is removed; `react-globe.gl` and `three` are uninstalled.
+**Do not apply these to new code** — they describe a library that is no longer a dependency.
 
-- **Max-zoom label richer UI** — the current pill label is still used at zoom 5.
-  A future improvement: when `zoom >= 4`, render a floating HUD card outside the globe
-  canvas (fixed-position overlay) showing the cluster's full shade content.
+- **`globeMaterial` had to be module-level**, not in a `useMemo` — Three.js materials leak GPU
+  memory when re-instantiated.
+- **`COUNTRY_PROPS` module-level** so both polygon arrays kept stable references.
+- **`htmlPointsData` had to exclude `labels` from its deps.** Including them rebuilt every HTML
+  element on each 500ms shuffle tick; the teardown gap was a visible flicker.
+- **`htmlElementFactory` needed `[]` deps.** A changing function identity made `react-globe.gl`
+  tear down all HTML nodes.
+- **Label text was updated by direct DOM mutation** through a `labelRefsMap`, so the shuffle
+  never rebuilt elements.
+- **`transform: translate(-50%, calc(-100% - 12px))`** — a fixed pixel offset, because a
+  percentage offset pushed labels off-screen at extreme zoom where CSS perspective scales
+  elements up.
+- `globeImageUrl={null}` with no `globeMaterial` left Three.js on its default dark material;
+  WebGL canvas transparency is driver-dependent and fell back to opaque black on some systems.
 
-- **Label disappearing when no backend data** — at very high zoom in sparse areas, the
-  backend legitimately returns zero clusters (no users in that tiny bbox). Labels can't
-  appear without cluster data. This is expected behaviour, not a bug.
+The general lesson **did** survive the pivot, and is why §3 exists: in a
+declarative-React-over-imperative-canvas wrapper, any prop whose identity changes per render
+will thrash the underlying scene graph. That is exactly why v2 markers are imperative and
+cached.
 
-- **`locationPlaceName` backfill** — any user created before the field became required
-  needs a one-time backfill (see §1.1). The login no longer crashes, but `/users/me`
-  may return an empty `locationPlaceName` for those users.
+---
 
-- **Spotify policy** — `/v1/playlists/*`, `/v1/audio-features/*`, and
-  `/v1/recommendations` are blocked for new Client Credentials apps as of Nov 2024 /
-  Feb 2026. Only artist search (`/v1/search?type=artist`) is used. Do not attempt to
-  restore playlist URL flow without re-checking Spotify's current policy.
+## 5. Pivot Notes (v1 → v2)
+
+### 5.1 Repository layout — discovered during Phase 0
+
+The Phase 0 prompt stated the project was not a git repository. It was **partly** wrong:
+`backend/` and `frontend/` were each already independent repos.
+
+| | Commits | Branch | Remote |
+|---|---|---|---|
+| root (new) | tracks `docs/` only | `pivot/ncr-events` | none |
+| `backend/` | 6 pre-existing + 2 Phase 0 | `pivot/ncr-events` | none — local only |
+| `frontend/` | 6 pre-existing + 1 Phase 0 | `pivot/ncr-events` | `github.com/bhuvanexh/shadesFrontend` |
+
+Decision: keep them split. The root `.gitignore` excludes `/backend/` and `/frontend/` so git
+cannot record them as gitlinks. Neither sub-repo ever tracked a real `.env`, and
+`frontend/dist/` was never committed — so no secrets reached GitHub.
+
+**Consequence:** every phase that touches both code trees needs a commit in each repo. There is
+no single command that commits the whole project.
+
+### 5.2 What v2 keeps from v1
+
+Auth, users, connections, messaging, moderation, the geo/MapTiler proxy, the
+`routes → controller → service` module pattern, the Redux + TanStack Query split, the smoke
+harness, and the embedding pipeline. This is most of the backend.
+
+### 5.3 What v2 parks
+
+`globe`, `feed` and `matching` modules; Letterboxd / Goodreads / TMDb integrations and their
+workers; the 2D map and list view on the client. All still present and functional — none being
+developed. See the "Parked (v1)" headings in `BACKEND_ARCHITECTURE.md`.
+
+### 5.4 Two shade vocabularies coexist until Phase 5
+
+`constants/shadeCatalog.js` holds the eight v2 shades and drives everything event-related.
+`shades/registry.js` still holds the five v1 shades and drives the people-side forms. They are
+reconciled in Phase 5 — until then, do not assume a shade id from one exists in the other.
+
+---
+
+## 6. Known Gaps Carried Forward
+
+Recorded in full, with severity, in `ROADMAP.md`. The ones most likely to bite:
+
+- **Profanity filter covers 1 of 5 required fields.** `PRODUCT.md` §9 calls it non-negotiable
+  for usernames, shade text, notes, messages and submissions; the code wires it only to
+  connection notes.
+- **No test suite.** `supertest` and `mongodb-memory-server` are installed and the smoke script
+  works, but there is no `npm test` and no CI.
+- **Avatar upload cannot work as configured.** S3 bucket and region are set while credentials
+  are empty, so `getS3()` passes its own check and then fails at request time instead of
+  returning the intended 503.
+- **`GlobeScene` chunk was 541 kB gzipped.** Removing it in Phase 2 is a large win; the new map
+  chunk should be watched so it does not simply take its place.

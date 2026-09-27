@@ -1,470 +1,318 @@
-# Shades — Product Specification
+# Shades — Product Specification (v2: Delhi NCR)
 
-> **Working name:** Shades. Final product name to be finalised.
-> Single source of truth for product flow, business rules, and feature behaviour.
-> Every contributor and AI agent working on this project must read this file before generating any code.
-> Also read: `BACKEND_ARCHITECTURE.md` (server-side patterns), `FRONTEND_ARCHITECTURE.md` (client-side patterns).
+> **Single source of truth** for product flow, business rules and feature behaviour.
+> Every contributor and AI agent must read this file before generating any code.
+> Also read: `BACKEND_ARCHITECTURE.md`, `FRONTEND_ARCHITECTURE.md`, `PROJECT_FLOW.md`, `SESSION_CONTEXT.md`.
+>
+> **v2 replaces v1.** The v1 spec (global social globe, identity-free taste clusters) is archived at
+> `docs/archive/PRODUCT_v1.md`. Where v1 and v2 disagree, **v2 wins**. Do not build toward v1 behaviour.
+>
+> Visual reference: `docs/prototype/ncr-map-prototype.html` (open in Chrome). It is the approved look
+> and feel for the map, themes, stickers and UI chrome.
 
 ---
 
 ## 1. Product Overview
 
-Shades is a social platform that shows the world through **category lenses** rather than identities. Instead of usernames and profile pictures on a map (like Snap Map or Locket), the globe surfaces what people *care about* at each location — the songs they're listening to, the films they love, the books on their nightstand, the moods they're in.
+Shades is a **playful live map of what's happening in Delhi NCR**. Meetups, gigs, open mics, food
+walks, run clubs, workshops and screenings appear as emoji stickers on a stylised map that changes
+colour with the time of day in Delhi.
 
-The user picks a **shade** — Music, Cinema, Books, Hobbies & Travel, or Mood — and the globe re-renders the world through that lens. A cluster of 200 people in Berlin might show *Bon Iver*, then *Mitski*, then *Phoebe Bridgers*, shuffling every 10 seconds. You get a feel for a place without seeing a single face.
+Events are the primary content, so the map is full from day one without needing a large user base.
+People are a **second layer**: inside any shade, a user can reveal anonymous dots of people who share
+that taste, but only after filling that shade for themselves.
 
-**Tone:** chill, observational, paper-plane-aesthetic. Not Instagram. Not LinkedIn. Not Geoguesser. Closer to *paperplanes.world* in feel, with the seriousness of a real social product underneath.
+**Tone:** light, fun, a little cheeky. Not a serious utility, not Google Maps, not a ticketing site.
+The feeling is "what's Delhi up to tonight?", with the map itself as the fun part.
 
-**The forcing function:** to view the world through a shade, the user must first fill that shade for themselves. Lurking is not allowed.
+**Launch geography:** Delhi NCR only (Delhi, Gurugram, Noida, Greater Noida, Ghaziabad, Faridabad).
+The rest of the world is visible on the globe but veiled as "coming soon".
 
 ---
 
 ## 2. Core Concepts
 
 ### 2.1 Shade
-A *shade* is a thematic filter applied to the world view. When a shade is active, the globe stops showing identity and starts showing content. Five shades ship in v1:
+A **shade** is a category of interest. The same list is used for events and for people. v2 ships eight:
 
-| Shade | What it captures | External integration |
+| id | Name | Emoji | Covers |
+|---|---|---|---|
+| `music` | Music | 🎸 | Gigs, jams, DJ nights, qawwali, dance socials |
+| `comedy` | Comedy | 🎤 | Stand-up, open mics, improv |
+| `film_art` | Film & Art | 🎨 | Screenings, galleries, workshops, theatre, zines |
+| `books` | Books | 📚 | Book clubs, swaps, readings, poetry |
+| `food` | Food | 🍜 | Food walks, supper clubs, markets, pop-ups |
+| `move` | Move | 🏃 | Run clubs, cycling, yoga, trekking, sports socials |
+| `tech` | Tech | 💻 | Meetups, demo nights, hackathons, board-game nights |
+| `walks` | Walks | 🏛️ | Heritage walks, photo walks, nature walks |
+
+The v1 shades **Cinema** (merged into Film & Art), **Hobbies & Travel** and **Mood** are retired.
+The system must stay extensible: adding a ninth shade is data, not a rewrite.
+
+### 2.2 Event
+A dated, located happening that belongs to exactly one shade. See §6 for the data model.
+
+### 2.3 The Map
+A stylised Mapbox map with globe projection. It opens on Delhi NCR. Zooming out reveals the whole
+globe, where everything outside NCR is veiled and other cities show a "soon" pin. There is no separate
+globe or 2D mode: one continuous map from world view down to street level.
+
+### 2.4 Time-of-day Themes
+The entire product (map colours, UI colours, copy) follows the current time **in Delhi (IST)**, using
+fixed bands. These are for feel, not accuracy; do not compute real sunrise/sunset.
+
+| Theme | IST hours | Mood line |
 |---|---|---|
-| Music | Artists, songs, genres, taste | Spotify search (autocomplete only) |
-| Cinema | Films, directors, genres | Letterboxd RSS |
-| Books | Titles, authors, genres | Goodreads RSS (best-effort) |
-| Hobbies & Travel | Activities, places visited, bucket list | None |
-| Mood | One-word or short-phrase feeling | None |
+| `dawn` | 05:00–07:59 | chai o'clock |
+| `day` | 08:00–16:59 | out and about |
+| `dusk` | 17:00–19:59 | golden hour |
+| `night` | 20:00–04:59 | after dark |
 
-Each shade has its own form schema, optional external data source, embedding strategy, and globe-label rendering rule. Shades are extensible — adding a 6th later (e.g., Food, Career, Political Views) is a v2 concern but the system must be built to accommodate it.
+Users can override the theme manually (Auto / Dawn / Day / Dusk / Night). The choice persists.
 
-### 2.2 The Globe
-A stylised 3D rendering of Earth with political boundaries. Faceted low-poly geometry, pastel palette, soft atmospheric background. Users appear as soft glowing dots clustered by geography. Cluster labels float above and rotate through representative content based on the active shade.
-
-A 2D stylised flat-map view is available as an alternative aesthetic — same data, different render. It is not a fallback; it is a deliberate stylistic option.
-
-### 2.3 The Abstraction Layer
-Identity is hidden by default. Usernames, profile pictures, and exact locations do not appear in the globe view at any zoom level. Identity is revealed only when:
-
-1. A user explicitly taps a single dot to open a profile, OR
-2. A connection request is sent and accepted (unlocks social links + DMs)
-
-This is the platform's privacy-by-default mechanism. It is not optional; it is the product.
+### 2.5 People Layer
+Inside a shade, a toggle reveals anonymous dots of people who have filled that shade. Dots sit at the
+**centre of the person's chosen locality**, never at an exact position. Tapping a dot opens a profile
+drawer (§4.8). Viewing the people layer for a shade requires having filled that shade yourself.
 
 ---
 
-## 3. User Journey
+## 3. User Journeys
 
-### 3.1 First-Time User Flow
+### 3.1 Visitor (not logged in)
+1. Opens the site. First visit: globe intro with a theme-appropriate line ("Delhi's still awake."),
+   then the camera flies into NCR. Later visits open directly on NCR.
+2. Sees today's events as stickers. Filters by shade and by time (Tonight / Tomorrow / This weekend).
+3. Taps a sticker: event card with details, "Take me there" (directions) and "View post" (source link).
+4. Taps "I'm in" or "See people": prompted to sign up or log in, then returned to where they were.
 
-```
-[Landing] → [Sign Up] → [Username + Location] → [Unlock First Shade] → [Globe]
-```
+**Login is never required to browse events.**
 
-1. **Landing page** — short pitch, animated globe preview, "Get Started" CTA.
-2. **Sign up** — email + password. Email verification deferred to v1.1.
-3. **Identity setup**:
-   - Username (3–20 chars, unique, alphanumeric + underscore)
-   - Location: user picks granularity (country / state / city / locality / exact). The system stores both the granularity and the resolved coordinates.
-4. **Unlock first shade** — onboarding screen titled *"To see the world in your shade, first share yours."* Five shade cards displayed; Music featured first.
-   - User picks one shade.
-   - Two paths offered: **Fill it yourself** (form) or **Drop a link** (Letterboxd handle for Cinema, Goodreads RSS for Books — link option is only shown for shades that support it; Music is fill-only with Spotify-powered artist autocomplete inside the form).
-   - On link drop: loading state with a paper-plane animation while the background job analyses. User then reviews/edits the extracted data before confirming.
-5. **Land on globe** with their newly-unlocked shade active. Auto-rotate animation pauses on the user's own location with a soft highlight pulse. A subtle hint nudges them to drag/zoom.
+### 3.2 Logged-in user
+- Everything a visitor can do, plus: save events to **My plans**, see their plans list, and see an
+  anonymous "N people are in" count on events.
+- Can unlock the people layer of any shade by filling that shade (§3.3).
+- Can connect with and message people (§4.9).
 
-### 3.2 Returning User Flow
-1. Log in → land on the globe with the last active shade.
-2. If they have unread connection requests or messages, a soft indicator appears on the appropriate icon.
+### 3.3 Unlocking the people layer for a shade
+1. User toggles "See people" inside a shade they haven't filled.
+2. A friendly sheet explains: "To see people into {shade}, share yours first."
+3. User fills the shade form (§5). Takes under a minute.
+4. The people layer for that shade turns on, and the user's own dot appears in their locality.
 
-### 3.3 Unlocking Additional Shades
-A user can unlock more shades at any time from the shade-switcher menu. Locked shades appear greyed out with a small "Unlock" tag. Tapping a locked shade opens the same fill-form-or-drop-link flow as onboarding.
+### 3.4 Organiser / anyone: submit an event
+A public "Add an event" form (login required, to limit spam). Submissions land in the admin review
+queue as drafts and are never auto-published.
+
+### 3.5 Admin
+Reviews drafts from all sources (submissions, link imports, bot), edits and publishes. Can create
+events directly. See §7.
+
+### 3.6 Signup
+Email + password, username, and **locality** (picked from a searchable NCR locality list or by dropping
+a pin, which is then snapped to its locality). No shade is required at signup anymore.
 
 ---
 
 ## 4. Feature Specifications
 
-### 4.1 Authentication
-- Email + password (bcrypt hashed, 10 rounds minimum)
-- JWT tokens, 7-day expiry, refresh on activity
-- No social login in v1
-- Password reset flow: deferred to v1.1
-- One active session per user (re-login invalidates old token) — **Open Decision**
+### 4.1 Map
+- Engine: Mapbox GL JS v3, **custom minimal style** built from `mapbox-streets-v8` vector tiles:
+  land, water, parks, main roads (secondary roads from zoom 12), soft extruded buildings from zoom 13.5.
+  No POIs, no road labels, no transit, no basemap place labels.
+- Globe projection with themed fog/sky (stars at night).
+- Outside NCR: a veil polygon (world with NCR cut out) dims everything. NCR edge: dotted accent line.
+- Globe-level city pins below zoom ~4.2: "📍 Delhi NCR · live" (tap to fly in) and several "soon" cities.
+- Locality names: a curated list of NCR localities people actually use, shown from zoom 11.
+- Default camera on NCR: centre 77.17, 28.585; zoom ~10.6; pitch 45; bearing −10.
+- A single round button toggles 🌍 zoom out to world / 📍 back to Delhi.
+- Mapbox attribution must remain visible (terms of service).
 
-### 4.2 Profile
+### 4.2 Event stickers
+- Each event is an emoji sticker in its shade colour, slightly rotated, gently floating.
+- Nearby events group into a bubble showing the top 1–3 shade emojis and a count. Tapping zooms in.
+- Only events matching the active filters are shown. Expired events never appear.
 
-A user's profile contains:
+### 4.3 Filters
+- **Shade chips:** Everything + the eight shades. Single-select.
+- **Time:** Tonight (now → 05:00 next day), Tomorrow (05:00 → 05:00), This weekend (Fri 17:00 →
+  Mon 05:00), all IST. Default: Tonight between 12:00 and 05:00, otherwise Today (now → 05:00 next day).
 
-**Always visible (to anyone tapping their dot):**
-- Username
-- Location — set via an interactive map picker. Users either grant browser geolocation permission for auto-fill OR drop a pin themselves. Precision is in the user's control: they decide where the pin sits. The system stores coordinates plus a human-readable place name from MapTiler. Default for users without permission is Delhi (28.6139, 77.2090).
-- All unlocked shades with the data they've filled
-- Avatar image (if uploaded — does not appear on globe, only on profile)
+### 4.4 Event card
+Shade emoji badge, day + time ("Tonight, 9 PM"), venue + area, title, short description, price
+(Free / ₹ amount / "Paid"), organiser handle. Actions: **I'm in** (saves to plans; login required),
+**Take me there** (opens Google Maps directions to the venue), **View post** (source URL, if any).
+Mobile: bottom sheet. Desktop: floating card bottom-right.
 
-**Hidden until connection accepted:**
-- Optional social handles for Instagram, Twitter, Discord, LinkedIn, Snapchat, GitHub, plus a free-form website URL. Handles only — no full URLs.
+### 4.5 My plans
+List of saved upcoming events, sorted by start time. Past plans move to a collapsed "Been there" list.
 
-**Never collected:**
-- Real name
-- Age
-- Phone number
-- Gender (unless a future shade explicitly captures it)
+### 4.6 Themes
+See §2.4. The theme updates automatically when the band changes, without reload, with a smooth colour
+transition. Clock HUD (top-left) shows live IST time and the mood line.
 
-**User actions on a profile:**
-- Send connection request (with optional 280-char note)
-- Open conversation (if already connected)
-- Block or report
+### 4.7 People layer
+- Toggle per shade, shown only when a single shade is selected (not on "Everything").
+- Dots are grouped per locality: a locality shows one bubble with a count. Tapping it lists people
+  (username, avatar if any, a one-line preview of their shade).
+- Never shows exact coordinates. The API never returns them.
 
-### 4.3 Shades — General Behaviour
+### 4.8 Profile drawer
+Username, locality, all filled shades rendered readably, and actions: Connect, Block, Report. If
+connected: Message + visible social handles.
 
-Each shade follows the same lifecycle:
-
-```
-[Locked] → [Filling] → [Analysing (if external)] → [Review] → [Unlocked]
-```
-
-- **Locked**: shade card shown in the switcher but greyed out. Tapping opens fill flow.
-- **Filling**: form-based input OR external link drop.
-- **Analysing**: background job runs (Spotify/Letterboxd parse + embedding generation). User sees a loading state with friendly copy.
-- **Review**: extracted data shown back to the user with edit affordances. They can add, remove, or modify before confirming.
-- **Unlocked**: shade becomes selectable in the globe-view switcher. User's data is now part of the cluster pool for that shade.
-
-A user can re-edit any unlocked shade at any time. Edits trigger re-embedding in the background.
-
-### 4.4 Globe View
-
-The default and signature view. Behaviours:
-
-- **Auto-rotate** when idle (slow, ~one revolution per 60 seconds). Stops on any user interaction. Resumes after 10 seconds of idle.
-- **Drag to rotate**, scroll/pinch to zoom, two-finger drag to tilt.
-- **Clusters break apart** as the user zooms in. Cluster size thresholds are zoom-level dependent (precomputed server-side — see `BACKEND_ARCHITECTURE.md`).
-- **Cluster labels** float above each cluster and rotate through representative shade content:
-  - Music cluster: cycles through top artists in that cluster
-  - Cinema cluster: cycles through top films
-  - Mood cluster: shows the most common mood word (no rotation needed)
-- **Rotation timing**: each cluster has its own internal clock with a randomised phase offset (8–12s dwell, varied per cluster) so flips never feel synchronised.
-- **Dot interaction**: at maximum zoom, individual user dots are visible. Tapping a dot opens the profile drawer. Tapping a cluster zooms into it.
-- **Country names** fade in at globe view, **state names** at country-level zoom, **city names** at state-level zoom. Locality names only at full zoom.
-
-### 4.5 List View
-
-An alternative to the globe, accessed via a toggle in the top bar.
-
-- Scrollable feed of users with their data under the active shade
-- **Filters:**
-  - Location (country / state / city — multi-select)
-  - Shade-content search (e.g., search "Bon Iver" within Music)
-- Each list entry shows: username, location label, shade preview (e.g., top 3 artists), connect button.
-- Infinite scroll with pagination (page size 30).
-
-### 4.6 2D Map View
-
-An alternative to the 3D globe. Stylised flat illustrated world map with the same data. Same interaction patterns (pan, zoom, tap cluster, tap dot). Different aesthetic — atlas-like, hand-drawn feel. User can toggle between 3D / 2D / List from the top bar.
-
-### 4.7 Profile Drawer
-
-Slides up from the bottom on mobile, slides in from the right on desktop. Triggered by tapping a single user dot or a list entry.
-
-Contents:
-1. Avatar (if present) + username + location label
-2. Shade cards — one per shade the user has unlocked. Each card shows the user's data for that shade in a readable format (not raw JSON).
-3. Action row: **Send Connection Request** | **Block** | **Report**
-4. If already connected: **Open Conversation** + visible social links
-
-### 4.8 Connection Requests & Messaging
-
-**Request flow:**
-- Sender taps "Send Connection Request" on a profile.
-- Optional 280-char note.
-- Recipient sees a pending request in their inbox.
-- Recipient accepts or declines.
-- On accept: 1:1 conversation is created, both users see each other's social links.
-- On decline: sender is not notified explicitly; request silently disappears.
-
-**Messaging:**
-- 1:1 only. No group messaging in v1.
-- Text only — no images, voice, or files in v1.
-- Message length: **Open Decision** — proposing 500 chars to keep conversations snappy.
-- No real-time websockets in v1 — frontend polls for new messages every 10 seconds while a conversation is open.
-- No typing indicators in v1.
-- No read receipts in v1.
-
-**Limits:**
-- Max 50 pending outgoing connection requests per user
-- Max 100 conversations per user (open decision — soft cap)
-
-### 4.9 AI Match
-
-A limited, intentional feature — not a primary navigation mode.
-
-- Available on Music, Cinema, Books shades only (not Hobbies & Travel, not Mood — these embeddings are too fuzzy for confident matching).
-- User taps **Find your people** on their own shade card.
-- Backend computes cosine similarity between caller's shade embedding and all other users' embeddings for that shade.
-- Returns top 10 most similar users.
-- Results displayed as a list with shade preview + connect button.
-- **Rate limit:** 5 uses per user per shade per 7-day rolling window. Counter resets via Redis TTL.
-- Counter visible to user ("3 of 5 uses left this week").
+### 4.9 Connections & messaging (retained from v1)
+Connection request with optional 280-char note; accept/decline (decline is silent). On accept, a 1:1
+conversation opens and social handles become visible. Text-only messages, max 500 chars, polling every
+10s while open. Max 50 pending outgoing requests.
 
 ### 4.10 Settings
-
-- Change password
-- Update location / location granularity
-- Edit any unlocked shade
-- Delete account (hard delete — wipes user, shades, embeddings, conversations)
-- Block list management
-- **Open Decision:** account export (data download)
+Change password, change locality, edit/delete any filled shade, block list, delete account (hard delete).
 
 ---
 
-## 5. Shade Definitions — Detailed
+## 5. People-side Shade Forms
 
-### 5.1 Music
+Every shade form is short (under a minute). Free-text fields pass the profanity filter.
 
-**Manual fill form:**
-| Field | Required | Notes |
+| Shade | Required | Optional |
 |---|---|---|
-| Top artists | Yes (1+) | Multi-select with Spotify-powered autocomplete — start typing an artist name and pick from real Spotify results with genre tags |
-| Top songs | No | Free-text tag input |
-| Genres | Yes (1+) | Multi-select from curated list of ~40 genres |
-| Mood description | No | Free-text, 1 sentence, max 200 chars |
+| Music | Top artists (1+, Spotify autocomplete), genres (1+) | One line about your taste (200) |
+| Comedy | Favourite comedians (1+) | Formats you like (stand-up / improv / open mic / sketch) |
+| Film & Art | Favourite films or artists (1+) | Directors, art forms, one line (200) |
+| Books | Favourite books (1+) | Authors, genres, currently reading |
+| Food | Cuisines you love (1+) | Favourite spots, dietary preference (veg / non-veg / vegan / Jain / any) |
+| Move | Activities (1+) | Level (easy / regular / serious), usual time (morning / evening) |
+| Tech | What you're into (1+) | What you're building (200) |
+| Walks | Kinds of walks (1+: heritage / food / nature / photo) | Favourite places |
 
-**External integration:** None at form-submit time. The "Top artists" field uses the Spotify search API (`/v1/search?type=artist`) for in-form autocomplete only; selected artist names are persisted to the shade exactly like any other manually-entered value.
-
-**Globe label:** rotates between user's top artist names
-**Embedding source:** concatenated string of `artists + genres + mood description`
-
-> **Note (Mar 2026):** the Spotify playlist URL flow was removed in March 2026 due to Spotify Web API access restrictions for new apps (Nov 2024 + Feb 2026 policy changes locked Client Credentials apps out of `/v1/playlists/*`, `/v1/audio-features/*`, and `/v1/recommendations`). Manual fill with Spotify-powered artist autocomplete is the supported path.
-
-### 5.2 Cinema
-
-**Manual fill form:**
-| Field | Required | Notes |
-|---|---|---|
-| Top films | Yes (1+) | Free-text tags |
-| Top directors | No | Free-text |
-| Favorite genres | Yes (1+) | Multi-select from TMDb's 19-genre vocabulary |
-| What cinema means to you | No | Free-text, 1 sentence, max 200 chars |
-
-**External integration:** Letterboxd **username** (not URL)
-- Frontend submits the bare username; the worker builds the RSS URL (`letterboxd.com/{username}/rss/`)
-- Films rated 4★+ are treated as candidates for "favorites"
-- Each film is then enriched via TMDb to derive genres (Letterboxd RSS doesn't expose genre). The unioned genre set is presented as a multi-select on the review step where the user can refine before confirming.
-
-**Globe label:** rotates between user's top film titles
-**Embedding source:** `films + directors + genres + line`
-
-### 5.3 Books
-
-**Manual fill form:**
-| Field | Required | Notes |
-|---|---|---|
-| Top books | Yes (1+) | Free-text |
-| Favorite authors | No | Free-text |
-| Genres | Yes (1+) | Multi-select |
-| Currently reading | No | Free-text, 1 book |
-
-**External integration:** Goodreads RSS (best-effort, marked as beta)
-- Goodreads RSS reliability has degraded — system falls back gracefully if feed fails
-- User can also paste Storygraph profile URL in v1.1
-
-**Globe label:** rotates between user's top book titles
-**Embedding source:** `books + authors + genres`
-
-### 5.4 Hobbies & Travel
-
-**Manual fill form:**
-| Field | Required | Notes |
-|---|---|---|
-| Hobbies | Yes (1+) | Tag-based — curated list + free-text additions |
-| Places visited | No | Free-text city/country list |
-| Bucket list places | No | Free-text |
-| One-liner | No | Free-text, max 200 chars |
-
-**No external integration.**
-**Globe label:** rotates between hobby names
-**Embedding source:** `hobbies + places visited + bucket list + one-liner`
-**AI Match:** disabled (embeddings too fuzzy)
-
-### 5.5 Mood
-
-**Manual fill form:**
-| Field | Required | Notes |
-|---|---|---|
-| Mood | Yes | One-word or short-phrase, max 50 chars |
-| Description | No | Free-text, max 200 chars |
-
-**No external integration.**
-**Globe label:** the mood word itself (no rotation — moods are singular)
-**Embedding source:** `mood + description`
-**AI Match:** disabled
-**Refresh:** user can update mood anytime; older moods are not retained.
+Each filled shade keeps a `labelPool` (short strings for previews) and may keep an embedding for a
+future matching feature, but matching itself is parked (§11).
 
 ---
 
-## 6. External Integrations
+## 6. Events: Data Model & Lifecycle
 
-The platform integrates with five third-party providers:
+### 6.1 Fields
+| Field | Type | Notes |
+|---|---|---|
+| `title` | string, ≤ 90 | Required |
+| `shade` | enum (§2.1) | Required |
+| `description` | string, ≤ 400 | Optional |
+| `startsAt` | Date (UTC stored, IST displayed) | Required |
+| `endsAt` | Date | Optional; if absent, treated as `startsAt + 3h` |
+| `venueName` | string | Required |
+| `area` | string | Locality or area name, e.g. "Hauz Khas" |
+| `location` | GeoJSON Point | Required; must fall inside the NCR boundary |
+| `price` | `{ kind: 'free' \| 'paid' \| 'unknown', amountInr?: number }` | |
+| `organiserHandle` | string | e.g. "@lodhi.runners" |
+| `sourceUrl` | URL | Link to the original post or ticket page |
+| `status` | `draft` \| `published` \| `rejected` | Expiry is derived, not stored |
+| `origin` | `admin` \| `submission` \| `import` \| `bot` | |
+| `submittedBy` | userId | For submissions |
+| `goingCount` | number | Denormalised count of "I'm in" |
 
-- **MapTiler** — geocoding (forward + reverse) + map tiles for the LocationPicker. See §6.4.
-- **Spotify** — artist autocomplete only. The playlist-analysis flow was retired (Nov 2024 / Feb 2026 policy changes). See §6.1.
-- **Letterboxd** — public RSS feed for the user's film diary. Accepts a username, not a URL. See §6.2.
-- **TMDb** — genre enrichment for films pulled from Letterboxd (Letterboxd doesn't expose genre). See §6.5.
-- **Goodreads** — public RSS feed for the user's read shelf; marked beta. See §6.3.
-- **Gemini** — embeddings (see §7).
-
-### 6.1 Spotify Web API
-- **Auth:** Client Credentials flow (server-side only — no user OAuth in v1). Token cached in Redis for 50 min with auto-refresh on 401.
-- **Endpoints used:**
-  - `GET /v1/search?type=artist` — artist autocomplete for the Music fill form
-  - `GET /v1/artists?ids=...` — bulk artist details (name + genres)
-- **Endpoints NOT used (restricted for new apps as of Nov 2024 / Feb 2026):** `/v1/playlists/*`, `/v1/audio-features/*`, `/v1/recommendations`, `/v1/audio-analysis/*`. These return 403 regardless of scope, so the playlist-URL flow was retired.
-- **Caching:** artist search results cached in Redis for 1 hour per lowercase query.
-- **Rate limits:** respect `Retry-After` headers; backoff on 429. Auto-refresh token on 401 (one retry).
-- **Failure mode:** if Spotify is down or rate-limited, the autocomplete dropdown silently shows no matches; the form remains submittable with whatever the user has typed.
-
-### 6.2 Letterboxd
-- **No official API** — use public RSS
-- **Input:** username (the worker constructs `https://letterboxd.com/{username}/rss/`)
-- **Parse:** XML → recent diary entries (titles, years, ratings, dates)
-- **Caching:** 24h per username
-- **Genre enrichment:** films are then run through TMDb (§6.5) since Letterboxd RSS does not expose genre
-- **Failure mode:** if RSS unavailable or malformed, fall back to manual fill
-
-### 6.3 Goodreads
-- **Public RSS:** `https://www.goodreads.com/review/list_rss/{user_id}?shelf=read`
-- **Input:** the full RSS URL (the numeric user id can't be inferred from a handle)
-- **Status:** marked beta — Goodreads has been deprecating community APIs since 2020
-- **Failure mode:** graceful fallback to manual fill is the default expectation
-
-### 6.4 MapTiler (geocoding + maps)
-- **Free tier:** 100K map loads + geocoding requests per month, no credit card. Sign up at maptiler.com.
-- **Used for:** map tiles (vector style `basic-v2`, rendered via MapLibre GL in the LocationPicker) and the geocoding API (forward + reverse).
-- **Endpoints used:**
-  - `GET /geocoding/{query}.json` — forward search for the picker's autocomplete
-  - `GET /geocoding/{lng},{lat}.json` — reverse lookup whenever the pin moves
-- **Caching:** forward results cache 24h per query; reverse results cache 30d at ~100m precision.
-- **Frontend access:** the browser does NOT call MapTiler's geocoding API directly — requests proxy through `/api/v1/geo/*` so we authenticate + rate-limit + cache server-side. Map tiles, however, are loaded directly from MapTiler with the public key (restrict by HTTP referrer in the MapTiler dashboard for production).
-
-### 6.5 TMDb (film genre enrichment)
-- **Free** for non-commercial use, ~40 req/sec per IP. Get a Read Access Token at themoviedb.org/settings/api.
-- **Used for:** mapping each film extracted from Letterboxd → genres. Letterboxd RSS does not include genre, so without TMDb the Cinema shade ends up with an empty genre set.
-- **Endpoints used:** `GET /search/movie` (per film), `GET /genre/movie/list` (one-shot for the id→name map).
-- **Caching:** genre map 30d; per-film hits 30d; per-film misses 1d (so typos eventually re-resolve when the film page lands on TMDb).
-- **Failure mode:** if TMDb is down or the token is misconfigured, the Cinema fetch still succeeds with an empty genres array — the user picks genres manually on the review step.
+### 6.2 Rules
+- An event is **visible** when `status = published` and `endsAt (or startsAt + 3h) > now`.
+- **No poster images are stored or rehosted.** Link to `sourceUrl` instead.
+- Duplicate check on create: same shade, start within ±90 minutes, venue within 300 m, similar title →
+  flag as possible duplicate in the admin queue.
 
 ---
 
-## 7. AI / Embedding Layer
+## 7. Getting Events In
 
-- **Service:** Google Gemini `gemini-embedding-001` (768 dimensions, free tier)
-- **Auth:** API key from Google AI Studio. No credit card, no expiration.
-- **Endpoint:** `embed_content` via the official Gemini Node SDK (`@google/generative-ai`)
-- **Free tier capacity:** ~10M tokens/min — vastly more than we will ever consume. A full user shade payload is ~200 tokens, so the ceiling is effectively unreachable for an MVP.
-- **Trigger:** generated on every `UserShade` create or update — runs as a background job after the user confirms the shade.
-- **Storage:** the vector is stored in the `UserShade` document and indexed for similarity search.
-- **Similarity:** cosine similarity, computed on demand for AI Match queries.
-- **Rate limit (product-side):** 5 AI Match queries per user per shade per 7-day rolling window (Redis counter with TTL). This is a product cap, independent of the Gemini API quota.
-
-**Data use note:** Gemini's free tier permits Google to use submitted inputs to improve their models. The data being embedded is non-sensitive shade content (artists, films, hobbies, etc.) that users are already publishing to the platform, so this is an acceptable tradeoff for v1. If the product ever moves toward paid hosting or stricter privacy guarantees, switch to Gemini's paid tier or Vertex AI for the no-training contract.
-
-**Backend implication:** the embedding layer is implemented as an `EmbeddingService` abstraction (see `BACKEND_ARCHITECTURE.md`) so the underlying provider can be swapped without touching call sites.
-
-**Open Decision:** whether AI Match results should be persisted (so a user sees the same suggestions if they hit the button twice in a day) or computed fresh every time.
+1. **Admin panel (primary).** Create, edit, publish, reject. Review queue of drafts with origin badges
+   and duplicate warnings.
+2. **Paste-a-link / paste-caption import.** Admin pastes an Instagram post URL or caption text. An LLM
+   (Gemini) extracts title, shade, date/time, venue, area and price into a draft. The venue is geocoded
+   (MapTiler, biased to NCR). The draft opens in the editor for review.
+3. **Public submission form.** Logged-in users submit events; they arrive as drafts.
+4. **Instagram bot (later phase).** Watches a curated list of organiser accounts via Instagram's official
+   Graph API (Business Discovery). New posts go through the same LLM extraction into drafts.
+   **No scraping.** Everything goes through human review.
 
 ---
 
-## 8. Business Rules
+## 8. External Services
 
-### 8.1 Mandatory at Signup
-- Email (unique, valid format)
-- Password (8+ chars, no other complexity rules in v1)
-- Username (3–20 chars, unique, `[a-zA-Z0-9_]` only)
-- Location: drop a pin on the map (auto-filled from browser geolocation if permitted, else default to Delhi)
-- At least 1 shade unlocked before accessing the globe
+| Service | Use |
+|---|---|
+| **Mapbox** | Map rendering and vector tiles. Free tier 50k map loads/month. Token restricted by URL. |
+| **MapTiler** | Geocoding (forward + reverse), proxied server-side. Retained from v1. |
+| **Gemini** | Event extraction from captions (import + bot). Embeddings kept for future matching. |
+| **Spotify** | Artist autocomplete in the Music form only. |
+| **Instagram Graph API** | Bot phase only. |
 
-### 8.2 Optional
-- Avatar image (does not appear on globe, only on profile)
-- Any individual shade beyond the first
-- Most fields within a shade (only "Top X" fields and Genres tend to be required)
-- Social links (hidden until connection accepted)
-
-### 8.3 Hard Constraints
-- 1 user per email address
-- Username uniqueness enforced server-side
-- Max 50 pending outgoing connection requests per user
-- Max 100 active conversations per user (soft cap — **Open Decision**)
-- Max 5 AI Match queries per shade per 7-day window
-- Avatar image: max 2MB, JPEG/PNG/WebP only
-
-### 8.4 Privacy Rules (Non-Negotiable)
-- The globe view never shows username or pfp at cluster level
-- Location precision is entirely user-controlled at signup: they decide where the pin sits. The exact coordinates of that pin appear on the globe at maximum zoom.
-- Social handles are hidden until a connection request is accepted
-- Block list is one-directional and enforced server-side (blocked user cannot see blocker's dot or send requests)
-- Reported content goes into a moderation queue (manual review in v1 — automated moderation deferred)
-
-### 8.5 Content Moderation
-- All free-text fields (mood, descriptions, usernames, connection notes, messages) pass through a basic profanity / hate-speech filter on submission
-- Users can report any profile or message
-- Repeated reports trigger admin review
-- Admin tooling: deferred to v1.1 (manual DB ops for v1)
+Retired from active use: Letterboxd, Goodreads, TMDb, react-globe.gl, three.js. Code may stay in git
+history; do not build on it.
 
 ---
 
-## 9. Out of Scope (v1)
+## 9. Business Rules & Privacy
 
-The following are explicitly **not** part of v1 and should not be designed for:
-
-- Forums or group spaces
-- Private profiles (everyone is publicly discoverable on the globe at minimum)
-- Following / followers (only connection requests)
-- Notifications beyond in-app indicators (no email digests, no push)
-- Mobile native apps (web-first, PWA-friendly is a plus)
-- User-created custom shades
-- Real-time presence ("X is online now")
-- Voice / video / image messaging
-- Group conversations
-- Content recommendations beyond AI Match
-- Monetisation (no payments, subscriptions, or ads)
+- Browsing events never requires login.
+- A person's position is their **locality centroid**. Exact coordinates are not stored for people in v2;
+  if a pin is dropped, it is snapped to the nearest locality before saving.
+- Viewing a shade's people layer requires having filled that shade.
+- Social handles stay hidden until a connection is accepted.
+- Blocking is enforced server-side everywhere (people layer, profiles, requests, messages).
+- All free-text user input (usernames, shade text, notes, messages, event submissions) passes the
+  profanity filter on submission.
+- Rate limits: 5 event submissions per user per day; normal API limits as in v1.
+- Admin actions require an `admin` role on the user.
 
 ---
 
 ## 10. Design Principles
 
-These are the rules that arbitrate ambiguity. When a product decision is unclear, refer back to these.
+1. **The map is the fun part.** It should make people want to poke around. If a screen could belong
+   to any generic app, it's wrong.
+2. **Light and playful, never serious.** Emoji stickers, chunky solid surfaces with offset shadows,
+   slight rotations, bouncy motion that responds to taps. No glassy corporate dashboards.
+3. **Less on screen.** Only land, water, parks, main roads, and our own stickers and locality names.
+   If it doesn't help someone find something to do, it doesn't go on the map.
+4. **Delhi's time sets the mood.** Four palettes, one per time band, applied to everything.
+5. **Browse freely, give to get people.** Events are open to all; people are unlocked by sharing.
+6. **Privacy by locality.** People are never pinpointed.
+7. **Mobile first.** Most visits are on phones; design for thumbs, then scale up.
+8. **Respect motion preferences.** `prefers-reduced-motion` turns off floating and bounces.
 
-1. **Abstraction over identity.** The default world view hides identity. Identity is opt-in, never opt-out.
-2. **Chill over engagement.** No infinite scroll dopamine. No streaks. No daily-login pressure. No FOMO mechanics.
-3. **Forcing functions over freemium.** Lurking is not a feature. You can't see a shade without filling it.
-4. **Specificity over generality.** Five well-crafted shades beat fifteen half-baked ones. Adding the 6th shade is a v2 conversation.
-5. **The globe is the home.** List view and 2D map are alternatives. They exist as deliberate stylistic choices, not as fallbacks for users who "don't like 3D."
-6. **Pastel over neon.** The aesthetic is paper-plane-soft, not gamer-RGB. Type is restrained, motion is gentle, colors are washed.
-7. **Quiet over loud.** No toasts spam, no urgent reds, no exclamation marks. The product should feel like a window seat on a calm flight.
-
----
-
-## 11. Open Decisions
-
-Items flagged elsewhere in this doc that need a final call:
-
-| # | Decision | Default if no choice made |
-|---|---|---|
-| 1 | Final product name | Use "Shades" |
-| 2 | Email verification at signup | Defer to v1.1 |
-| 3 | One active session per user | Yes, re-login invalidates old token |
-| 4 | Max message length | 500 chars |
-| 5 | Max conversations per user | 100 soft cap |
-| 6 | AI Match result persistence | Compute fresh each time |
-| 7 | Account data export | Defer to v1.1 |
-| 8 | 6th shade for v1 | None — ship with 5 |
+Typography: Bricolage Grotesque (all UI). Palettes and tokens: see `FRONTEND_ARCHITECTURE.md` and the
+prototype.
 
 ---
 
-## 12. Glossary
+## 11. Out of Scope / Parked
 
-- **Shade** — a thematic filter (Music, Cinema, etc.) applied to the world view. Also the data a user fills for that filter.
-- **Unlock** — the act of filling a shade for oneself, which then grants access to view the world through that shade.
-- **Cluster** — a group of nearby user dots aggregated at a given zoom level on the globe.
-- **Embedding** — a vector representation of a user's shade data, used for similarity matching.
-- **AI Match** — the feature that returns top-N similar users for a given shade.
-- **Globe view / List view / 2D view** — the three ways to browse the platform.
-- **Connection** — a mutual relationship between two users established via accepted connection request, which unlocks DMs and social link visibility.
+Parked (code may remain, not in navigation, not being developed): 2D map view, list view (may return as
+an events list), AI Match, Letterboxd/Goodreads/TMDb imports, avatar upload changes, cities beyond NCR.
+
+Not in v2: ticketing or payments, organiser accounts with self-publishing, push/email notifications,
+group chats, native apps (PWA-friendly web only), user-created shades.
 
 ---
 
-*All AI agents working on this codebase must read this file before generating any product, backend, or frontend code. Architectural specifics live in `BACKEND_ARCHITECTURE.md` and `FRONTEND_ARCHITECTURE.md`.*
+## 12. Delivery Phases
+
+| Phase | Scope |
+|---|---|
+| 0 | Git, secrets, repo hygiene |
+| 1 | Docs rewrite for v2 (this file + architecture docs) |
+| 2 | New map + theme system in React, replacing the globe; sample events on the client |
+| 3 | Events backend, seed data, public events API, filters wired to the API, My plans |
+| 4 | Admin panel, paste-a-link import, public submission form |
+| 5 | People layer: 8-shade catalog, new forms, locality snapping, people bubbles |
+| 6 | Instagram bot |
+
+---
+
+## 13. Glossary
+
+- **Shade** — one of the eight interest categories; used for both events and people.
+- **Sticker** — an event's marker on the map.
+- **Bubble** — a grouped marker (events or people) showing a count.
+- **Veil** — the dimming layer over everything outside NCR.
+- **Theme / band** — one of dawn, day, dusk, night, chosen by IST hour or user override.
+- **People layer** — anonymous locality-level dots of people who filled a shade.
+- **Plans** — events a user marked "I'm in".

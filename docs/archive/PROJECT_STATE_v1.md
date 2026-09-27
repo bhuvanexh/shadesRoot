@@ -1,3 +1,5 @@
+> Archived. Superseded by docs/PRODUCT.md (v2).
+
 # Shades — Project State Report
 
 > End-to-end snapshot of the codebase as of **27 September 2026**.

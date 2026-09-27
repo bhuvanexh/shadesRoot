@@ -8,9 +8,19 @@
 **Cache & Queue Backend:** Redis
 **Job Queue:** BullMQ
 **Embeddings:** Google Gemini `gemini-embedding-001` via `@google/generative-ai`
+**LLM extraction:** Google Gemini (event details from Instagram captions — §21)
 
 > Every contributor and AI agent working on this codebase must follow these conventions.
 > Also read: `PRODUCT.md` (product specification), `FRONTEND_ARCHITECTURE.md` (client patterns).
+>
+> **v2 document.** Shades pivoted from a global identity-free taste globe to a playful live
+> map of events in Delhi NCR. Where this doc and v1 disagree, **v2 wins**.
+>
+> **Events are now the primary domain.** Sections 21–23 describe the new `events` module, the
+> `admin` role and the locality model — these are **design only**, implemented in Phases 3–5.
+> Sections describing the v1 globe clustering, matching and RSS-import workers are retained
+> under **Parked (v1)** headings: the code still exists and still works, but it is not being
+> developed and nothing new should be built on it.
 
 ---
 
@@ -53,6 +63,18 @@ backend/
 │   │   └── errorHandler.js             # Global error handler (last middleware)
 │   │
 │   ├── modules/                        # Feature-based modules (HTTP layer)
+│   │   ├── events/                     # (Phase 3) PRIMARY v2 DOMAIN — see §21
+│   │   │   ├── event.routes.js
+│   │   │   ├── event.controller.js
+│   │   │   └── event.service.js
+│   │   ├── admin/                      # (Phase 4) review queue + link import — see §22
+│   │   │   ├── admin.routes.js
+│   │   │   ├── admin.controller.js
+│   │   │   └── admin.service.js
+│   │   ├── people/                     # (Phase 5) locality-grouped people — see §23
+│   │   │   ├── people.routes.js
+│   │   │   ├── people.controller.js
+│   │   │   └── people.service.js
 │   │   ├── auth/
 │   │   │   ├── auth.routes.js
 │   │   │   ├── auth.controller.js
@@ -72,15 +94,15 @@ backend/
 │   │   │       ├── books.js
 │   │   │       ├── hobbies.js
 │   │   │       └── mood.js
-│   │   ├── globe/                      # Cluster aggregation for 3D/2D globe
+│   │   ├── globe/                      # PARKED (v1) — H3 cluster aggregation, see §11
 │   │   │   ├── globe.routes.js
 │   │   │   ├── globe.controller.js
 │   │   │   └── globe.service.js
-│   │   ├── feed/                       # List view
+│   │   ├── feed/                       # PARKED (v1) — list view
 │   │   │   ├── feed.routes.js
 │   │   │   ├── feed.controller.js
 │   │   │   └── feed.service.js
-│   │   ├── matching/                   # AI Match feature
+│   │   ├── matching/                   # PARKED (v1) — AI Match, see §14.1
 │   │   │   ├── matching.routes.js
 │   │   │   ├── matching.controller.js
 │   │   │   └── matching.service.js
@@ -679,6 +701,15 @@ export const fillFromLink = async (userId, shadeId, url) => {
 
 ## 8. The Shade System (Registry Pattern)
 
+> **v2 note.** The registry pattern below is correct and stays. What changes is the *contents*:
+> v2 defines **eight** shades (`music`, `comedy`, `film_art`, `books`, `food`, `move`, `tech`,
+> `walks`) used for both events and people, replacing the v1 five. Cinema merges into
+> Film & Art; Hobbies & Travel and Mood are retired. Phase 5 reconciles
+> `modules/shades/definitions/` and `constants/shades.js` with the new catalog, and adds the
+> new per-shade forms from `PRODUCT.md` §5. `aiMatchEnabled` becomes vestigial (§14).
+>
+> Adding a ninth shade must stay a data change, not a rewrite.
+
 Shades are not hardcoded across the codebase. Each shade is a self-contained definition exposing:
 
 - `id` — short name (`'music'`)
@@ -867,7 +898,10 @@ export const searchArtists = async (q) => {
 
 **Artist search caching.** `shadeService.searchArtists` (called by `GET /shades/music/search-artists`) wraps the raw `searchArtists` and caches the stripped `{ id, name, genres, image }` array in Redis under `spotify:artist-search:<lowercased q>` for 1 hour. The endpoint is rate-limited at 30 req/min per user via the `rateLimit` middleware.
 
-### 10.2 Letterboxd (`services/external/letterboxd.js`)
+### 10.2 Letterboxd (`services/external/letterboxd.js`) — **Parked (v1)**
+
+> Retired from active use in v2. The Cinema shade merged into Film & Art, and v2 has no
+> RSS-import path. Code remains; do not build on it.
 
 No official API. Use public RSS via `rss-parser`. The frontend submits a bare **username** (not a URL) — the worker constructs the feed URL.
 
@@ -901,11 +935,16 @@ export const extractFavorites = (diary) =>
 
 **Genre enrichment.** Letterboxd RSS does not expose film genre. The Letterboxd worker calls `tmdb.enrichFilmsWithGenres(favorites)` after the RSS fetch — see §10.4. If TMDb is misconfigured or rate-limited, the worker degrades gracefully (empty genres array, user picks them on the review step).
 
-### 10.3 Goodreads (`services/external/goodreads.js`)
+### 10.3 Goodreads (`services/external/goodreads.js`) — **Parked (v1)**
+
+> Retired from active use in v2, same reasoning as Letterboxd.
 
 Same RSS pattern. Marked beta per `PRODUCT.md`. Graceful fallback: workers must catch parse errors and mark the UserShade as `failed` with a friendly `analysisError` message; the UI tells the user to fill manually.
 
-### 10.4 TMDb (`services/external/tmdb.js`)
+### 10.4 TMDb (`services/external/tmdb.js`) — **Parked (v1)**
+
+> Existed only to add genres to films pulled from Letterboxd. With that import path parked,
+> TMDb has no caller in v2.
 
 Free for non-commercial use, ~40 req/sec per IP. Used exclusively for film genre enrichment after the Letterboxd fetch — without it, the Cinema shade would end up with an empty genre set.
 
@@ -931,7 +970,22 @@ Geocoding provider for the LocationPicker. Free tier is 100K geocoding requests/
 
 ---
 
-## 11. Geospatial & Clustering
+## 11. Geospatial & Clustering — **Parked (v1)**
+
+> **Parked.** The H3 multi-resolution clustering below powers `GET /globe`, which served the
+> v1 identity-free taste globe. In v2, **events** are clustered client-side by Mapbox
+> (`cluster: true` on the GeoJSON source), and **people** are grouped per locality, not per
+> H3 cell (§23). The code still works and the endpoint still responds; it is simply no longer
+> the path the product takes.
+>
+> Two things here remain live and are *not* parked:
+> - `services/geo/geocoding.js` (MapTiler) — still used, and Phase 4 adds venue geocoding on
+>   top of it. See §11.5.
+> - The `2dsphere` index on `User.location`.
+>
+> If the globe endpoint is ever revived, note the performance findings recorded in
+> `docs/archive/PROJECT_STATE_v1.md` §6.1: the aggregation filters on `h3Cells.resN` *after*
+> a `$lookup`, so no index can serve it, and no index on `h3Cells.*` exists.
 
 ### 11.1 H3 Resolution Mapping (`constants/h3Resolutions.js`)
 
@@ -1100,6 +1154,17 @@ H3's `polygonToCells` runs in WASM with a hard memory ceiling. A bbox that's sma
 
 ## 12. Background Jobs (BullMQ)
 
+**Queue status in v2:**
+
+| Queue | Status |
+|---|---|
+| `embedding-generate` | **Live.** Still generates embeddings on shade create/update |
+| `letterboxd-fetch` | **Parked (v1).** No v2 caller — the Cinema RSS path is retired |
+| `goodreads-fetch` | **Parked (v1).** No v2 caller |
+
+The BullMQ setup, worker conventions, retry policy and two-process model below are all still
+current and apply to any new queue. Phase 6 adds an Instagram-bot queue on the same pattern.
+
 ### 12.1 Setup (`config/bull.js`)
 
 ```js
@@ -1227,7 +1292,12 @@ Same Redis URL must back both `server.js` (queue enqueue) and `worker.js` (worke
 
 ## 14. Rate Limiting
 
-### 14.1 AI Match Quota — 5 per shade per 7d per user
+### 14.1 AI Match Quota — 5 per shade per 7d per user — **Parked (v1)**
+
+> **Parked.** The `matching` module and its quota are not part of v2 (`PRODUCT.md` §11).
+> Embeddings are still generated and stored against each filled shade so the feature can
+> return later, but no v2 surface calls it. The sliding-window Redis counter documented below
+> is a good pattern and is worth reusing for the Phase 4 submission limit (5 per user per day).
 
 Implemented via the `rateLimit` middleware (§5.3) on the AI Match route:
 
@@ -1333,11 +1403,11 @@ export default router;
 | GET | `/shades/:shadeId/analysis-status` | Poll job status |
 | PATCH | `/shades/:shadeId` | Update fill |
 | DELETE | `/shades/:shadeId` | Remove shade |
-| GET | `/globe?shade&zoom&bbox` | Cluster aggregation for viewport |
-| GET | `/globe/user/:userId?shade` | Single user's shade data |
-| GET | `/feed?shade&country&page&search` | List view |
-| GET | `/matching/usage` | Quota remaining per shade |
-| POST | `/matching/:shadeId` | Run match (rate-limited) |
+| GET | `/globe?shade&zoom&bbox` | Cluster aggregation for viewport — **parked (v1)** |
+| GET | `/globe/user/:userId?shade` | Single user's shade data — **parked (v1)** |
+| GET | `/feed?shade&country&page&search` | List view — **parked (v1)** |
+| GET | `/matching/usage` | Quota remaining per shade — **parked (v1)** |
+| POST | `/matching/:shadeId` | Run match (rate-limited) — **parked (v1)** |
 | POST | `/connections` | Send request |
 | GET | `/connections/incoming` | Pending received |
 | GET | `/connections/outgoing` | Pending sent |
@@ -1351,6 +1421,28 @@ export default router;
 | DELETE | `/moderation/block/:userId` |  |
 | GET | `/moderation/blocked` | List of blocked users |
 | POST | `/moderation/reports` | File a report |
+
+### Planned v2 endpoints (design only — Phases 3–5)
+
+| Method | Path | Auth | Phase | Description |
+|---|---|---|---|---|
+| GET | `/events?from&to&shade` | **public** | 3 | Visible events in a time window, optionally one shade |
+| GET | `/events/:id` | **public** | 3 | Single event detail |
+| POST | `/events/:id/going` | user | 3 | "I'm in" — adds to plans, increments `goingCount` |
+| DELETE | `/events/:id/going` | user | 3 | Undo "I'm in" |
+| GET | `/me/plans` | user | 3 | Saved upcoming events, past ones collapsed |
+| GET | `/localities` | **public** | 5 | Static NCR locality list (§23) |
+| POST | `/events/submissions` | user | 4 | Public submission → lands as a draft |
+| GET | `/admin/events` | admin | 4 | Review queue, filterable by status/origin |
+| POST | `/admin/events` | admin | 4 | Create an event directly |
+| PATCH | `/admin/events/:id` | admin | 4 | Edit / publish / reject |
+| POST | `/admin/events/import` | admin | 4 | Paste a link or caption → Gemini extraction → draft |
+| GET | `/people?shade` | user | 5 | Locality-grouped people counts for one shade |
+| GET | `/people/locality/:id?shade` | user | 5 | People in one locality for that shade |
+
+`GET /events` and `GET /events/:id` are the only endpoints in the system that are deliberately
+public alongside auth — browsing events never requires login (`PRODUCT.md` §3.1). They must
+therefore never leak anything user-identifying.
 
 ---
 
@@ -1515,6 +1607,151 @@ In production, `start` and `worker` run as separate services / containers.
 - **MapTiler** free tier is 100K geocoding requests + 100K map loads/month. Watch the dashboard if traffic spikes; the in-Redis forward/reverse caches absorb most repeat queries already.
 - **H3 cells** are strings (e.g., `'89283082837ffff'`). Indexed as plain strings in Mongoose — no special index type needed.
 - **Embeddings** are stored as plain `[Number]` arrays. MongoDB has native vector search (Atlas Vector Search) but for MVP-scale, in-memory cosine similarity over a few thousand users is fast enough. Migrate later if needed.
+
+---
+
+## 21. The `events` Module — **design only (Phase 3–4)**
+
+Events are the primary content of v2. The module follows the existing
+`routes → controller → service → model` convention exactly; nothing new is invented here
+structurally.
+
+```
+src/modules/events/
+├── event.routes.js
+├── event.controller.js
+└── event.service.js
+src/models/Event.js
+src/validation/eventSchema.js
+```
+
+### 21.1 `models/Event.js`
+
+Per `PRODUCT.md` §6.1:
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | String, required, ≤ 90 | |
+| `shade` | String, required, enum of the 8 shade ids | |
+| `description` | String, ≤ 400 | Optional |
+| `startsAt` | Date, required | Stored UTC, displayed IST |
+| `endsAt` | Date | Optional; **absent means `startsAt + 3h`** |
+| `venueName` | String, required | |
+| `area` | String | Locality or area name, e.g. "Hauz Khas" |
+| `location` | GeoJSON Point, required | Must fall inside the NCR boundary |
+| `price` | `{ kind: 'free' \| 'paid' \| 'unknown', amountInr?: Number }` | |
+| `organiserHandle` | String | e.g. "@lodhi.runners" |
+| `sourceUrl` | String (URL) | Original post or ticket page |
+| `status` | enum `draft` \| `published` \| `rejected`, default `draft` | **Expiry is derived, never stored** |
+| `origin` | enum `admin` \| `submission` \| `import` \| `bot` | |
+| `submittedBy` | ObjectId → User | Set for submissions |
+| `goingCount` | Number, default 0 | Denormalised count of "I'm in" |
+
+**No poster images are stored or rehosted** — link to `sourceUrl` instead. This is a product
+rule (`PRODUCT.md` §6.2), and it also keeps us clear of image rights.
+
+### 21.2 The visibility rule
+
+One rule, applied in the service layer, never duplicated in controllers:
+
+```
+visible  ⇔  status === 'published'  AND  (endsAt ?? startsAt + 3h) > now
+```
+
+Because `endsAt` is optional, the "+3h" fallback has to be expressed in the query rather than
+assumed. Two workable shapes:
+
+- an `$or` of (`endsAt` exists and `> now`) / (`endsAt` missing and `startsAt > now - 3h`), or
+- a Mongoose pre-save hook that always materialises `endsAt`, keeping reads simple.
+
+Whichever is chosen, it must live in exactly one place. **Expired events never appear** — not
+in the public list, not in a cluster, not in plans' upcoming section.
+
+### 21.3 Indexes
+
+```js
+eventSchema.index({ location: '2dsphere' });          // map viewport / NCR containment
+eventSchema.index({ status: 1, startsAt: 1 });        // the visibility query
+eventSchema.index({ shade: 1, startsAt: 1 });         // shade-filtered time windows
+```
+
+### 21.4 Duplicate check on create
+
+Per `PRODUCT.md` §6.2, an event is flagged as a **possible duplicate** — not rejected — when
+all of these hold against an existing event:
+
+- same `shade`, and
+- `startsAt` within ±90 minutes, and
+- venue within 300 m (`$near` on the `2dsphere` index), and
+- a similar title.
+
+The flag surfaces as a warning in the admin review queue. A human decides. Title similarity
+needs a defined comparison; that is an open question in `ROADMAP.md`.
+
+### 21.5 Time windows
+
+The three filters in `PRODUCT.md` §4.3 are all IST and all computed server-side from `from` /
+`to` query params, so the client never has to reason about timezone boundaries:
+
+| Filter | Window (IST) |
+|---|---|
+| Tonight | now → 05:00 next day |
+| Tomorrow | 05:00 → 05:00 |
+| This weekend | Fri 17:00 → Mon 05:00 |
+
+---
+
+## 22. Roles & Admin Authorisation — **design only (Phase 4)**
+
+v1 has no notion of privilege: every authenticated user is equivalent. The admin panel needs
+one.
+
+- Add `role` to `User`: `enum ['user', 'admin']`, default `'user'`, and never settable through
+  any public endpoint — no `PATCH /users/me` path may write it. Promotion is a manual DB
+  operation for now.
+- Add `middlewares/requireRole.js`:
+
+```js
+// Usage: router.get('/admin/events', authenticate, requireRole('admin'), ctrl.list);
+const requireRole = (...roles) => (req, res, next) => {
+  if (!req.user || !roles.includes(req.user.role)) {
+    return next(new ApiError(403, 'Forbidden'));
+  }
+  next();
+};
+```
+
+It must run **after** `authenticate`, since it reads `req.user`. Every `/admin/*` route carries
+both. A 403 (not 404) is correct here: the caller is authenticated, just not permitted.
+
+---
+
+## 23. Locality Model — **design only (Phase 5)**
+
+v2's privacy model changes shape. In v1 a user's exact pin coordinates appeared on the globe at
+maximum zoom. In v2, **people are never pinpointed** (`PRODUCT.md` §9): a person sits at the
+centroid of their chosen locality.
+
+- A **static NCR locality list** — `{ id, name, centroid: [lng, lat], district }` — served by
+  the backend at `GET /localities`. Static because NCR localities do not change week to week,
+  and a fixed list keeps centroids stable, which matters: a shifting centroid would move
+  every dot in that locality.
+- `User` gains `localityId`. The exact `location` coordinates are **not stored for people in
+  v2**; if a pin is dropped during signup it is snapped to the nearest locality first, and only
+  the locality is persisted.
+- The people API returns locality-grouped counts and never coordinates. `GET /people?shade`
+  returns one bubble per locality with a count; `GET /people/locality/:id?shade` lists the
+  people in it. Neither response may contain a lat/lng for a person.
+- Viewing the people layer for a shade requires having filled that shade — enforced
+  server-side, not just hidden in the UI.
+
+Note this supersedes, for people, the H3 machinery in §11. Events keep real coordinates (a
+venue is a public place); people do not.
+
+Migration consideration: existing v1 users have exact coordinates and no `localityId`. A
+migration must snap each to its nearest locality and unset the stored point. Note that
+`docs/archive/PROJECT_STATE_v1.md` §5.5 records an existing unfinished `locationPlaceName`
+backfill — worth folding into the same migration.
 
 ---
 
