@@ -161,5 +161,9 @@ Recorded in full, with severity, in `ROADMAP.md`. The ones most likely to bite:
 - **Avatar upload cannot work as configured.** S3 bucket and region are set while credentials
   are empty, so `getS3()` passes its own check and then fails at request time instead of
   returning the intended 503.
-- **`GlobeScene` chunk was 541 kB gzipped.** Removing it in Phase 2 is a large win; the new map
-  chunk should be watched so it does not simply take its place.
+- **The map chunk is as heavy as the globe chunk was.** Measured in Phase 2: the lazy map
+  chunk is 1,913 kB raw / **541 kB gzipped**, against `GlobeScene`'s 1,903 kB / 540 kB. Swapping
+  three.js + react-globe.gl for mapbox-gl was **not** a bundle win — it is a wash. The entry
+  chunk is 162 kB gzipped and contains zero mapbox code, so first paint does not pay for it,
+  but `/` is the map, so a first visit downloads it immediately after. If this needs to come
+  down, the lever is Mapbox's own modularity, not our code.

@@ -419,6 +419,26 @@ overlaps the clock or the dial. Respect `env(safe-area-inset-*)` on all four edg
 - Debounce viewport-driven fetches; throttle scroll handlers via rAF.
 - Never import GeoJSON inside a render body — top-level imports only.
 
+### Measured bundle (end of Phase 2)
+
+| Chunk | Raw | Gzip | Loaded |
+|---|---|---|---|
+| map (mapbox-gl + `src/map/`) | 1,913 kB | **541 kB** | lazily, with `/` |
+| `LocationPicker` (MapLibre GL) | 807 kB | 220 kB | lazily, on signup |
+| entry / vendor | 502 kB | 163 kB | eagerly |
+
+The entry chunk contains **zero** mapbox code — verified against the built output, not assumed
+— so first paint does not pay for the map. But `/` *is* the map, so a first visit fetches it
+immediately after.
+
+Worth being honest about: mapbox-gl costs almost exactly what three.js + react-globe.gl did
+(541 kB vs 540 kB gzipped). **The pivot did not buy a smaller bundle.** If this needs to come
+down, the lever is Mapbox's own modularity, not our code.
+
+Two heavy map libraries now ship: mapbox-gl for the map, maplibre-gl for the signup
+`LocationPicker`. They never load together, but consolidating onto one is worth considering
+when Phase 5 touches signup.
+
 ---
 
 ## 13. Core Coding Rules
@@ -503,8 +523,17 @@ setup is a later phase.
 
 Present in the codebase, not in navigation, not being developed:
 
-- **2D map view** (`src/map2d/`) — superseded by one continuous Mapbox map
-- **List view** (`pages/world/components/ListView.jsx`) — may return as an events list
-- **AI Match UI** (`pages/matching/`) — matching is parked backend-side too
+- **2D map view** (`src/map2d/`) — superseded by one continuous Mapbox map. Self-contained
+  after Phase 2: `geoData.js` and `useClusterShuffle.js` moved in from the deleted
+  `src/globe/`, so nothing here points at removed code.
+- **List view** (`src/parked/ListView.jsx`) — may return as an events list. Moved out of
+  `pages/world/components/` before that directory was deleted. See `src/parked/README.md`.
+- **AI Match UI** (`pages/matching/`) — matching is parked backend-side too. Route exists,
+  nothing links to it.
 
-Removed outright in Phase 2: `src/globe/` and `pages/world/`.
+**Removed outright in Phase 2:** `src/globe/`, `pages/world/`, `src/utils/globeMath.js`,
+`src/hooks/useViewMode.js`, and the `viewMode` slice state — all orphaned once the globe went.
+
+**Moved, and still live:** `ProfileBody.jsx` and `ProfileDrawer.jsx` came out of
+`pages/world/components/` into `src/components/data-display/`. `ProfileBody` is used by
+`pages/profile/PublicProfile.jsx`; `ProfileDrawer` is what Phase 5's people layer will reuse.

@@ -45,19 +45,43 @@
 
 ---
 
-## Phase 2 — New map + theme system, replacing the globe
+## Phase 2 — New map + theme system, replacing the globe ⚙️ **built, pending visual QA**
 
 Sample events on the client; no backend changes.
 
-- [ ] Visiting `/` **logged out** shows the map with stickers and no login redirect
-- [ ] First visit plays the globe intro and flies to NCR; a reload opens directly on NCR
-- [ ] All four themes match the prototype via the dial, and Auto follows IST
-- [ ] Shade chips and the time filter change which stickers show; bubbles show top emojis
-      and a count
+Verified mechanically:
+
+- [x] `/` is a public route outside `ProtectedRoute` and `OnboardingGate`; `/world` redirects
+      to `/`; unknown URLs go to `/` rather than `/login`
+- [x] 34 sample events across all eight shades, all future-dated in IST, none malformed
+- [x] Time windows correct at five clock positions including mid-weekend and the 00:00–05:00
+      dead hours; `tonight.to === tomorrow.from` at every one (no unreachable gap)
+- [x] All four `[data-theme]` token sets and all four map palettes reach the built CSS/JS
+- [x] Layer-id contract holds: every id `paint.js` addresses is emitted by `buildStyle.js`,
+      every palette defines all 11 keys, every `fog` defines all 5
+- [x] `react-globe.gl` and `three` uninstalled; nothing imports them
+- [x] `npm run build` succeeds; entry chunk contains zero mapbox code
+- [x] Dev server serves every module in the graph, including moved and parked files, with no
+      transform errors
+- [x] Backend smoke script still passes 25/25
+
+**Needs a human at a browser** — these are rendering and interaction claims that no build step
+can confirm:
+
+- [ ] Map renders with stickers, logged out, no login redirect
+- [ ] First visit plays the intro and flies to NCR; reload opens directly on NCR
+- [ ] All four themes match the prototype via the dial; Auto follows IST
+- [ ] Chips and time filter change the stickers; bubbles show top emojis and a count
 - [ ] Zooming out shows the veiled world with city pins; 🌍 / 📍 both work
-- [ ] The event card opens from a sticker and works as a bottom sheet at 375 px
-- [ ] `react-globe.gl` and `three` removed; `npm run build` succeeds; backend smoke still passes
-- [ ] No console errors or React warnings on load, filter change, theme change or camera moves
+- [ ] Card opens from a sticker and works as a bottom sheet at 375 px
+- [ ] No console errors or React warnings on load, filter change, theme change, camera moves
+
+**Deviation from the phase prompt:** it asked to delete `src/globe/` and `pages/world/` while
+also keeping the 2D map and list view — but `ListView.jsx` lived inside
+`pages/world/components/`, and `src/map2d/` imported two modules from `src/globe/`. Resolved by
+moving the survivors out first: the two shared modules into `src/map2d/`, `ListView.jsx` into a
+new `src/parked/`, and `ProfileBody`/`ProfileDrawer` (still live) into
+`src/components/data-display/`. Then both directories were deleted. See `src/parked/README.md`.
 
 ---
 
@@ -135,7 +159,9 @@ phase prompt, so they need scheduling.
 | 5 | **`uploadAvatar` still uses `user.save()`** — the pattern `SESSION_CONTEXT.md` §2.1 identifies as breaking on legacy documents | Medium | One-line fix to `updateOne` |
 | 6 | **No eslint.** The broken script was removed in Phase 0; a real setup was deferred | Medium | |
 | 7 | **Feed loads every matching user id into memory** with no limit, then `$in`s the array | Medium | Parked with the feed module, but it returns if the list view does |
-| 8 | **`frontend/tmp/geoLabels.cjs`** is a scratch file still in the tree | Low | Likely deletable with the globe in Phase 2 |
+| 8 | **`frontend/tmp/geoLabels.cjs`** and `scripts/generateGeoLabels.mjs` are globe-era scratch files still in the tree | Low | Left alone in Phase 2 to keep the diff reviewable; safe to delete |
+| 9 | **Two map libraries ship:** mapbox-gl (map) and maplibre-gl (signup `LocationPicker`). They never load together, but it is ~760 kB gzipped of overlapping capability | Low | Worth consolidating when Phase 5 touches signup |
+| 10 | **`d3` (full package) is in `dependencies` but nothing imports it** — only `d3-geo` is used, by the parked 2D map | Low | Removable |
 
 ---
 
