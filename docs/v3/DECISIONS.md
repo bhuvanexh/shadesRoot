@@ -5,6 +5,13 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-22 | **Music comes from MusicBrainz, not Spotify** | Spotify's Developer Policy (May 2025) forbids "building profiles of users" from Spotify content and ingesting it "into a machine learning or AI model", which is what matching and archetypes do. Development Mode (Feb 2026) also needs the owner's Premium and caps users. MusicBrainz core data is CC0 with canonical ids |
+| 2026-11-22 | **Shade embeddings are off by default** (`SHADE_EMBEDDINGS=false`); the pipeline code stays. When on, TMDb items are never embedded. "Same corner" uses genres/tags, era and language | Spotify and TMDb terms restrict AI uses of their data; deterministic signals are free and testable. Revisit with archetypes in Phase 6 |
+| 2026-11-22 | MusicBrainz and Open Library requests carry a contact in the User-Agent, set by the owner in `backend/.env` (`CATALOG_CONTACT`); not committed | Both services require contact details from API clients |
+| 2026-11-22 | Reordering uses `@dnd-kit` (mouse, touch, keyboard; ~18 kB gzipped, editor chunk only) plus up/down buttons | Native HTML drag-and-drop doesn't work on phones; buttons keep reordering accessible |
+| 2026-11-22 | `/matching` (AI Match) and `/feed` routes are unmounted; code kept | They read v1 shade data that v3 no longer has |
+| 2026-11-22 | Search falls back to items Shades users already picked when a provider is busy or down, and lists those first otherwise | MusicBrainz has no popularity ranking and a ~1 request/s limit |
+| 2026-11-22 | The Atlas database in `.env` is **not** migrated by agents; owner says "migrate Atlas" if wanted | The migrations are irreversible on a shared remote cluster |
 | 2026-11-22 | **Phase branches are named `v3-phase-N-<slug>`**, not `v3/phase-N-<slug>` (AGENT_RULES §3 updated) | Git cannot hold a branch `v3/...` while a branch named `v3` exists (ref namespace clash). Renaming `v3` was avoided because it may already be pushed |
 | 2026-11-22 | The old v2 `/people` page shows no people from Phase 1 until Phase 3 removes it and Phase 4 replaces it | It clustered on stored coordinates and precomputed H3 cells, which v3 deletes by design (spec §4.5). No compatibility shim |
 | 2026-11-22 | **An account is created only when the profile sheet is finished** (guest: one `POST /auth/guest` with the whole profile; Google: `POST /auth/google` returns `needsProfile`, then the same call with the profile) | No half-made accounts or junk guests; the 18+ confirmation is part of creation (spec §4.2, §4.4) |

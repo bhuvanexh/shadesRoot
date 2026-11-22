@@ -168,24 +168,40 @@ music, film and books together is what separates Shades from single-medium apps.
 
 Free text breaks matching, so items are picked from autocomplete and stored with a canonical id.
 
-| Kinds | Provider (verify current access and terms in Phase 2) | Fallback |
+| Kinds | Provider (checked Phase 2, 22 Nov 2026) | Terms that matter |
 |---|---|---|
-| artist, album, song | Spotify Search (client credentials) | Deezer or MusicBrainz |
-| film, director | TMDb (attribution required) | — |
-| book, author | Open Library | Google Books |
+| artist, album, song | **MusicBrainz** (artists, release groups, recordings) | Core data CC0; genres/tags CC BY-NC-SA 3.0 (non-commercial use). ~1 request/s per IP; User-Agent with contact required |
+| film, director | **TMDb** | Free for non-commercial use with the TMDB logo + "This product uses the TMDB API but is not endorsed or certified by TMDB."; posters may be shown; ML/AI uses reserved |
+| book, author | **Open Library** | Free; 3 requests/s with a contact User-Agent; covers may be shown |
 
+- **Spotify is not used** (DECISIONS, Phase 2): its Developer Policy forbids analysing Spotify content
+  to build user profiles and ingesting it into AI models, which is what matching does; Development
+  Mode also needs the owner's Premium and caps users.
 - "Can't find it? Add as text" fallback: stored as *unverified*; matches only on normalised text.
-- Each provider sits behind a server-side adapter. Search results are cached in Redis (~24 h).
+  Profanity-filtered.
+- Each provider sits behind a server-side adapter (pacing, one retry, mock for tests/offline dev).
+  Search results are cached in Redis (~24 h). Items Shades users already picked are listed first,
+  because MusicBrainz has no popularity signal; the album/song pickers suggest adding the artist.
+- Picker thumbnails: TMDb posters and Open Library covers only. No music art, no director photos.
+- Titles always come from the provider (search cache or lookup by id), never from the client.
+- Songs: many recordings of one song resolve to the same catalogue item (same cleaned title + main
+  artist).
 
 ### 5.3 Catalogue and enrichment
 
 - `CatalogItem` collection: one document per provider item with kind, provider, providerId, title,
   subtitle, year, language, genres/tags, `creatorIds` (artist for albums/songs, director for films,
   author for books) and `userCount`.
-- Saving a shade enqueues a BullMQ job that enriches new items (tags, creators, year, language) and
-  keeps `userCount` correct on add, remove and delete.
-- The existing Gemini embedding pipeline is kept: one embedding per user shade, regenerated from v3
-  items, used for "same corner" matching (6.1).
+- Saving a shade enqueues a BullMQ job that enriches new items (tags, creators, year, language). In
+  `dev:local` (no real Redis) the job runs in-process.
+- `userCount` is recounted from the shades themselves after every save, shade delete and account
+  delete, so it stays exact without transactions.
+- The Gemini embedding pipeline is kept but **off by default** (`SHADE_EMBEDDINGS=false`), because
+  provider terms restrict feeding their data to AI models. When on, only MusicBrainz, Open Library
+  and text items are embedded (never TMDb). "Same corner" (6.1) works from genres/tags, era and
+  language without it.
+- API: `GET /shades` (definitions, public), `GET /catalog/search?kind=&q=` (account),
+  `GET|PUT|DELETE /users/me/shades/:shade`.
 
 ### 5.4 Migration from v1
 
@@ -206,7 +222,8 @@ edits a shade.
    item. Higher ranks count slightly more.
 2. **Same creator** — e.g. A lists an artist and B lists that artist's album; both list films by the
    same director. Roughly half the weight of a same item.
-3. **Same corner** — overlap of genres/tags, era and language, plus embedding similarity. Low weight.
+3. **Same corner** — overlap of genres/tags, era and language (plus embedding similarity only if
+   `SHADE_EMBEDDINGS` is turned on; see 5.3). Low weight.
 
 ### 6.2 Output
 
@@ -520,7 +537,7 @@ Update this table at the end of every phase.
 |---|---|---|---|
 | 0 | Done, awaiting owner review | 2026-11-22 | `v2-final` tags, `v3` branches, docs archived, ESLint/Prettier/Vitest, feature flags (all off), parked features hidden. Nothing pushed (owner pushes) |
 | 1 | Done, awaiting owner review | 2026-11-22 | Google + guest accounts, profile sheet, ~1 km on-device location, settings, dev login, guest cleanup job. Real Google sign-in needs the owner's OAuth client (steps in the Phase 1 report). Branch `v3-phase-1-accounts` |
-| 2 | Not started | | |
+| 2 | Done, awaiting owner review | 2026-11-22 | Music, Film, Books from MusicBrainz / TMDb / Open Library (Spotify dropped on policy grounds), shade editor, onboarding step, 60-person seed. Branch `v3-phase-2-shades` |
 | 3 | Not started | | |
 | 4 | Not started | | |
 | 5 | Not started | | |

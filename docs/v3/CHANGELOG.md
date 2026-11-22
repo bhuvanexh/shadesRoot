@@ -2,6 +2,19 @@
 
 Newest first. One section per phase.
 
+## Phase 2 — Shades v3 and catalogue (2026-11-22)
+
+- **Shades:** Music (artists, albums, songs), Film (films, directors), Books (books, authors), Other
+  "coming soon". Up to 5 ranked per list, at least 1 item per shade.
+- **Catalogue:** MusicBrainz, TMDb and Open Library behind adapters; shared CatalogItems (songs merged
+  across recordings); exact userCount; enrichment job; "Add as text" items.
+- **Spotify dropped** (policy forbids profiling and AI ingestion); **embeddings off** by default.
+- **Editor:** autocomplete with keyboard support, posters/covers where allowed, drag (mouse, touch,
+  keyboard) and up/down reordering, "Interlinked." toast, data credits incl. the TMDB notice.
+- **Onboarding:** new accounts continue to "Fill one shade" (skippable).
+- **Backend:** migration 003 (drops v1 shade data), `canViewFullProfile`, /matching and /feed unmounted.
+- **Dev data:** 146 real catalogue fixtures; seed of 60 demo people with 122 shades.
+
 ## Phase 1 — Accounts and profile (2026-11-22)
 
 - **Sign-in:** Google (button + One Tap on the sign-in sheet) or guest. Email/password, register,

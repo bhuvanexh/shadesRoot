@@ -33,10 +33,19 @@
 | N19 | Phase 1 | backend | Low | `scripts/promote-admin.js` refuses to run with `NODE_ENV=production`, but spec §4.1 makes the CLI the way to appoint admins | Add a production-safe promote command with an audit line before launch (Phase 9 audit log) |
 | N20 | Phase 1 | backend | Low | Mongoose warns that `{ new: true }` in `findOneAndUpdate` is deprecated (use `returnDocument: 'after'`); used across modules | Replace when touching those files |
 | N21 | Phase 1 | backend | Low | `/geo/search` still accepts a `proximity` coordinate parameter. The client no longer sends it, but the server would accept one | Remove the parameter, or keep it only for event venue search (Phase 8) |
-| N22 | Phase 1 | frontend | Low | The Me page lists the 5 v1 shades (Music, Cinema, Books, Hobbies, Mood) | Phase 2 replaces them with Music, Film, Books, Other |
+| N23 | Phase 2 | backend | Medium | MusicBrainz has no popularity ranking: bare ambiguous titles ("Blonde", "Midnights") don't surface the famous one first. Mitigated by phrase boosting, "add the artist" hints and listing Shades users' picks first | Consider a popularity source (e.g. ListenBrainz) if users struggle |
+| N24 | Phase 2 | backend | Medium | MusicBrainz allows ~1 request/s per server IP, shared by every user typing at once. Caching absorbs most; bursts return "busy, add as text" | At scale: a MusicBrainz mirror or a second provider |
+| N25 | Phase 2 | policy | Medium | MusicBrainz genres/tags are CC BY-NC-SA and TMDb is non-commercial only; any commercial turn needs a MetaBrainz licence and a TMDb agreement | Decide before monetising |
+| N26 | Phase 2 | frontend | **High** | TMDB requires its approved logo with the attribution notice. Their logo page blocks automated download, so only the text notice ships | Owner: save the approved logo from themoviedb.org/about/logos-attribution as `frontend/public/attribution/tmdb.svg` (Credits shows it automatically) |
+| N27 | Phase 2 | backend | Medium | Phase 6 archetypes send a user's items to Gemini; TMDb reserves AI uses of its data | Phase 6 plan: exclude TMDb fields or get permission |
+| N28 | Phase 2 | backend | Low | Items resolved during a save that then fails validation stay in the catalogue with userCount 0 | Optional periodic prune of userCount 0, unreferenced items |
+| N29 | Phase 2 | frontend | Low | On phones the editor rows truncate long titles early and can hide the "text" badge | Phase 3 restyle |
+| N30 | Phase 2 | backend | Low | 4 curated fixture queries weren't found (Midnights, Nights by Frank Ocean, Gangs of Wasseypur, Kafka on the Shore) | Adjust queries when the fixtures are rebuilt |
+| N31 | Phase 2 | backend | Low | The Spotify service, `SPOTIFY_*` env vars and the parked Letterboxd/Goodreads workers remain in the code but unused | Remove in a cleanup pass |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N22 | Me page listed the 5 v1 shades | Phase 2: Music, Film, Books, Other |
 | N10 (part) | Unlimited guest creation | Phase 1: `POST /auth/guest` limited to 10 per IP per hour (backend `auth.routes.js`) |
