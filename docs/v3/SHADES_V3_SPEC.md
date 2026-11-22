@@ -1,0 +1,517 @@
+# Shades v3 — Product & Technical Spec
+
+> **Status:** approved direction, 22 November 2026.
+> **This file is the single source of truth for v3.** It replaces the v1 spec, the v2 pivot spec and
+> the old roadmap, which move to `docs/archive/` as history only.
+> If the code and this file disagree, raise it with the owner. Do not silently pick one.
+> Items marked **[default]** were decided by the advisor to unblock work. The owner may change them;
+> record any change in `docs/v3/DECISIONS.md`.
+
+---
+
+## 0. What changed from v2
+
+| Area | v2 | v3 |
+|---|---|---|
+| Front door | Events map | **People globe**; events are one tap away on the same map |
+| Theme | Pop by day, Neon by night | One **"Delhi noir"** palette; time of day changes the lighting only |
+| Shades | 5 v1 shades (Music, Cinema, Books, Hobbies, Mood) | **Music, Film, Books**, and Other ("coming soon") |
+| Accounts | Email + password | **Google sign-in + guest accounts** |
+| Identity | username, pinned location | username, optional pronouns, preset avatar. No gender, no real name |
+| People location | user-dropped pin, stored exactly | **~1 km cell**; raw location never leaves the device |
+| Connecting | connection request | **Fist bump** |
+| Chat | 1:1 polling chat | One public **Base** room (realtime). 1:1 chat hidden |
+| Events window | today only | **Today / Tomorrow / This weekend** |
+| Event categories | unrelated to shades | every event type maps to a shade |
+| Seeding | demo data | **No fake users in production.** "Claim your dot" launch |
+| People page | separate `/people` page, second map | People is a mode of the **single shared map** |
+
+---
+
+## 1. The product in one paragraph
+
+Shades is a noir-styled live globe of Delhi NCR where people with niche taste in music, films and
+books find each other. Everyone appears as a dot. Zoomed out, each neighbourhood glows with what its
+people love ("Mitski · Hauz Khas · 38"). You fill your shade (your top-5 lists), see how you match with
+anyone, fist-bump them, and once they bump back you see each other's socials. Events (gigs,
+screenings, book clubs and more) sit one tap away on the same map. It is a passion project whose goal
+is real use in Delhi NCR.
+
+**Positioning:** for people with niche taste. Matching rewards *rare* overlaps, not volume. Taste across
+music, film and books together is what separates Shades from single-medium apps.
+
+---
+
+## 2. Principles
+
+1. **Taste is the identity.** Username, optional pronouns, illustrated avatar. No real names, no
+   gender, no face photos.
+2. **The map is the fun part, and it must be smooth.** Lag on a mid-range Android phone is a bug.
+3. **Nothing fake.** No fake users, counts or activity in production. Empty states are designed, not
+   disguised.
+4. **Rarity over volume.** A shared rare favourite outweighs a shared blockbuster.
+5. **One world.** One theme, one map instance, one set of components on every page.
+6. **Open to browse.** Anyone can open the site and see the globe and events. Nothing is invite-only.
+
+---
+
+## 3. Glossary
+
+| Term | Meaning |
+|---|---|
+| **Shade** | A person's taste profile in one category: Music, Film or Books (Other is a placeholder) |
+| **Item** | One entry in a shade list: an artist, album, song, film, director, book or author |
+| **Catalogue item** | The shared, de-duplicated record of an item, keyed by provider + provider id |
+| **Dot** | A person on the globe |
+| **Cell** | The H3 resolution-7 hexagon (~1.2 km edge) a person is placed in |
+| **Area group** | H3 resolution-6 parent cell used to group dots for zoomed-out labels |
+| **Locality** | Human-readable area name for a cell, e.g. "Saket" |
+| **Fist bump** | A connection request. Accepting it is **"Fist my bump"** |
+| **Interlinked test** | A compare link: a friend fills a shade and both see how well they match |
+| **Shade card** | A story-sized shareable image of someone's shade |
+| **Archetype** | A playful taste label on the shade card, picked from a fixed list |
+| **Founding dot** | One of the first 100 Google users to complete a shade |
+| **Base** | The single public group chat |
+| **Lighting** | The time-of-day variant of the theme: dawn, day, dusk, night |
+
+---
+
+## 4. Accounts & profile
+
+### 4.1 Roles
+
+| Role | How you get it | What you can do |
+|---|---|---|
+| **Visitor** | No account | Intro, globe in both modes, area labels, dot previews, event cards, read Base chat |
+| **Guest** | One tap, no email | Visitor + profile, shades, appear on the globe, open full profiles (after filling a shade), post in Base, take/create Interlinked tests, save events, "I'm in" |
+| **Google user** | Google sign-in | Guest + **send and receive fist bumps**, submit events, email notifications, founding badge |
+| **Admin** | Google user given the admin role by a CLI script | Admin console |
+
+### 4.2 Guest accounts
+
+- Created when a visitor first does something that needs an account: opening a full profile, posting
+  in Base, starting a test, claiming a dot.
+- Stored server-side as a user with `role: guest`; the browser keeps a long-lived token. Clearing site
+  data loses the account. The UI says so and offers **"Save your dot with Google"**.
+- **Upgrade:** signing in with Google from a guest session links the Google identity to the *same*
+  user and keeps everything. If that Google account already has a Shades user, sign in to the
+  existing user and discard the guest after a confirm dialog. **[default]**
+- Guests inactive for 14 days are hidden from the globe. Guests inactive for 90 days are deleted.
+  **[default]**
+
+### 4.3 Google sign-in
+
+- Google Identity Services (one-tap plus button) on the client. The backend verifies the ID token and
+  issues the app's own JWT (keep the existing JWT pattern). Store `googleSub` and email (used for
+  notifications, never shown to anyone).
+- **Email + password auth is removed.** There are no real users to migrate. **[default]**
+- **Dev login:** in development only, a "log in as demo user" picker for seeded users. The route must
+  not exist when `NODE_ENV=production`.
+
+### 4.4 Profile fields
+
+| Field | Rules |
+|---|---|
+| `username` | Unique, 3–20 chars, `a–z 0–9 _ .`, profanity filter + reserved words. Changeable once per 30 days **[default]** |
+| `pronouns` | Optional. she/her, he/him, they/them, or custom ≤ 20 chars (filtered) |
+| `avatar` | One of a preset set of ~24 illustrated, on-theme avatars, stored as an id. **Uploads are removed** (and the broken S3 path with them) |
+| `location` | See 4.5 |
+| `socials` | Optional: Instagram, Letterboxd, Spotify (profile or public playlist URL), Goodreads, Discord, X, one other URL. Validated. **Visible only to accepted fist-bump connections.** Asked for at the first fist bump, editable in settings |
+| Age | "I'm 18 or older" confirmation when the account is created |
+
+### 4.5 Location (privacy-critical)
+
+- Input: browser GPS or a search box (existing geocoding proxy).
+- **Snapping happens on the device.** The client converts the point to an H3 resolution-7 cell with
+  `h3-js` (lazy-loaded) and sends **only the cell id**. Raw coordinates are never sent to the server,
+  stored or logged. Copy for users: *"Your dot sits within about a kilometre of you, never your exact
+  spot."*
+- The server reverse-geocodes the **cell centre** to a locality name for display.
+- On the map, each person's dot sits at a **deterministic point inside their cell**, derived from a
+  hash of their user id: stable between visits, different per person.
+- The cell must be inside the NCR boundary. Outside it: "Shades is Delhi NCR only for now". They can
+  still browse.
+
+---
+
+## 5. Shades
+
+### 5.1 Categories
+
+| Shade | Lists (each up to 5, ranked) | Minimum to save |
+|---|---|---|
+| **Music** | artists, albums, songs | 1 item in total across the three lists |
+| **Film** | films, directors | 1 item in total |
+| **Books** | books, authors | 1 item in total |
+| **Other** | "Coming soon" card only | — |
+
+- Drag to reorder; rank 1 is the favourite.
+- **"Interlinked."** toast when an item is confirmed. Debounce so rapid additions show a single toast.
+  Respect reduced motion.
+- **Profile gate:** opening someone's *full* profile requires an account (guest or Google) **and any
+  one** filled shade.
+
+### 5.2 Items come from catalogues
+
+Free text breaks matching, so items are picked from autocomplete and stored with a canonical id.
+
+| Kinds | Provider (verify current access and terms in Phase 2) | Fallback |
+|---|---|---|
+| artist, album, song | Spotify Search (client credentials) | Deezer or MusicBrainz |
+| film, director | TMDb (attribution required) | — |
+| book, author | Open Library | Google Books |
+
+- "Can't find it? Add as text" fallback: stored as *unverified*; matches only on normalised text.
+- Each provider sits behind a server-side adapter. Search results are cached in Redis (~24 h).
+
+### 5.3 Catalogue and enrichment
+
+- `CatalogItem` collection: one document per provider item with kind, provider, providerId, title,
+  subtitle, year, language, genres/tags, `creatorIds` (artist for albums/songs, director for films,
+  author for books) and `userCount`.
+- Saving a shade enqueues a BullMQ job that enriches new items (tags, creators, year, language) and
+  keeps `userCount` correct on add, remove and delete.
+- The existing Gemini embedding pipeline is kept: one embedding per user shade, regenerated from v3
+  items, used for "same corner" matching (6.1).
+
+### 5.4 Migration from v1
+
+There are no real users. Drop v1 shade data, remove the Hobbies and Mood shades, rename Cinema to
+Film. The Letterboxd/Goodreads importers stay parked.
+
+---
+
+## 6. Matching
+
+Computed server-side for a viewer A and a person B, on demand, cached, and invalidated when either
+edits a shade.
+
+### 6.1 Signals (for each shade both have filled)
+
+1. **Same item** — the strongest signal, weighted by rarity:
+   `idf(item) = ln((N + 1) / (n + 1)) + 1`, where N = users with that shade and n = users who list the
+   item. Higher ranks count slightly more.
+2. **Same creator** — e.g. A lists an artist and B lists that artist's album; both list films by the
+   same director. Roughly half the weight of a same item.
+3. **Same corner** — overlap of genres/tags, era and language, plus embedding similarity. Low weight.
+
+### 6.2 Output
+
+- `percent` (0–100) overall, averaged over shades both have filled, plus per shade.
+- **Calibration intent** (tune with seeded data and write the final formula into this section):
+  identical lists → 100; one shared *rare* item → feels significant (≥ 50); no shared items but similar
+  genres → 10–35; nothing in common → under 10.
+- `reasons[]`, strongest first, shown as sentences:
+  - "You both put *Paris, Texas* in your top 5. Only 3 people in Delhi did." (the "only N" clause only
+    when N ≤ 10 **[default]**)
+  - "You both love Wong Kar-wai."
+  - "Different picks, same corner: dream pop and shoegaze."
+- `shared[]`: the shared items, for profiles and result cards.
+
+### 6.3 Rarity (for shade cards)
+
+- For each user shade: mean `idf` of their items → percentile among users with that shade →
+  "Rarer than 84% of Delhi".
+- Shown only once that shade has ≥ 30 users. Before that, show founding status instead.
+
+---
+
+## 7. The map: one instance, two modes
+
+### 7.1 Shell
+
+- **One Mapbox map instance for the whole app**, mounted in a persistent root layout and never
+  recreated while moving between routes. Profiles, chat, settings and connections open as panels over
+  it: bottom sheets with snap points on mobile, a ~420 px side panel on desktop. The admin console may
+  be a separate route with its own small map.
+- Top controls: mode toggle **People | Events** (People by default), shade chips
+  **All · Music · Film · Books** (Other shown disabled, "soon"), notifications bell, account.
+- Mode, shade and the selected person or event are kept in the URL so every state can be linked.
+- The shade picked in the intro preselects the chips.
+
+### 7.2 People mode: three zoom tiers
+
+Thresholds are starting values and live in one config file so they can be tuned.
+
+| Tier | Zoom | What is drawn |
+|---|---|---|
+| **1 · Taste labels** | < 10.5 | One label per **area group** (H3 res-6): an item people there love, **cycling every ~3.5 s**, subtitle "{locality} · {count}". At most ~20 labels on screen, chosen by count, never overlapping |
+| **2 · Dot cloud** | 10.5–13.5 | Every person as a GPU-drawn dot. Usernames as Mapbox symbol labels with built-in collision; priority = match score with the viewer (stable random before Phase 5 or for visitors) |
+| **3 · Close up** | ≥ 13.5, max ~15 | Dots plus up to ~15 label pills "{username} · {their #1 item in the active shade}", best matches first |
+
+- **Which items appear on tier-1 labels:** prefer items *distinctive* to that area (share of people
+  here who list it ÷ share across NCR), not the most popular overall. With fewer than ~5 people in a
+  group, rotate through all their items. In "All", rotate across shades with a small shade icon.
+- **Taps:** tier-1 label → camera flies in and an **area sheet** lists the people there, sorted by
+  match (virtualised list). Dot → **preview sheet**: avatar, username, pronouns, locality, top item per
+  shade, and either the match line or the gate prompt.
+- **Gate prompt** (viewer has no account or no filled shade): "You and @riya share 3 artists. Fill
+  any shade to see who." → the short onboarding.
+- Your own dot is highlighted (pink). Founding dots get a subtle marker.
+- Empty shade → designed empty state: "No film dots yet. Be the first."
+
+### 7.3 Claim your dot (launch mechanic, not invite-only)
+
+- **A dot appears once someone has a location and at least one filled shade.** That is "claiming your
+  dot".
+- HUD line: **"{n} dots lit in Delhi"**, with milestones at 50 / 100 / 250 / 500 / 1000 and a
+  **Claim your dot** button for anyone who hasn't.
+- **Founding dots:** the first 100 Google users to complete a shade get `foundingNumber` 1–100, shown as
+  a badge on the profile and the shade card. A guest who upgrades gets the next number if still under
+  100.
+- Counts include only real, active users. Demo users never count and never appear in production.
+
+### 7.4 Events mode
+
+- The existing event signs, live dot, count pills, time scrubber, Surprise me and Near me, restyled
+  for v3.
+- Window chips: **Today · Tomorrow · This weekend**. "This weekend" is the Saturday–Sunday on or after
+  today; on a Sunday it means today. The API takes `from`/`to` and defaults to today. The scrubber
+  works within the selected day.
+- Shade chips filter events by their type's shade.
+- Event card keeps: details, directions, source link, I'm in, Save, and "who's going" (block-aware).
+
+---
+
+## 8. Profile page
+
+- Route `/u/:username`. Opens as a panel over the map and also works as a direct link.
+- Shows: avatar, username, pronouns, locality, founding badge, each filled shade (ranked lists), the
+  match block (if the viewer qualifies), and buttons **Fist bump**, **Take the Interlinked test with
+  me**, **Share**.
+- Socials only for accepted connections. The server enforces this and the gate: viewers who don't
+  qualify receive only the preview fields.
+- Server-injected meta tags and an OG image for link previews (11.4).
+
+---
+
+## 9. Fist bump
+
+- **Google users only, both to send and to receive.**
+- On a guest's profile the button reads "Guest dot · can't receive fist bumps yet". The attempt is
+  counted, and the guest sees: "2 people wanted to fist-bump you. Save your dot with Google to receive
+  them." **[default]**
+- Optional note ≤ 140 chars (filtered). Limits: 20 sent per day, 50 pending. **[default]**
+- The first fist bump prompts the sender to add at least one social if they have none.
+- The recipient can **Fist my bump** (accept) or ignore. Ignoring is silent; pending bumps expire after
+  30 days. The sender can withdraw. **[default]**
+- Once accepted, both see each other's socials, plus a "Chat · coming soon" placeholder. The 1:1 chat
+  backend stays, behind a feature flag.
+- Connections list in the account panel. Block and report on every profile.
+
+---
+
+## 10. Notifications
+
+- **In-app:** `Notification` documents (type, actor, data, readAt). Bell with unread count, delivered
+  live over the socket server shared with Base chat.
+- **Types:** fist bump received, fist bump accepted, Interlinked result (someone took your test),
+  "people wanted to fist-bump you" (guests), event submission approved/rejected, and for admins: new
+  submission.
+- **Email** (Google users only): fist bump received, accepted, Interlinked result, submission
+  decisions. Per-type unsubscribe link. At most 5 emails per user per day. **[default]** The provider
+  sits behind an adapter; the development transport logs to the console.
+
+---
+
+## 11. Share loop
+
+### 11.1 Shade card
+
+- 1080 × 1920 PNG (story size), one per shade plus an "all shades" variant.
+- **Typographic, with no album, film or book cover art.** It suits the neon-sign style and avoids
+  image-licensing problems. **[default]**
+- Contents: username, avatar, ranked top-5 lists, archetype name plus one line, rarity line (or
+  "Founding dot #23" / "One of the first {n} dots in Delhi"), a small glowing NCR outline with their
+  area lit (our own simplified SVG, not a map screenshot), and a short link to their profile.
+- **Archetypes:** a fixed list of ~30 in `archetypes.json` (id, name, one-line description, signal
+  tags). The owner writes the final list. Gemini picks one id from the list given the items and tags,
+  returning strict JSON. The pick is cached until the shade changes; a rule-based fallback is used if
+  the call fails. Archetypes are playful about taste only; never about religion, region, caste,
+  community, gender or appearance.
+- Rendered server-side (satori → SVG → resvg → PNG) and cached by shade version. Fonts are embedded,
+  including a Devanagari-capable fallback.
+- **Sharing:** Web Share API with the image file where supported (straight into Instagram stories on
+  mobile); otherwise download plus copy link.
+
+### 11.2 Interlinked test
+
+- Any account can create its test link `/i/:code` (one per user, reusable).
+- A friend opens it: "How interlinked are you with @kabir?" → short onboarding (guest or Google) →
+  fill any shade (suggest the ones @kabir has) → result.
+- **Result:** match percent, shared items, top reason, and a verdict: **Interlinked** (≥ 70),
+  **Within baseline** (40–69), **Off baseline** (< 40). **[default thresholds]**
+- A result card image (both usernames and the percent) with a share button. The test's creator gets a
+  notification. The result screen offers a fist bump (Google rules apply).
+
+### 11.3 "Delhi's shade" charts (admin)
+
+- An admin page that renders weekly chart images for the owner's Instagram: top items per shade
+  overall and per area, rarest items, new dots this week.
+- Only items listed by ≥ 3 people are shown, so no individual is singled out. **[default]**
+
+### 11.4 Link previews
+
+- The SPA cannot produce link previews on its own. Express serves `index.html` for `/u/:username`,
+  `/i/:code` and `/e/:id` with injected (escaped) `og:` meta tags and an OG image URL. No full SSR.
+
+---
+
+## 12. Base chat
+
+- One public room. Visitors can read recent messages; guests and Google users can post.
+- Realtime with Socket.io (JWT checked on connect), shared with notifications.
+- Text only, ≤ 500 chars. Links appear as plain text (no previews). Rate limits per user: 1 message
+  per 3 s and 30 per 10 min. Profanity filter.
+- Report a message; admin can delete messages, mute users (24 h or permanent) and turn on slow mode.
+- History kept 30 days, paginated.
+
+---
+
+## 13. Events
+
+- Event types get a `shade` field: Music → music; Film & Art → film; Books → books; all others →
+  other. The admin can change it.
+- Lifecycle: `draft → published | rejected`, plus `cancelled`. `origin: admin | submission | import`.
+- **Recurring events:** weekly on chosen weekdays, with an optional end date. Stored as a series;
+  occurrences are expanded at query time for the requested window; single dates can be cancelled via
+  exceptions. All date logic in IST.
+- **Submissions** (Google users, ≤ 5 per day): title, type, date/time, venue (search + pin), price,
+  source link (required), note to the admin. They become drafts; the owner is notified; the submitter
+  is notified of the decision.
+- **Duplicate warning** at approval: same shade, start within ±90 min, venue within 300 m, similar title
+  (normalised token overlap ≥ 0.5).
+- **Shareable event link** `/e/:id`: opens the card over the map, with a link preview.
+- Later and optional: **paste-a-link import**. Paste an Instagram URL or caption → Gemini extracts the
+  fields → a draft for review.
+
+---
+
+## 14. Admin console (`/admin`, admin role)
+
+- **Events:** list and filter; create/edit with venue search, a draggable pin and a **saved venues**
+  library (no typing coordinates); recurrence; publish and cancel.
+- **Queue:** submissions with duplicate warnings; approve, edit, or reject with a reason.
+- **Event types:** name, emoji, colour, shade, archive.
+- **Moderation:** reports, Base chat messages (delete), mute and ban, force-rename a username.
+- **Launch board:** dots lit, founding count, users per shade, guests vs Google, Interlinked tests
+  created / opened / completed, fist bumps sent / accepted, submissions.
+- **Charts:** Delhi's shade images (11.3).
+- **Audit log** of every admin action.
+- Product analytics through a hosted tool (PostHog or Umami; the owner picks), behind an env flag.
+  Events never include personal data.
+
+---
+
+## 15. Theme: Delhi noir
+
+- **One palette family.** Time of day (Delhi time) changes the lighting, never the identity:
+
+| Lighting | Hours | Look |
+|---|---|---|
+| Dawn | 05–08 | Pale amber haze lifting over dark land |
+| Day | 08–17 | Smoggy amber haze, a little lighter, still dark-leaning. No white "Pop" look |
+| Dusk | 17–20 | Amber fading into magenta haze, lights switching on |
+| Night | 20–05 | Blue-black land, deep slate water, faint roads, neon accents |
+
+- **Accents:** holo cyan = people, sodium amber = events, neon pink = live, highlights and your own
+  dot.
+- **Fonts [default]:** Rajdhani for display (squared and techno; its name means "capital"), Inter for
+  body text, JetBrains Mono for HUD and data. Fredoka and Unbounded are removed.
+- Theme override: Auto / Day / Night.
+- Texture: a light static grain or scanline overlay, off with reduced motion and on low-end devices.
+- Text contrast meets WCAG AA in every lighting state.
+- **Original art only.** No film stills, footage, logos, or recreations of copyrighted characters or
+  scenes.
+
+---
+
+## 16. First-visit intro (landing)
+
+- Shown on the first visit as an overlay **on top of the globe**, so the map loads behind it and the
+  intro doubles as a loading screen. Remembered afterwards; "Replay intro" in settings.
+- Steps: animated hero → "Pick your shade" (multi-select Music / Film / Books / Other, plus **Skip**) →
+  fades into the globe with the chips preselected.
+- **Art direction and final copy belong to the owner.** Build it with placeholder visuals and copy that
+  are easy to swap (all strings and asset paths in one config). Placeholder copy: "you look lonely."
+  glitching into the Shades line.
+- Budget: intro assets ≤ 300 kB before the animation's first paint; the map chunk starts prefetching
+  immediately.
+
+---
+
+## 17. Performance budgets
+
+These are acceptance criteria for every phase that touches the map.
+
+- **Reference device:** a mid-range Android phone (~₹12–15k) and Chrome DevTools with 4× CPU throttle
+  and Fast 4G.
+- Pan, zoom and fly at a steady ~60 fps; no main-thread task over 50 ms during camera movement.
+- At most **25 DOM nodes** used as map labels or markers at any moment. Everything else is drawn by
+  Mapbox layers.
+- No React state updates on `move`/`zoom` events. Update on `moveend`/`idle`, throttled.
+- Initial JS before the map ≤ 200 kB gzipped. The map chunk is lazy-loaded and prefetched during the
+  intro.
+- People payload ≤ 150 kB gzipped at 2,000 users. Revisit with vector tiles beyond ~5,000.
+- Animations use transform and opacity only, and pause during camera movement, in hidden tabs and with
+  reduced motion.
+
+---
+
+## 18. Privacy & safety rules (invariants)
+
+1. No raw coordinates for people ever reach the server.
+2. Socials are visible only to accepted fist-bump connections.
+3. Blocks are enforced everywhere: globe, area labels, profiles, matching, fist bumps, Base chat,
+   "who's going", Interlinked tests.
+4. Profanity filter on usernames, custom pronouns, fist-bump notes, Base chat and event submissions.
+5. 18+ confirmation when an account is created.
+6. Deleting an account removes everything, including the user's contribution to catalogue counts.
+7. Demo/seed users exist only in development. Production code paths exclude `isDemo`, and the seed
+   script refuses to run in production.
+
+---
+
+## 19. Out of scope for v3
+
+1:1 chat UI, more chat rooms, native apps, ticketing and payments, the Instagram bot, cities beyond
+NCR, content for the Other shade, AI Match, the list view, the 2D map, Letterboxd/Goodreads import,
+and deployment/hosting (the owner decides later).
+
+---
+
+## 20. Build phases
+
+| # | Phase | Depends on |
+|---|---|---|
+| 0 | Hygiene and reset | — |
+| 1 | Accounts and profile | 0 |
+| 2 | Shades v3 and catalogue | 1 |
+| 3 | Theme and map shell | 0 |
+| 4 | People globe | 2, 3 |
+| 5 | Matching, profiles, fist bump, notifications | 4 |
+| 6 | Share loop | 5 |
+| 7 | Base chat | 5 (socket server) |
+| 8 | Events v3 | 3 |
+| 9 | Intro, admin board, analytics, polish | all |
+
+Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
+
+---
+
+## 21. Status
+
+Update this table at the end of every phase.
+
+| Phase | Status | Date | Notes |
+|---|---|---|---|
+| 0 | Not started | | |
+| 1 | Not started | | |
+| 2 | Not started | | |
+| 3 | Not started | | |
+| 4 | Not started | | |
+| 5 | Not started | | |
+| 6 | Not started | | |
+| 7 | Not started | | |
+| 8 | Not started | | |
+| 9 | Not started | | |
