@@ -10,4 +10,5 @@ Newest first. One section per phase.
   `npm run format`).
 - Removed the unused `d3` package and globe-era scratch files.
 - Parked features made unreachable from the UI (see `DECISIONS.md`).
-- Feature flags (`GET /api/v1/config`), all off.
+- Feature flags (`GET /api/v1/config`, frontend `useFeatureFlags()`), all off.
+- Root `CLAUDE.md` loads `docs/v3/AGENT_RULES.md` automatically.

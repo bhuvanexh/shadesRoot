@@ -505,7 +505,7 @@ Update this table at the end of every phase.
 
 | Phase | Status | Date | Notes |
 |---|---|---|---|
-| 0 | Not started | | |
+| 0 | Done, awaiting owner review | 2026-11-22 | `v2-final` tags, `v3` branches, docs archived, ESLint/Prettier/Vitest, feature flags (all off), parked features hidden. Nothing pushed (owner pushes) |
 | 1 | Not started | | |
 | 2 | Not started | | |
 | 3 | Not started | | |
