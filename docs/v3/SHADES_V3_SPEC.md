@@ -257,6 +257,11 @@ edits a shade.
 - Top controls: mode toggle **People | Events** (People by default), shade chips
   **All · Music · Film · Books** (Other shown disabled, "soon"), notifications bell, account.
 - Mode, shade and the selected person or event are kept in the URL so every state can be linked.
+  Format: `/?mode=events&shade=music&event=<id>`; defaults (People, All) are omitted and each change
+  is a history entry, so Back undoes it.
+- Sign-in and onboarding are panels over the map too. Only `/admin` is a separate page.
+- Until Phase 8 gives events shades, Events-mode chips map to event types on the client
+  (Music → music, Film → film-art, Books → books).
 - The shade picked in the intro preselects the chips.
 
 ### 7.2 People mode: three zoom tiers
@@ -446,8 +451,10 @@ Thresholds are starting values and live in one config file so they can be tuned.
 
 - **Accents:** holo cyan = people, sodium amber = events, neon pink = live, highlights and your own
   dot.
-- **Fonts [default]:** Rajdhani for display (squared and techno; its name means "capital"), Inter for
-  body text, JetBrains Mono for HUD and data. Fredoka and Unbounded are removed.
+- **Fonts:** Rajdhani for display (squared and techno; its name means "capital"), Inter for
+  body text, JetBrains Mono for HUD and data, all self-hosted. Map labels drawn by Mapbox use a
+  Mapbox-hosted font (DIN Pro). Fredoka, Unbounded and Manrope are removed.
+- Map chrome uses near-opaque glass, never `backdrop-filter` blur over the moving map (§17).
 - Theme override: Auto / Day / Night.
 - Texture: a light static grain or scanline overlay, off with reduced motion and on low-end devices.
 - Text contrast meets WCAG AA in every lighting state.
@@ -538,7 +545,7 @@ Update this table at the end of every phase.
 | 0 | Done, awaiting owner review | 2026-11-22 | `v2-final` tags, `v3` branches, docs archived, ESLint/Prettier/Vitest, feature flags (all off), parked features hidden. Nothing pushed (owner pushes) |
 | 1 | Done, awaiting owner review | 2026-11-22 | Google + guest accounts, profile sheet, ~1 km on-device location, settings, dev login, guest cleanup job. Real Google sign-in needs the owner's OAuth client (steps in the Phase 1 report). Branch `v3-phase-1-accounts` |
 | 2 | Done, awaiting owner review | 2026-11-22 | Music, Film, Books from MusicBrainz / TMDb / Open Library (Spotify dropped on policy grounds), shade editor, onboarding step, 60-person seed. Branch `v3-phase-2-shades` |
-| 3 | Not started | | |
+| 3 | Done, awaiting owner review | 2026-11-22 | Delhi noir (4 lightings, Auto/Day/Night, AA-tested), one persistent map shell, People/Events modes, shade chips, URL state, pages as panels. Branch `v3-phase-3-shell` (frontend + docs) |
 | 4 | Not started | | |
 | 5 | Not started | | |
 | 6 | Not started | | |

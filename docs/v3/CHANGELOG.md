@@ -2,6 +2,24 @@
 
 Newest first. One section per phase.
 
+## Phase 3 — Delhi noir and the map shell (2026-11-22)
+
+- **Theme:** one dark palette family with four lightings by Delhi time (dawn, day, dusk, night);
+  Auto / Day / Night override; cyan people, amber events, pink live; static grain (off with reduced
+  motion and on low-end devices). Contrast tested to WCAG AA for every lighting.
+- **Fonts:** Rajdhani, Inter, JetBrains Mono, self-hosted. Manrope and Google Fonts removed.
+- **Shell:** one map instance for the whole app. Top bar with People | Events, shade chips
+  (All · Music · Film · Books, Other "soon"), bell placeholder, account. Mode, shade and open event
+  are in the URL.
+- **Panels:** sign-in, onboarding, account, settings, saved, shade editor, profiles, connections and
+  conversations open over the map (side panel on desktop, bottom sheet with snap points on phones).
+  `/admin` stays a separate page.
+- **People mode** shows a "coming soon" placeholder until Phase 4.
+- **Map:** paints the lighting in place; places, city pins and single events drawn as map layers;
+  at most 22 DOM event signs; markers update when the camera settles; animations pause while moving;
+  no backdrop blur over the map.
+- **Removed:** the v2 home and `/people` pages, the old top bar, main layout and shade switcher.
+
 ## Phase 2 — Shades v3 and catalogue (2026-11-22)
 
 - **Shades:** Music (artists, albums, songs), Film (films, directors), Books (books, authors), Other

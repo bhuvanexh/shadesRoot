@@ -5,6 +5,14 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-22 | **Fonts are self-hosted** with `@fontsource` (Rajdhani 600/700, Inter 400/500/600, JetBrains Mono 500, latin subsets); Google Fonts links removed | No third-party request before first paint, works offline in dev, and no visitor IP sent to Google |
+| 2026-11-22 | **Every page except `/admin` opens as a panel over the one map**, including sign-in and onboarding: a ~420 px side panel on desktop, a bottom sheet with peek/half/full snap points on phones. Closing a panel returns to `/` with the map state kept | Spec §7.1: the map is never recreated. Sign-in over the map keeps the visitor in place (spec §2 principle 6) |
+| 2026-11-22 | Map state lives in the URL: `?mode=events`, `?shade=music|film|books`, `?event=<id>` (defaults omitted). Each change is a history entry, so Back undoes it | Spec §7.1: every state can be linked |
+| 2026-11-22 | In Events mode the shade chips map to event types on the client (Music → `music`, Film → `film-art`, Books → `books`) until Phase 8 gives events real shades | No backend change in a UI phase; replaced when events gain shade tags |
+| 2026-11-22 | Map labels (places, cities) use a Mapbox-hosted font (DIN Pro) through symbol layers; Rajdhani/Inter/JetBrains Mono everywhere else | Mapbox symbol layers need glyphs served by Mapbox; drawing labels as layers instead of DOM nodes is what keeps the map within 25 DOM markers (spec §17) |
+| 2026-11-22 | Lighting override is **Auto / Day / Night**. Auto follows Delhi time through dawn/day/dusk/night; the override is remembered per device | Spec §15 |
+| 2026-11-22 | Places, city pins and single events are drawn as Mapbox layers. DOM event signs are capped at **22**, ranked (clusters, live now, soonest) and limited to the viewport; markers sync on `moveend`/`idle`, never per frame | Spec §17: at most 25 DOM map nodes and no work during camera movement |
+| 2026-11-22 | **No backdrop blur on map chrome.** Top bar, chips and controls use near-opaque glass (93 % surface colour) instead of `backdrop-filter: blur` | Blurring a WebGL canvas that changes every frame cut the frame rate by about two thirds in measurement (20 → 60 fps at 390×844 in software GL). Modal backdrops may still blur because the map is not moving under them |
 | 2026-11-22 | **Music comes from MusicBrainz, not Spotify** | Spotify's Developer Policy (May 2025) forbids "building profiles of users" from Spotify content and ingesting it "into a machine learning or AI model", which is what matching and archetypes do. Development Mode (Feb 2026) also needs the owner's Premium and caps users. MusicBrainz core data is CC0 with canonical ids |
 | 2026-11-22 | **Shade embeddings are off by default** (`SHADE_EMBEDDINGS=false`); the pipeline code stays. When on, TMDb items are never embedded. "Same corner" uses genres/tags, era and language | Spotify and TMDb terms restrict AI uses of their data; deterministic signals are free and testable. Revisit with archetypes in Phase 6 |
 | 2026-11-22 | MusicBrainz and Open Library requests carry a contact in the User-Agent, set by the owner in `backend/.env` (`CATALOG_CONTACT`); not committed | Both services require contact details from API clients |
@@ -42,4 +50,5 @@ decision.
 | 2D map | frontend `src/map2d/` | Not routed or imported |
 | Feed | backend `modules/feed` | No frontend caller in any route |
 | Letterboxd / Goodreads import | backend `services/external/{letterboxd,goodreads}.js`, their queues and workers; frontend `shades/*/…LinkInput.jsx` | `hasExternalLink: false` in the frontend shade registry hides the "drop a link" option |
-| v1 people clustering (`/globe`) | backend `modules/globe` | **Still live**: it powers the v2 `/people` page until Phase 3/4 replace it |
+| v1 people clustering (`/globe`) | backend `modules/globe`, frontend `api/globe.js` | The v2 `/people` page was removed in Phase 3; only parked code calls it. Phase 4 replaces it |
+| Profile drawer | frontend `components/data-display/ProfileDrawer.jsx`, `components/layout/{Bottom,Side}Drawer.jsx` | Used only by the parked list view; profiles open as panels at `/u/:username` since Phase 3 |

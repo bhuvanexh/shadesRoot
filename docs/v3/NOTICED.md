@@ -14,12 +14,11 @@
 |---|---|---|---|---|---|
 | N1 | Phase 0 | backend | High | `src/config/redis.js` imports `ioredis-mock` (a devDependency) whenever `NODE_ENV !== 'production'`. A deploy that forgets `NODE_ENV=production`, or installs without dev deps, crashes or silently uses an in-memory Redis | Make the mock opt-in (`REDIS_MOCK=true`) instead of the default; decide before deployment |
 | N2 | Phase 0 | both | Low | ESLint warnings left after Phase 0: backend 6 (`no-unused-vars`); frontend 44 (15 `no-unused-vars`, 16 `react-refresh/only-export-components` from lazy routes in `router/index.jsx`, 8 `react/no-unescaped-entities`, 5 `react-hooks/exhaustive-deps`) | Fix files as phases rewrite them; turn rules back to `error` once counts reach 0 |
-| N3 | Phase 0 | frontend | Medium | `react-hooks/exhaustive-deps` in `map/MapView.jsx:226` (`userLocation`) and `pages/home/index.jsx:144` may hide stale-closure bugs | Review in Phase 3 (map shell rewrite) |
 | N4 | Phase 0 | both | Low | 14 code comments / READMEs still point to old doc paths (`docs/PRODUCT.md`, `SESSION_CONTEXT.md`, …) now under `docs/archive/v2/` | Update as files are touched |
 | N5 | Phase 0 | repos | Low | Git warns "LF will be replaced by CRLF" on every commit (Windows `core.autocrlf`) | Add a `.gitattributes` (`* text=auto eol=lf`) to each repo |
 | N6 | Phase 0 | both | Medium | `npm audit` reports vulnerabilities in backend and frontend; not triaged | Triage before deployment; avoid `--force` upgrades mid-phase |
 | N7 | Phase 0 | root | Low | `coverage/` at the root holds old QA screenshots and a Playwright script (gitignored) | Delete when no longer useful |
-| N8 | Phase 0 | frontend | Medium | Map chunk is 604 kB gzipped (was 541 kB in v2; growth from road lights). Entry chunk 165 kB is within budget | Measure and trim in Phase 3 (spec §17) |
+| N8 | Phase 0 | frontend | Medium | Map chunk is 608 kB gzipped (lazy-loaded, so outside the 200 kB initial budget; entry is 143 kB). Mapbox GL itself is most of it | Phase 4: check whether road lights and unused map code can be split out |
 | N9 | Phase 0 | spec | Medium | "Only N people in Delhi did" clause fires for nearly every shared item while the user base is small (N ≤ 10 is almost always true at launch) | Raise in Phase 5 plan: add a minimum shade population, like the ≥ 30 rule for rarity |
 | N10 | Phase 0 | spec | Medium | Guests can post in Base; per-user chat limits alone don't stop throwaway guests. *Guest creation is now capped at 10/IP/hour (Phase 1); Base chat itself still needs its own guards* | Phase 7: consider a minimum account age or a shade before posting |
 | N11 | Phase 1 | backend | **High** | Every rate limit keys on `req.ip`. Behind a proxy or load balancer (any real deployment) all users share the proxy's IP, so one user could exhaust the 10-guests/hour limit for everyone | Set `app.set('trust proxy', …)` to match the hosting setup, before deploying |
@@ -27,9 +26,7 @@
 | N13 | Phase 1 | backend | Medium | The profanity filter (`bad-words`) is English-only and whole-word. Hindi/Hinglish abuse passes; disguised words (`xsh1tx`) pass. Usernames get an extra split-on-separators check | Add an Indian-language word list and leetspeak normalisation before launch |
 | N14 | Phase 1 | backend | Low | Deleting an account keeps reports **about** that user and events they created as admin (DECISIONS 2026-11-22) | Owner to confirm this reading of "removes everything" |
 | N15 | Phase 1 | both | Low | The NCR hull and the curated locality list are duplicated in `backend/src/constants/ncr.js` and the frontend map config | Generate one from the other, or a shared JSON, when Phase 3/4 touch them |
-| N16 | Phase 1 | frontend | Low | The v2 `/people` page is still routed but shows no people (by decision) | Phase 3 removes it |
 | N17 | Phase 1 | backend | Medium | `GET /users/:username` still requires a signed-in user; spec §4.1 lets visitors see previews | Phase 5 (profile gate) |
-| N18 | Phase 1 | frontend | Low | Account pages still use the v2 pastel styling; the sign-in sheet is a card (bottom sheet on phones), not a panel over the map | Phase 3 (theme + map shell) |
 | N19 | Phase 1 | backend | Low | `scripts/promote-admin.js` refuses to run with `NODE_ENV=production`, but spec §4.1 makes the CLI the way to appoint admins | Add a production-safe promote command with an audit line before launch (Phase 9 audit log) |
 | N20 | Phase 1 | backend | Low | Mongoose warns that `{ new: true }` in `findOneAndUpdate` is deprecated (use `returnDocument: 'after'`); used across modules | Replace when touching those files |
 | N21 | Phase 1 | backend | Low | `/geo/search` still accepts a `proximity` coordinate parameter. The client no longer sends it, but the server would accept one | Remove the parameter, or keep it only for event venue search (Phase 8) |
@@ -42,10 +39,20 @@
 | N29 | Phase 2 | frontend | Low | On phones the editor rows truncate long titles early and can hide the "text" badge | Phase 3 restyle |
 | N30 | Phase 2 | backend | Low | 4 curated fixture queries weren't found (Midnights, Nights by Frank Ocean, Gangs of Wasseypur, Kafka on the Shore) | Adjust queries when the fixtures are rebuilt |
 | N31 | Phase 2 | backend | Low | The Spotify service, `SPOTIFY_*` env vars and the parked Letterboxd/Goodreads workers remain in the code but unused | Remove in a cleanup pass |
+| N32 | Phase 3 | frontend | Medium | Frame rate was measured only in headless Chromium with software WebGL (SwiftShader): 60 fps at 390×844, 30 fps with 4× CPU throttle, ~12 fps at 1440×900 (software fill rate). Not yet measured on a real mid-range phone | Owner: run the manual frame-rate check in the Phase 3 report on a real device |
+| N33 | Phase 3 | frontend | Low | Two hook-dependency lint warnings remain by design: `MapView.jsx` keys the user-dot effect on `lat`/`lng` values, and `MapShell.jsx` reuses `geo.request` (stable). Reviewed in Phase 3: no stale closures (closes N3) | Add explicit eslint-disable comments with reasons when those files are next touched |
+| N34 | Phase 3 | frontend | Low | Event sign titles are cut at ~12 characters ("Poetry Corne") without an ellipsis | Phase 8 (events): add an ellipsis or wrap to two lines |
+| N35 | Phase 3 | frontend | Low | The "Signed in as …" toast sits over the top bar on phones for a few seconds | Move toasts below the chips row |
+| N36 | Phase 3 | frontend | Low | Conversations pages are reachable at `/conversations` while 1:1 chat is meant to show "coming soon" behind the `chat1to1` flag | Phase 5 wires the flag |
+| N37 | Phase 3 | frontend | Low | The old Event type sheet (`VibePicker`) and time scrubber still sit at the bottom in Events mode, overlapping the shade chips' job | Phase 8: merge into the chips / events panel |
+| N38 | Phase 3 | frontend | Low | `ProfileDrawer`, `BottomDrawer`, `SideDrawer` and `api/globe.js` are now only used by parked code (see DECISIONS → Parked) | Delete in a cleanup pass once Phase 4 lands |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N3 | `exhaustive-deps` warnings in MapView / old home | Phase 3: old home removed; remaining two reviewed, intentional (see N33) |
+| N16 | v2 `/people` page routed but empty | Phase 3: removed; `/people` redirects to `/` |
+| N18 | Account pages in v2 pastel; sign-in a card | Phase 3: all pages on the noir theme and opened as panels over the map |
 | N22 | Me page listed the 5 v1 shades | Phase 2: Music, Film, Books, Other |
 | N10 (part) | Unlimited guest creation | Phase 1: `POST /auth/guest` limited to 10 per IP per hour (backend `auth.routes.js`) |
