@@ -4,19 +4,43 @@
 > active development. **Read this before continuing work in a new session.**
 >
 > **v2 document. Where this doc and v1 disagree, v2 wins.** The globe-specific invariants from
-> v1 are retained under §4 for historical reference, but the globe is removed — do not apply
-> them to new code.
+> v1 are retained under §4 for historical reference. The fusion map and the October 2026
+> follow-up below describe the current UI; older phase plans may describe a different pivot.
 
 ---
 
 ## 1. Live Invariants
+
+### October 2026 follow-up: theme, guest location and people demos
+
+- `TimeThemeProvider` in `App.jsx` owns the only theme clock and root CSS token
+  writer. `useTimeTheme()` consumes that context. Automatic mode follows IST;
+  `night` is the only pinned mode. Import shared theme CSS in `main.jsx` so
+  direct visits to auth/profile/people pages work without first visiting home.
+- The guest map requests location through a dismissible prompt. A permanent
+  locate button lets visitors retry. Granted permission is reused on return;
+  coordinates remain in React memory and never update a profile. The default
+  nearby radius is 25 km, with a control to return to all Delhi NCR events.
+- Create location markers with `setLngLat()` **before** `addTo()`. Apply a
+  location received before map load on `load`, cancelling the intro camera.
+- Road lights use projected major-road geometries in a decorative canvas on
+  both globes. Their controller pauses and clears on movement, reduced motion
+  and hidden tabs, and removes all listeners on unmount. Do not rebuild the
+  globe style for a theme change. The separate MapLibre form picker may switch
+  between its provider's light/dark styles; it has only a persistent DOM pin.
+- Give interactive Mapbox markers `role="button"` explicitly; Mapbox otherwise
+  assigns `role="img"` even to a supplied native button element.
+- Local fixtures now include 10 fictional people with 23 filled shades. See
+  `LOCAL_DEMO.md` for credentials and the repeatable seed/API checks.
+- Mapbox's logo and attribution remain at the bottom edge. Default compact
+  attribution is used automatically on small maps.
 
 These apply to current code. Breaking one reintroduces a bug that has already been paid for.
 
 | Rule | Reason |
 |---|---|
 | `User.updateOne()` not `user.save()` for partial updates | `save()` runs full-document validation, which fails for documents missing a field that later became `required`. See §2.1 |
-| Navigate to a **concrete** route after login, never `/` | A chain of index redirects has a window where a guard fires before Redux hydration completes. See §2.2 |
+| Navigate to a **concrete** route after login; `/` is now the public map | Avoid chains of index redirects where a guard fires before Redux hydration completes. See §2.2 |
 | `JWT_SECRET` must be ≥ 32 chars and not the placeholder | Enforced at boot in `config/env.js`. A placeholder secret makes every token forgeable by anyone who has read the repo |
 | Only artist search is used from Spotify | `/v1/playlists/*`, `/v1/audio-features/*` and `/v1/recommendations` are blocked for new Client Credentials apps (Nov 2024 / Feb 2026 policy). Do not restore the playlist flow without re-checking |
 | `backend/` and `frontend/` are separate git repos | The root repo tracks `docs/` only and gitignores both. Committing from the root would record them as gitlinks, not files. See §5.1 |
@@ -76,6 +100,10 @@ they are worth knowing before writing map code.
 | **Invalidate cluster marker cache keys whenever the events source data changes** | Mapbox reassigns cluster ids on `setData`. A stale `c<id>` key will point at a different cluster, or at one that no longer exists |
 | Layer ids in `buildStyle.js` are an API | `paint.js` addresses layers by name. Renaming a layer silently breaks theming for it — `setPaintProperty` on a missing layer is a no-op by design |
 | Keep **Mapbox attribution visible** | Terms of service, not a style choice |
+| Dawn/day use Pop; dusk/night share Neon tokens and map styling | The prototype's comparison switchers were temporary; no look or marker-mode controls should return |
+| Scrubbing changes theme and UI tokens without rebuilding the map style | Use `setPaintProperty` + `setFog`; do not call `setStyle` |
+| Clear every marker cache entry and increment `dataVersion` after source data changes | Cluster ids can be reassigned, and event signs carry time-sensitive live state |
+| Debounce scrub-driven map source updates to one animation frame | The label, count and theme can update immediately while marker work remains smooth |
 | Do not use a built-in Mapbox style URL | The aesthetic is minimal by subtraction. Starting from a hosted style means fighting dozens of layers we do not want |
 | The `events-hit` layer must exist even though it is invisible | It is what makes Mapbox load tiles for the clustered source. Without it, `querySourceFeatures` returns nothing and no markers appear |
 | Theme bands are **fixed IST hours**, never computed sunrise/sunset | `PRODUCT.md` §2.4 — this is a feel decision, and real solar times would drift the palette away from the intended mood |

@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en" data-band="night" data-lit="dark" data-look="sandstone">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Shades · Fusion</title>
+
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.css" rel="stylesheet" />
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.0/mapbox-gl.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+:root {
+  --fd: "Unbounded", system-ui, sans-serif;
+  --fb: "Fredoka", system-ui, sans-serif;
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --bounce: cubic-bezier(.34,1.56,.64,1);
+  --fade: 1.1s;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--fb); color: var(--ink); background: #0a0a14; overflow: hidden; -webkit-font-smoothing: antialiased; }
+#map { position: fixed; inset: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
+
+/* ───── Surfaces: toy by day, neon glass after dark ───── */
+.surf {
+  background: var(--ui); color: var(--ink); border-radius: 22px;
+  transition: background var(--fade) var(--ease), color var(--fade) var(--ease), box-shadow var(--fade) var(--ease), border-color var(--fade) var(--ease);
+}
+[data-lit="light"] .surf {
+  border: 1.5px solid var(--edge);
+  box-shadow: 0 10px 26px -12px var(--shadow), inset 0 -3px 0 rgba(0,0,0,.05);
+}
+[data-look="pop"][data-lit="light"] .surf { border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); border-radius: 16px; }
+[data-lit="dark"] .surf {
+  border: 1.5px solid color-mix(in srgb, var(--pop) 55%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--pop) 28%, transparent), inset 0 0 12px color-mix(in srgb, var(--pop) 10%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+
+/* ───── Prototype control: daytime look ───── */
+.looks {
+  position: fixed; z-index: 20; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: rgba(255,255,255,.94); color: #16162a; box-shadow: 0 6px 20px rgba(0,0,0,.22);
+  font-family: system-ui, sans-serif; font-size: 13px; font-weight: 600;
+}
+.looks span { padding: 8px 8px 8px 12px; color: #6a6a80; }
+.looks button { padding: 8px 13px; border-radius: 999px; }
+.looks button[aria-pressed="true"] { background: #16162a; color: #fff; }
+
+/* ───── Clock ───── */
+.clock { position: fixed; z-index: 5; top: calc(16px + env(safe-area-inset-top, 0px)); left: 16px; padding: 12px 18px 14px; }
+.clock-time { font-family: var(--fd); font-weight: 800; font-size: 38px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.clock-time small { font-size: 14px; font-weight: 700; color: var(--soft); margin-left: 4px; letter-spacing: 0; }
+.clock-mood { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--pop); transition: color var(--fade); }
+[data-lit="dark"] .clock-time { text-shadow: 0 0 14px color-mix(in srgb, var(--pop) 65%, transparent); }
+
+/* ───── Dial + world ───── */
+.dial { position: fixed; z-index: 5; top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px; display: flex; gap: 2px; padding: 4px; border-radius: 999px !important; }
+.dial button { width: 38px; height: 38px; border-radius: 50%; font-size: 18px; transition: transform .3s var(--bounce), background .3s; }
+.dial button:hover { transform: scale(1.12); }
+.dial button[aria-pressed="true"] { background: var(--pop); }
+.world { position: fixed; z-index: 5; top: calc(70px + env(safe-area-inset-top, 0px)); right: 16px; width: 46px; height: 46px; border-radius: 50% !important; font-size: 22px; display: grid; place-items: center; }
+
+/* ───── Balloons (calmer float) ───── */
+.balloon { display: flex; flex-direction: column; align-items: center; cursor: pointer; animation: bob 5.5s ease-in-out infinite; animation-delay: var(--delay, 0s); }
+@keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -2.5px; } }
+.balloon .b {
+  --c: #ffd35c; --glow: #ffd35c;
+  width: 42px; height: 46px; border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+  display: grid; place-items: center; font-size: 20px;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.8) 0 11%, transparent 12%), var(--c);
+  box-shadow: inset -5px -7px 0 rgba(0,0,0,.09), 0 8px 14px -6px rgba(40,20,90,.4);
+  transition: transform .35s var(--bounce), box-shadow var(--fade), background var(--fade);
+}
+.balloon .s { width: 2px; height: 16px; background: rgba(60,40,110,.4); border-radius: 2px; transition: background var(--fade), box-shadow var(--fade); }
+.balloon:hover .b, .balloon.hot .b { transform: translateY(-4px) scale(1.15); }
+.balloon .tag {
+  display: none; margin-top: 3px; padding: 1px 7px; border-radius: 999px;
+  font: 700 10px/1.5 var(--fb); white-space: nowrap;
+  background: var(--ui); color: var(--ink);
+}
+[data-near="1"] .balloon .tag { display: block; }
+
+/* daytime looks for balloons */
+[data-look="sandstone"][data-lit="light"] .balloon .b { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.45) 0 9%, transparent 10%), var(--c); }
+[data-look="pop"][data-lit="light"] .balloon .b { background: var(--c); border: 2px solid #1b1b1f; box-shadow: 2px 3px 0 #1b1b1f; }
+[data-look="pop"][data-lit="light"] .balloon .s { background: #1b1b1f; }
+[data-look="pop"][data-lit="light"] .balloon .tag { border: 1.5px solid #1b1b1f; }
+
+/* after dark: balloons become lanterns */
+[data-lit="dark"] .balloon .b {
+  background: radial-gradient(circle at 50% 55%, rgba(255,255,255,.55) 0 18%, transparent 55%), color-mix(in srgb, var(--glow) 88%, #000);
+  box-shadow: 0 0 10px var(--glow), 0 0 26px color-mix(in srgb, var(--glow) 60%, transparent), inset 0 0 10px rgba(255,255,255,.35);
+}
+[data-lit="dark"] .balloon .s { background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+[data-lit="dark"] .balloon .tag { background: rgba(8,6,20,.85); color: #fff; box-shadow: 0 0 8px color-mix(in srgb, var(--glow) 60%, transparent); }
+
+.bunch .b { width: 58px; height: 62px; flex-direction: column; display: flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1.05; color: #2e2250; font-weight: 700; }
+.bunch .b b { font-size: 17px; }
+[data-lit="dark"] .bunch .b { color: #fff; text-shadow: 0 0 6px rgba(0,0,0,.5); }
+
+/* ───── Signs: the time box (lit neon after dark, painted sticker by day) ───── */
+.sign-wrap { display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: transform .3s var(--bounce); }
+.sign-wrap:hover, .sign-wrap.hot { transform: translateY(-3px) scale(1.12); z-index: 3; }
+.sign {
+  --c: #ffd35c; --glow: #ffd35c;
+  display: flex; align-items: center; gap: 6px; padding: 5px 10px;
+  border-radius: 10px; white-space: nowrap;
+  font: 700 12px/1.2 var(--fd); letter-spacing: -0.01em;
+  background: var(--c); color: #231a3a;
+  border: 2px solid rgba(0,0,0,.08);
+  box-shadow: 0 6px 14px -6px rgba(40,20,90,.45);
+  transition: background var(--fade), color var(--fade), box-shadow var(--fade), border-color var(--fade);
+}
+.sign .w { font-family: var(--fb); font-weight: 600; font-size: 13px; letter-spacing: 0; }
+.sign .e { font-size: 14px; }
+.sign .sep { width: 1.5px; align-self: stretch; background: currentColor; opacity: .3; margin: 1px 0; }
+.sign-wrap .pt { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid var(--c); margin-top: -1px; transition: border-color var(--fade); }
+.live { width: 7px; height: 7px; border-radius: 50%; background: #ff2d55; box-shadow: 0 0 0 0 rgba(255,45,85,.6); animation: livepulse 1.6s infinite; flex: none; }
+@keyframes livepulse { 0% { box-shadow: 0 0 0 0 rgba(255,45,85,.6); } 70% { box-shadow: 0 0 0 7px rgba(255,45,85,0); } 100% { box-shadow: 0 0 0 0 rgba(255,45,85,0); } }
+[data-look="pop"][data-lit="light"] .sign { border: 2px solid #1b1b1f; box-shadow: 2px 2px 0 #1b1b1f; background: var(--c); }
+[data-look="pop"][data-lit="light"] .sign-wrap .pt { border-top-color: #1b1b1f; }
+[data-look="haze"][data-lit="light"] .sign { background: color-mix(in srgb, var(--c) 70%, #fff); border-color: rgba(255,255,255,.8); }
+
+/* after dark: the same box becomes a neon sign that flickers now and then */
+[data-lit="dark"] .sign {
+  background: rgba(8,6,20,.82); color: #fff;
+  border: 2px solid var(--glow);
+  text-shadow: 0 0 6px var(--glow), 0 0 12px var(--glow);
+  box-shadow: 0 0 10px var(--glow), inset 0 0 8px color-mix(in srgb, var(--glow) 45%, transparent);
+  animation: flicker 6s infinite; animation-delay: var(--delay, 0s);
+}
+[data-lit="dark"] .sign .e { text-shadow: none; }
+[data-lit="dark"] .sign .sep { background: var(--glow); opacity: .6; }
+[data-lit="dark"] .sign-wrap .pt { border-top-color: var(--glow); filter: drop-shadow(0 0 4px var(--glow)); }
+@keyframes flicker { 0%, 90%, 100% { opacity: 1; } 91% { opacity: .5; } 92% { opacity: 1; } 94% { opacity: .65; } 95% { opacity: 1; } }
+/* signs switch on one by one when they appear */
+.sign-wrap.on { animation: switchon .7s var(--ease) both; animation-delay: var(--on, 0s); }
+@keyframes switchon { 0% { opacity: 0; } 30% { opacity: .8; } 40% { opacity: .2; } 60% { opacity: 1; } 70% { opacity: .5; } 100% { opacity: 1; } }
+
+.bunch-sign {
+  min-width: 46px; height: 46px; padding: 0 10px; border-radius: 23px; display: flex; align-items: center; justify-content: center; gap: 4px;
+  font: 800 15px var(--fd); cursor: pointer; background: var(--pop); color: var(--pop-ink);
+  border: 2px solid rgba(255,255,255,.7); box-shadow: 0 8px 18px -8px rgba(40,20,90,.5);
+  transition: transform .3s var(--bounce);
+}
+.bunch-sign small { font: 600 11px var(--fb); opacity: .85; }
+.bunch-sign:hover { transform: scale(1.1); }
+[data-look="pop"][data-lit="light"] .bunch-sign { border: 2px solid #1b1b1f; box-shadow: 2px 2px 0 #1b1b1f; }
+[data-lit="dark"] .bunch-sign { background: rgba(8,6,20,.85); color: #fff; border-color: var(--pop); text-shadow: 0 0 8px var(--pop); box-shadow: 0 0 16px var(--pop), inset 0 0 10px color-mix(in srgb, var(--pop) 40%, transparent); }
+
+/* ───── Prototype control: marker content ───── */
+.mk { position: fixed; z-index: 20; top: calc(62px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.94); color: #16162a;
+  box-shadow: 0 6px 20px rgba(0,0,0,.22); font: 600 12px system-ui, sans-serif; }
+.mk span { padding: 6px 6px 6px 10px; color: #6a6a80; }
+.mk button { padding: 6px 11px; border-radius: 999px; }
+.mk button[aria-pressed="true"] { background: #16162a; color: #fff; }
+
+/* ───── Place names ───── */
+.place { font: 600 13px var(--fb); color: var(--ink); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .5s; text-shadow: 0 0 6px var(--landish), 0 0 2px var(--landish), 0 0 12px var(--landish); }
+.place.show { opacity: .8; }
+[data-lit="dark"] .place { font: 500 10px var(--fd); letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+
+/* ───── Bottom: vibes + scrubber ───── */
+.bottom { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(680px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; }
+.vibes { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+.vibes::-webkit-scrollbar { display: none; }
+.vibe { flex: none; display: inline-flex; gap: 6px; align-items: center; padding: 9px 15px; font-weight: 600; font-size: 15px; border-radius: 999px !important; transition: transform .3s var(--bounce); }
+.vibe:hover { transform: translateY(-2px); }
+.vibe[aria-pressed="true"] { background: var(--pop); color: var(--pop-ink); }
+.panel { padding: 14px 16px 14px 18px; display: flex; gap: 14px; align-items: center; }
+.scrub { flex: 1; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.scrub-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.scrub-when { font-family: var(--fd); font-weight: 700; font-size: 16px; white-space: nowrap; }
+.scrub-count { font-size: 14px; color: var(--soft); white-space: nowrap; }
+.scrub input { width: 100%; appearance: none; -webkit-appearance: none; height: 8px; border-radius: 8px; outline: none;
+  background: linear-gradient(90deg, var(--g0), var(--g1), var(--g2), var(--g3)); }
+.scrub input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--pop), 0 4px 10px rgba(0,0,0,.25); cursor: grab; }
+.scrub input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 0 0 4px var(--pop), 0 4px 10px rgba(0,0,0,.25); cursor: grab; }
+[data-lit="dark"] .scrub input::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--pop), 0 0 18px var(--pop); }
+.scrub-ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); }
+.dice { flex: none; width: 58px; height: 58px; border-radius: 18px; font-size: 28px; background: var(--pop); color: var(--pop-ink); transition: transform .35s var(--bounce); display: grid; place-items: center; }
+.dice:hover { transform: rotate(-12deg) scale(1.06); }
+.dice.roll { animation: roll .7s var(--bounce); }
+@keyframes roll { from { transform: rotate(0); } to { transform: rotate(540deg); } }
+[data-lit="dark"] .dice { box-shadow: 0 0 18px var(--pop); }
+[data-look="pop"][data-lit="light"] .dice { border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+
+/* ───── Event card ───── */
+.sheet { position: fixed; z-index: 8; right: 16px; top: calc(128px + env(safe-area-inset-top, 0px)); width: min(360px, calc(100vw - 32px)); padding: 20px 22px 22px;
+  opacity: 0; transform: translateY(14px) scale(.96); pointer-events: none; transition: opacity .25s var(--ease), transform .45s var(--bounce), background var(--fade), color var(--fade); }
+.sheet.open { opacity: 1; transform: none; pointer-events: auto; }
+.sheet .x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; color: var(--soft); font-size: 17px; }
+.sh-when { font-weight: 700; font-size: 15px; color: var(--pop); }
+.sheet h2 { font-family: var(--fd); font-weight: 700; font-size: 22px; line-height: 1.12; margin: 8px 30px 6px 0; }
+.sh-where { font-size: 15px; color: var(--soft); margin-bottom: 12px; }
+.sheet p { font-size: 16px; line-height: 1.45; margin: 0 0 18px; opacity: .9; }
+.sheet .row { display: flex; gap: 10px; }
+.sheet .row button { flex: 1; height: 46px; border-radius: 16px; font-weight: 700; font-size: 15px; border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent); }
+.sheet .row .go { background: var(--pop); color: var(--pop-ink); border-color: transparent; }
+[data-lit="dark"] .sheet .row .go { box-shadow: 0 0 14px color-mix(in srgb, var(--pop) 60%, transparent); }
+
+.toast { position: fixed; z-index: 30; left: 50%; top: 78px; transform: translate(-50%, -10px); opacity: 0; padding: 10px 18px; font-weight: 600; transition: opacity .25s, transform .35s var(--bounce); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #0d0f22; color: #eef; padding: 24px; font-family: system-ui, sans-serif; }
+.gate form { max-width: 420px; width: 100%; }
+.gate input { width: 100%; height: 48px; border-radius: 12px; border: 1px solid #334; background: #151833; color: #fff; padding: 0 14px; margin: 14px 0 10px; font: inherit; }
+.gate button { width: 100%; height: 48px; border-radius: 12px; background: #ffd166; color: #221a00; font-weight: 700; }
+
+.mapboxgl-ctrl-bottom-left, .mapboxgl-ctrl-bottom-right { opacity: .45; }
+
+@media (max-width: 760px) {
+  .looks { top: auto; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); font-size: 12px; }
+  .looks span, .mk span { display: none; }
+  .mk { top: auto; bottom: calc(44px + env(safe-area-inset-bottom, 0px)); }
+  .clock-time { font-size: 28px; }
+  .dial button { width: 32px; height: 32px; font-size: 15px; }
+  .world { top: calc(62px + env(safe-area-inset-top, 0px)); }
+  .bottom { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+  .dice { width: 50px; height: 50px; font-size: 24px; }
+  .sheet { left: 16px; right: 16px; width: auto; top: auto; bottom: calc(210px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<nav class="looks" aria-label="Daytime look">
+  <span>Daytime look</span>
+  <button data-look="sandstone" aria-pressed="true">Sandstone</button>
+  <button data-look="pop" aria-pressed="false">Pop map</button>
+  <button data-look="haze" aria-pressed="false">Haze</button>
+</nav>
+
+<nav class="mk" aria-label="Marker content">
+  <span>Markers</span>
+  <button data-mk="word" aria-pressed="true">Word + time</button>
+  <button data-mk="icon" aria-pressed="false">Icon + time</button>
+  <button data-mk="time" aria-pressed="false">Time only</button>
+</nav>
+
+<section class="clock surf" aria-live="polite">
+  <div class="clock-time" id="time">--:--</div>
+  <div class="clock-mood" id="mood"></div>
+</section>
+
+<nav class="dial surf" id="dial" aria-label="Theme">
+  <button data-mode="auto" aria-pressed="true" title="Follow Delhi time" aria-label="Follow Delhi time">✨</button>
+  <button data-mode="dawn" aria-pressed="false" title="Morning" aria-label="Morning">🌅</button>
+  <button data-mode="day" aria-pressed="false" title="Day" aria-label="Day">☀️</button>
+  <button data-mode="dusk" aria-pressed="false" title="Evening" aria-label="Evening">🌆</button>
+  <button data-mode="night" aria-pressed="false" title="Night" aria-label="Night">🌙</button>
+</nav>
+<button class="world surf" id="world" aria-label="Zoom out to the world" title="Zoom out to the world">🌍</button>
+
+<div class="bottom">
+  <div class="vibes" id="vibes" role="toolbar" aria-label="What's the vibe?"></div>
+  <div class="panel surf">
+    <div class="scrub">
+      <div class="scrub-top"><div class="scrub-when" id="scrubWhen">Right now</div><div class="scrub-count" id="scrubCount"></div></div>
+      <input type="range" id="scrub" min="0" max="47" step="1" value="0" aria-label="Slide through time" />
+      <div class="scrub-ticks" id="scrubTicks"></div>
+    </div>
+    <button class="dice" id="dice" aria-label="Surprise me" title="Surprise me">🎲</button>
+  </div>
+</div>
+
+<aside class="sheet surf" id="sheet" aria-hidden="true">
+  <button class="x" id="x" aria-label="Close">✕</button>
+  <div class="sh-when" id="sWhen"></div>
+  <h2 id="sTitle"></h2>
+  <div class="sh-where" id="sWhere"></div>
+  <p id="sBlurb"></p>
+  <div class="row"><button id="sIn">I'm in</button><button class="go" id="sGo">Take me there</button></div>
+</aside>
+
+<div class="toast surf" id="toast"></div>
+
+<script>
+/* ═══════════════ DATA ═══════════════ */
+const DELHI = { center: [77.17, 28.585], zoom: 10.6, pitch: 55, bearing: -10 };
+const WORLD = { center: [72, 22], zoom: 1.5, pitch: 0, bearing: 0 };
+
+const bandFor = (h) => h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night';
+const MOOD = { dawn: "chai o'clock", day: 'out and about', dusk: 'lights coming on', night: 'after dark' };
+
+/* day colour = soft toy colour; glow = neon tube colour after dark */
+const SHADES = {
+  music:    { name: 'Music',      e: '🎸', day: '#c3b4ff', glow: '#b98cff' },
+  comedy:   { name: 'Comedy',     e: '🎤', day: '#ffbb96', glow: '#ff8a3d' },
+  film_art: { name: 'Film & Art', e: '🎨', day: '#ffa8d2', glow: '#ff4fd8' },
+  books:    { name: 'Books',      e: '📚', day: '#a6e6dc', glow: '#4ff0d8' },
+  food:     { name: 'Food',       e: '🍜', day: '#ffe28e', glow: '#ffe14f' },
+  move:     { name: 'Move',       e: '🏃', day: '#9eecbb', glow: '#5dff9e' },
+  tech:     { name: 'Tech',       e: '💻', day: '#9fe0ff', glow: '#4fc8ff' },
+  walks:    { name: 'Walks',      e: '🏛️', day: '#ecd0aa', glow: '#ffb86b' },
+};
+/* Pop map uses bolder flat fills */
+const POP_FILL = { music: '#8b6bff', comedy: '#ff7a3d', film_art: '#ff4fa3', books: '#1fc7b0', food: '#ffcf1f', move: '#2fcf6a', tech: '#2fa8ff', walks: '#e0a060' };
+
+const VIBES = [
+  ['chill', 'Chill', '😌', ['books', 'walks', 'film_art']],
+  ['loud', 'Loud', '🔊', ['music', 'comedy']],
+  ['hungry', 'Hungry', '🤤', ['food']],
+  ['active', 'Sweaty', '💪', ['move']],
+  ['curious', 'Curious', '🧐', ['tech', 'walks', 'film_art']],
+];
+
+// [title, shade, venue, lng, lat, dayOffset, hour24, minute, blurb]
+const EVENTS = [
+  ['Sunday jazz at the Piano Room','music','Piano Man Jazz Club, Safdarjung',77.1970,28.5640,0,21,0,'A house trio with open-mic sit-ins after 11.'],
+  ['Indie night, three bands','music','Summer House Cafe, Hauz Khas',77.2020,28.5530,0,20,30,'Three Delhi indie acts, free before 9.'],
+  ['Qawwali at the dargah','music','Nizamuddin Dargah',77.2415,28.5912,0,18,30,'Qawwali in the courtyard. Get there early.'],
+  ['Lo-fi rooftop session','music','Rooftop, Shahpur Jat',77.2150,28.5490,1,19,0,'Vinyl-only DJ set at sunset.'],
+  ['Salsa social','music','Dance studio, Indirapuram',77.3690,28.6410,1,20,0,'Beginner class at 8, dancing from 9.'],
+  ['Disco till late','music','Worldmark, Aerocity',77.1225,28.5500,0,22,30,'House and disco until the metro stops.'],
+  ['Open mic, first-timers welcome','comedy','Cafe in Khirki Extension',77.2180,28.5300,0,20,0,'Five minutes each. Sign up at the door.'],
+  ['Crowd work special','comedy','Akshara Theatre, CP',77.2080,28.6270,1,19,30,'One comic, no script, all audience.'],
+  ['Hinglish stand-up night','comedy','Epicentre, Gurugram',77.0730,28.4530,0,21,0,'Six comics, mixed sets.'],
+  ['Short films and Q&A','film_art','India Habitat Centre',77.2250,28.5890,0,19,0,'Four student shorts, directors in the room.'],
+  ['Life drawing, all levels','film_art','Studio in Lado Sarai',77.1900,28.5260,1,11,0,'Bring paper. Charcoal on us.'],
+  ['New South Asian art walk','film_art','Museum, Saket',77.2170,28.5280,0,16,0,'A guided hour through the new wing.'],
+  ['Zine-making afternoon','film_art','Majnu ka Tilla',77.2275,28.7005,1,15,0,'Cut, paste, print.'],
+  ['Book swap in the park','books','Nehru Park, Chanakyapuri',77.1850,28.5810,1,10,0,'Bring one book, leave with another.'],
+  ['Silent reading party','books','Cafe, Khan Market',77.2273,28.6003,0,18,0,'An hour of reading together. Phones away.'],
+  ['Poetry open mic','books','Cafe, Hauz Khas',77.1943,28.5520,0,19,30,'Hindi, Urdu and English, five minutes each.'],
+  ['AI side-project demos','tech','Coworking, Okhla',77.2740,28.5470,0,19,0,'Five demos, then pizza.'],
+  ['Design roast night','tech','Cafe, Cyber Hub',77.0890,28.4955,1,19,30,'Bring one screen, get ten opinions.'],
+  ['Board game night','tech','Cafe, Noida Sector 18',77.3250,28.5705,0,19,0,'Catan, Codenames and new ones.'],
+  ['Lodhi Garden 5K','move','Lodhi Garden, Gate 1',77.2200,28.5930,1,6,15,'Easy pace, coffee after.'],
+  ['Sunrise yoga','move','Sunder Nursery',77.2440,28.5950,1,6,0,'Bring a mat.'],
+  ['Night ride past the monuments','move','India Gate lawns',77.2295,28.6129,0,22,30,'20 km loop through lit-up Delhi.'],
+  ['Pickleball social','move','Sports complex, Gurugram',77.0660,28.4680,0,19,0,'Mixed doubles, paddles to borrow.'],
+  ['Old Delhi food walk','food','Jama Masjid, Gate 1',77.2334,28.6507,0,17,30,'Eight stops, nihari to shahi tukda.'],
+  ['Momo crawl','food','Majnu ka Tilla',77.2268,28.7015,1,13,0,'Laphing, thukpa and butter tea.'],
+  ['Home bakers market','food','Dilli Haat, INA',77.2090,28.5730,1,12,0,'Thirty home bakers, one afternoon.'],
+  ['Twelve-seat supper club','food','A home in Vasant Vihar',77.1600,28.5600,0,20,30,'Seven courses at one long table.'],
+  ['Mehrauli ruins walk','walks','Mehrauli Archaeological Park',77.1860,28.5190,1,7,30,'Tombs, stepwells and stories.'],
+  ['Qutub at golden hour','walks','Qutub Minar',77.1855,28.5245,0,17,15,'Photo walk as the stone turns orange.'],
+  ['Walled city by night','walks','Near Red Fort',77.2410,28.6560,0,21,0,'Old Delhi lanes, lamp-lit.'],
+].map((e, i) => ({ i, title: e[0], shade: e[1], where: e[2], lng: e[3], lat: e[4], start: e[5] * 1440 + e[6] * 60 + e[7], blurb: e[8] }));
+
+/* Short sign words. In the real app this is a `shortLabel` field (≤ 12 chars) on each event. */
+const WORDS = ['Jazz','Indie gig','Qawwali','Lo-fi DJ','Salsa','Disco','Open mic','Crowd work','Stand-up','Short films','Life drawing','Art walk','Zines','Book swap','Silent read','Poetry','AI demos','Design roast','Board games','5K run','Yoga','Night ride','Pickleball','Food walk','Momo crawl','Bake market','Supper club','Ruins walk','Photo walk','Night walk'];
+EVENTS.forEach((e, i) => { e.word = WORDS[i]; });
+
+const NCR_RING = [[76.84,28.88],[77.05,28.93],[77.22,28.89],[77.40,28.82],[77.52,28.72],[77.56,28.58],[77.49,28.42],[77.36,28.33],[77.20,28.30],[77.02,28.33],[76.90,28.40],[76.82,28.52],[76.80,28.70],[76.84,28.88]];
+const PLACES = [['Connaught Place',77.2167,28.6315],['Hauz Khas',77.1943,28.5535],['Khan Market',77.2273,28.6003],['Lodhi',77.2197,28.5859],['Saket',77.2066,28.5245],['Mehrauli',77.1855,28.5183],['Chandni Chowk',77.2303,28.6506],['Majnu ka Tilla',77.2270,28.7011],['Karol Bagh',77.1900,28.6519],['Vasant Kunj',77.1590,28.5200],['Shahpur Jat',77.2154,28.5494],['Nizamuddin',77.2440,28.5910],['Okhla',77.2760,28.5355],['Aerocity',77.1210,28.5485],['Dwarka',77.0460,28.5921],['Cyber Hub',77.0888,28.4950],['Gurugram',77.0650,28.4687],['Noida 18',77.3260,28.5700],['Indirapuram',77.3700,28.6420],['North Campus',77.2100,28.6880]];
+
+/* ═══════════════ PALETTES ═══════════════ */
+const fog = (color, high, space, blend, stars) => ({ color, 'high-color': high, 'space-color': space, 'horizon-blend': blend, 'star-intensity': stars });
+
+/* After dark: always Neon */
+const NEON = {
+  dusk:  { land: '#241235', water: '#150a26', park: '#2c1a40', road: '#ff9d3c', minor: '#35204a', bld: '#301c46', border: '#5a3a7a', veil: '#08040f', veilOp: .62, ring: '#ff9d3c', fog: fog('#40185a', '#ff5f8f', '#0c0518', .12, .4) },
+  night: { land: '#0b0d1f', water: '#05060f', park: '#10142a', road: '#ff4fd8', minor: '#1a1d3a', bld: '#161a36', border: '#2a2f5a', veil: '#000000', veilOp: .65, ring: '#7df9ff', fog: fog('#12163a', '#2a0f4a', '#000005', .1, 1) },
+};
+const NEON_UI = { ui: 'rgba(10,8,24,.76)', ink: '#f4ecff', soft: '#a79bc8', popInk: '#0a0612', edge: 'transparent', shadow: 'transparent' };
+
+/* Daytime: three looks to compare */
+const LOOKS = {
+  // Delhi's red sandstone and marble. Warm, grounded, a bit heritage.
+  sandstone: {
+    dawn: { land: '#f3dccf', water: '#8fb9c4', park: '#d6d3a8', road: '#d9785f', minor: '#ecd0c0', bld: '#fbeee6', border: '#c99a88', veil: '#f6e6dc', veilOp: .6, ring: '#d9785f', fog: fog('#f6ddd0', '#f2b8a8', '#e9c9c4', .14, 0),
+            ui: { ui: '#fff8f3', ink: '#43281f', soft: '#9a7566', pop: '#d45f45', popInk: '#fff', edge: '#f0d4c6', shadow: 'rgba(150,80,60,.35)' } },
+    day:  { land: '#f1e4cf', water: '#5fb3b3', park: '#c9d6a0', road: '#c8553d', minor: '#e6d3b6', bld: '#fbf7f0', border: '#b99c7a', veil: '#efe3cf', veilOp: .62, ring: '#c8553d', fog: fog('#f7ecd9', '#a9d6e5', '#cfe6ef', .08, 0),
+            ui: { ui: '#fffaf2', ink: '#3b2a20', soft: '#8a7260', pop: '#c8553d', popInk: '#fff', edge: '#ead9c0', shadow: 'rgba(120,80,40,.3)' } },
+  },
+  // Transit-map clarity: bright white, bold colour blocks, black ink outlines.
+  pop: {
+    dawn: { land: '#fff4ec', water: '#6aa8ff', park: '#a8e58a', road: '#3a2f4a', minor: '#eadfd6', bld: '#ffffff', border: '#9a8fb0', veil: '#fff1e6', veilOp: .62, ring: '#ff5a5f', fog: fog('#fff1e6', '#ffc0a8', '#ffe0d0', .08, 0),
+            ui: { ui: '#ffffff', ink: '#1b1b1f', soft: '#6b6b78', pop: '#ff5a5f', popInk: '#fff', edge: '#1b1b1f', shadow: 'transparent' } },
+    day:  { land: '#fafafa', water: '#2f7bff', park: '#7ed957', road: '#1b1b1f', minor: '#dcdcdc', bld: '#ffffff', border: '#8a8a99', veil: '#f2f2f2', veilOp: .62, ring: '#ff3d57', fog: fog('#ffffff', '#9cc8ff', '#dbeaff', .06, 0),
+            ui: { ui: '#ffffff', ink: '#1b1b1f', soft: '#6b6b78', pop: '#ff3d57', popInk: '#fff', edge: '#1b1b1f', shadow: 'transparent' } },
+  },
+  // Soft morning mist over Delhi. Dreamy, low contrast, gentle gradients.
+  haze: {
+    dawn: { land: '#f3e9ff', water: '#d6d1ff', park: '#e3f4e1', road: '#ffc9b0', minor: '#f8f0ff', bld: '#ffffff', border: '#c9b8e8', veil: '#f6efff', veilOp: .55, ring: '#b085f5', fog: fog('#f7eaff', '#ffd1c4', '#eadcff', .22, 0),
+            ui: { ui: 'rgba(255,255,255,.86)', ink: '#3a2d5c', soft: '#8f84b0', pop: '#a06cf0', popInk: '#fff', edge: '#ece2ff', shadow: 'rgba(120,90,200,.3)' } },
+    day:  { land: '#eef4ff', water: '#bcd9ff', park: '#d4f5e0', road: '#ffffff', minor: '#f6f9ff', bld: '#ffffff', border: '#b8c8e8', veil: '#f3f7ff', veilOp: .55, ring: '#5b8cff', fog: fog('#f2f7ff', '#bfe0ff', '#dcecff', .2, 0),
+            ui: { ui: 'rgba(255,255,255,.88)', ink: '#26335a', soft: '#8391b5', pop: '#4d7cff', popInk: '#fff', edge: '#dfe8ff', shadow: 'rgba(80,110,200,.28)' } },
+  },
+};
+
+/* ═══════════════ STATE ═══════════════ */
+let map, mode = 'auto', band = 'night', look = 'sandstone';
+let scrubV = 0, vibe = null, hotId = null, dataVersion = 0, markerMode = 'word', appearOrder = 0;
+const markerCache = {}; let onScreen = {}; const markerEls = {}; const placeEls = [];
+const $ = (id) => document.getElementById(id);
+
+const isDark = (b) => b === 'dusk' || b === 'night';
+const palette = () => isDark(band) ? NEON[band] : LOOKS[look][band];
+const uiTok = () => isDark(band) ? { ...NEON_UI, pop: NEON[band].ring } : LOOKS[look][band].ui;
+
+function istNow() {
+  const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+  return (Number(p.find(x => x.type === 'hour').value) % 24) * 60 + Number(p.find(x => x.type === 'minute').value);
+}
+function fmt(min) {
+  const m = ((min % 1440) + 1440) % 1440, h = Math.floor(m / 60), mm = m % 60, h12 = h % 12 || 12, ap = h < 12 ? 'am' : 'pm';
+  return { hm: `${h12}:${String(mm).padStart(2, '0')}`, ap, short: `${h12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${ap}` };
+}
+const dayWord = (d) => d <= 0 ? 'Today' : d === 1 ? 'Tomorrow' : new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long' }).format(new Date(Date.now() + d * 864e5));
+function when(start) {
+  const d = Math.floor(start / 1440), f = fmt(start);
+  return `${d === 0 && start % 1440 >= 1020 ? 'Tonight' : dayWord(d)}, ${f.hm} ${f.ap}`;
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); }
+
+const scrubTime = () => Math.round(istNow() / 30) * 30 + scrubV * 30;
+function currentBand() {
+  if (mode !== 'auto') return mode;
+  const t = scrubV === 0 ? istNow() : scrubTime();
+  return bandFor(Math.floor((((t % 1440) + 1440) % 1440) / 60));
+}
+
+function visible() {
+  const t = scrubV === 0 ? istNow() : scrubTime();
+  const allowed = vibe ? VIBES.find(v => v[0] === vibe)[3] : null;
+  return EVENTS.filter(e => e.start <= t + 120 && e.start + 180 >= t && (!allowed || allowed.includes(e.shade)));
+}
+const geo = (list) => ({ type: 'FeatureCollection', features: list.map(e => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [e.lng, e.lat] }, properties: { i: e.i, shade: e.shade } })) });
+
+/* ═══════════════ MAP ═══════════════ */
+function buildStyle(p) {
+  return {
+    version: 8,
+    glyphs: 'mapbox://fonts/mapbox/{fontstack}/{range}.pbf',
+    sources: { base: { type: 'vector', url: 'mapbox://mapbox.mapbox-streets-v8' } },
+    layers: [
+      { id: 'land', type: 'background', paint: { 'background-color': p.land } },
+      { id: 'park', type: 'fill', source: 'base', 'source-layer': 'landuse', filter: ['match', ['get', 'class'], ['park', 'grass', 'pitch', 'wood', 'scrub'], true, false], paint: { 'fill-color': p.park } },
+      { id: 'water', type: 'fill', source: 'base', 'source-layer': 'water', paint: { 'fill-color': p.water } },
+      { id: 'river', type: 'line', source: 'base', 'source-layer': 'waterway', minzoom: 8, paint: { 'line-color': p.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 14, 6] } },
+      { id: 'border', type: 'line', source: 'base', 'source-layer': 'admin', maxzoom: 7, filter: ['==', ['get', 'admin_level'], 0], paint: { 'line-color': p.border, 'line-width': 1, 'line-dasharray': [2, 2], 'line-opacity': .7 } },
+      { id: 'road-minor', type: 'line', source: 'base', 'source-layer': 'road', minzoom: 12, filter: ['match', ['get', 'class'], ['secondary', 'tertiary'], true, false], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.minor, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 1, 16, 6] } },
+      { id: 'road-glow', type: 'line', source: 'base', 'source-layer': 'road', minzoom: 8, filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 8, 16, 22], 'line-blur': ['interpolate', ['linear'], ['zoom'], 8, 3, 16, 14], 'line-opacity': 0 } },
+      { id: 'road-major', type: 'line', source: 'base', 'source-layer': 'road', minzoom: 8, filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], true, false], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.road, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, .6, 12, 2.2, 16, 9], 'line-opacity': .9 } },
+      { id: 'buildings', type: 'fill-extrusion', source: 'base', 'source-layer': 'building', minzoom: 13.5, filter: ['==', ['get', 'extrude'], 'true'], paint: { 'fill-extrusion-color': p.bld, 'fill-extrusion-height': ['*', ['coalesce', ['get', 'height'], 8], .7], 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, .9] } },
+    ],
+  };
+}
+function addOverlays(p) {
+  map.addSource('veil', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[-180,-85],[180,-85],[180,85],[-180,85],[-180,-85]], [...NCR_RING].reverse()] } } });
+  map.addLayer({ id: 'veil', type: 'fill', source: 'veil', paint: { 'fill-color': p.veil, 'fill-opacity': p.veilOp } }, 'buildings');
+  map.addSource('ring', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: NCR_RING } } });
+  map.addLayer({ id: 'ring', type: 'line', source: 'ring', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': p.ring, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 1.5, 11, 3.5], 'line-dasharray': [0.1, 2.2] } });
+  map.addSource('events', {
+    type: 'geojson', data: geo(visible()), cluster: true, clusterRadius: 55, clusterMaxZoom: 13,
+    clusterProperties: Object.fromEntries(Object.keys(SHADES).map(k => [k, ['+', ['case', ['==', ['get', 'shade'], k], 1, 0]]])),
+  });
+  map.addLayer({ id: 'events-hit', type: 'circle', source: 'events', paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
+}
+function paintMap() {
+  const p = palette();
+  const set = (l, k, v) => map.getLayer(l) && map.setPaintProperty(l, k, v);
+  set('land', 'background-color', p.land); set('park', 'fill-color', p.park); set('water', 'fill-color', p.water); set('river', 'line-color', p.water);
+  set('border', 'line-color', p.border); set('road-minor', 'line-color', p.minor); set('road-major', 'line-color', p.road);
+  set('road-glow', 'line-color', p.road); set('road-glow', 'line-opacity', isDark(band) ? .45 : 0);
+  set('buildings', 'fill-extrusion-color', p.bld); set('veil', 'fill-color', p.veil); set('veil', 'fill-opacity', p.veilOp); set('ring', 'line-color', p.ring);
+  // Pop map: thinner, crisper roads
+  set('road-major', 'line-width', look === 'pop' && !isDark(band)
+    ? ['interpolate', ['linear'], ['zoom'], 8, .5, 12, 1.6, 16, 6]
+    : ['interpolate', ['linear'], ['zoom'], 8, .6, 12, 2.2, 16, 9]);
+  map.setFog(p.fog);
+}
+function applyTokens() {
+  const t = uiTok(), p = palette(), s = document.documentElement.style, d = document.documentElement.dataset;
+  s.setProperty('--ui', t.ui); s.setProperty('--ink', t.ink); s.setProperty('--soft', t.soft); s.setProperty('--pop', t.pop);
+  s.setProperty('--pop-ink', t.popInk); s.setProperty('--edge', t.edge); s.setProperty('--shadow', t.shadow); s.setProperty('--landish', p.land);
+  // scrubber gradient hints at the day ahead: dawn → day → dusk → night colours
+  const g = [LOOKS[look].dawn.ring, LOOKS[look].day.ring, NEON.dusk.ring, NEON.night.road];
+  g.forEach((c, i) => s.setProperty(`--g${i}`, c));
+  d.band = band; d.lit = isDark(band) ? 'dark' : 'light'; d.look = look;
+}
+
+/* ═══════════════ MARKERS ═══════════════ */
+function fillFor(shade) { return look === 'pop' ? POP_FILL[shade] : SHADES[shade].day; }
+function nowT() { return scrubV === 0 ? istNow() : scrubTime(); }
+function eventEl(e) {
+  const sh = SHADES[e.shade], t = fmt(e.start).short;
+  const isLive = e.start <= nowT() && nowT() < e.start + 180;
+  const lead = markerMode === 'word' ? `<span class="w">${e.word}</span><span class="sep"></span>`
+             : markerMode === 'icon' ? `<span class="e">${sh.e}</span>` : '';
+  const el = document.createElement('button');
+  el.className = 'sign-wrap on';
+  el.style.setProperty('--delay', `${(e.i % 9) * -0.7}s`);
+  el.style.setProperty('--on', `${(appearOrder++ % 12) * 0.06}s`);
+  el.innerHTML = `<div class="sign" style="--c:${fillFor(e.shade)};--glow:${sh.glow}">${isLive ? '<span class="live" title="Happening now"></span>' : ''}${lead}<span class="t">${t}</span></div><div class="pt" style="--c:${fillFor(e.shade)};--glow:${sh.glow}"></div>`;
+  el.setAttribute('aria-label', `${e.title}, ${isLive ? 'happening now, started' : ''} ${when(e.start)}`);
+  el.addEventListener('click', (ev) => { ev.stopPropagation(); pick(e); });
+  markerEls[e.i] = el;
+  return el;
+}
+function bunchEl(props, coords) {
+  const el = document.createElement('button');
+  el.className = 'bunch-sign';
+  const top = Object.keys(SHADES).map(k => [k, props[k] || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => SHADES[x[0]].e).join('');
+  el.innerHTML = markerMode === 'icon' ? `<small>${top}</small>${props.point_count}` : `${props.point_count}<small>on</small>`;
+  el.setAttribute('aria-label', `${props.point_count} events, zoom in`);
+  el.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    map.getSource('events').getClusterExpansionZoom(props.cluster_id, (err, z) => { if (!err) map.easeTo({ center: coords, zoom: z + .4, duration: 800 }); });
+  });
+  return el;
+}
+function syncMarkers() {
+  if (!map.getSource('events') || !map.isSourceLoaded('events')) return;
+  const next = {};
+  for (const f of map.querySourceFeatures('events')) {
+    const p = f.properties, c = f.geometry.coordinates;
+    const key = p.cluster ? `c${p.cluster_id}v${dataVersion}` : `e${p.i}v${dataVersion}`;
+    if (next[key]) continue;
+    let m = markerCache[key];
+    if (!m) m = markerCache[key] = new mapboxgl.Marker({ element: p.cluster ? bunchEl(p, c) : eventEl(EVENTS[p.i]), anchor: p.cluster ? 'center' : 'bottom' }).setLngLat(c);
+    next[key] = m;
+    if (!onScreen[key]) m.addTo(map);
+  }
+  for (const k in onScreen) if (!next[k]) onScreen[k].remove();
+  onScreen = next;
+}
+function refreshData() {
+  for (const k in onScreen) onScreen[k].remove();
+  onScreen = {};
+  for (const k in markerCache) delete markerCache[k];
+  dataVersion++; appearOrder = 0;
+  const list = visible();
+  if (map && map.getSource('events')) map.getSource('events').setData(geo(list));
+  $('scrubCount').textContent = list.length ? `${list.length} thing${list.length === 1 ? '' : 's'} on` : 'nothing on, try later';
+}
+
+/* ═══════════════ PICK / SHEET ═══════════════ */
+function pick(e) {
+  if (hotId != null) markerEls[hotId]?.classList.remove('hot');
+  hotId = e.i; markerEls[e.i]?.classList.add('hot');
+  openSheet(e);
+  map.easeTo({ center: [e.lng, e.lat], zoom: Math.max(map.getZoom(), 14), duration: 1000 });
+}
+function openSheet(e) {
+  const live = e.start <= nowT() && nowT() < e.start + 180;
+  $('sWhen').textContent = `${SHADES[e.shade].e}  ${live ? 'Happening now · started ' + fmt(e.start).short : when(e.start)}`;
+  $('sTitle').textContent = e.title; $('sWhere').textContent = e.where; $('sBlurb').textContent = e.blurb;
+  $('sheet').classList.add('open'); $('sheet').setAttribute('aria-hidden', 'false');
+}
+function closeSheet() {
+  $('sheet').classList.remove('open'); $('sheet').setAttribute('aria-hidden', 'true');
+  if (hotId != null) markerEls[hotId]?.classList.remove('hot');
+  hotId = null;
+}
+
+/* ═══════════════ CONTROLS ═══════════════ */
+function updateScrubLabel() {
+  if (scrubV === 0) { $('scrubWhen').textContent = 'Right now'; return; }
+  const t = scrubTime(), f = fmt(t), d = Math.floor(t / 1440), h = (((t % 1440) + 1440) % 1440) / 60;
+  const lead = d === 0 ? (h >= 17 ? 'Tonight' : 'Today') : d === 1 && h < 5 ? 'Late tonight' : dayWord(d);
+  $('scrubWhen').textContent = `${lead}, ${f.hm} ${f.ap}`;
+}
+function buildScrubTicks() {
+  const base = Math.round(istNow() / 30) * 30;
+  $('scrubTicks').innerHTML = [0, 12, 24, 36, 47].map(v => `<span>${v === 0 ? 'now' : fmt(base + v * 30).short}</span>`).join('');
+}
+function buildVibes() {
+  const w = $('vibes');
+  for (const [k, label, e] of VIBES) {
+    const b = document.createElement('button');
+    b.className = 'vibe surf'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false');
+    b.innerHTML = `<span>${e}</span>${label}`;
+    b.addEventListener('click', () => {
+      vibe = vibe === k ? null : k;
+      w.querySelectorAll('.vibe').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === vibe));
+      closeSheet(); refreshData();
+    });
+    w.appendChild(b);
+  }
+}
+function surprise() {
+  const list = visible();
+  if (!list.length) { toast('Nothing on at this time. Slide ahead?'); return; }
+  const e = list[Math.floor(Math.random() * list.length)];
+  const d = $('dice'); d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
+  closeSheet();
+  map.flyTo({ center: [e.lng, e.lat], zoom: 15, pitch: 62, bearing: map.getBearing() + 40, duration: 2400, curve: 1.8, essential: true });
+  map.once('moveend', () => pick(e));
+}
+function updateBand(force) {
+  const b = currentBand();
+  if (!force && b === band) return;
+  const litChanged = isDark(b) !== isDark(band);
+  band = b; applyTokens();
+  if (map && map.isStyleLoaded()) { paintMap(); if (litChanged || look === 'pop') refreshData(); }
+  tickClock();
+}
+function setLook(l) {
+  look = l;
+  document.querySelectorAll('.looks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === l));
+  // switching look while it's dark would show nothing new, so preview daytime
+  if (isDark(band) && mode === 'auto' && scrubV === 0) {
+    mode = 'day';
+    $('dial').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === 'day'));
+    toast('Previewing daytime');
+  }
+  band = currentBand(); applyTokens();
+  if (map && map.isStyleLoaded()) { paintMap(); refreshData(); }
+  tickClock();
+}
+function tickClock() {
+  const f = fmt(istNow());
+  $('time').innerHTML = `${f.hm}<small>${f.ap}</small>`;
+  $('mood').textContent = MOOD[band] + (mode === 'auto' ? '' : ' (preview)');
+}
+
+/* ═══════════════ BOOT ═══════════════ */
+function token() {
+  const q = new URLSearchParams(location.search).get('token');
+  try {
+    if (q) localStorage.setItem('shades_proto_token', q);
+    return q || localStorage.getItem('shades_proto_token') || localStorage.getItem('shades_mapbox_token') || '';
+  } catch { return q || ''; }
+}
+function gate() {
+  const g = document.createElement('div'); g.className = 'gate';
+  g.innerHTML = `<form><h2 style="margin:0">Paste your Mapbox token</h2><p style="color:#99a">Saved in this browser only.</p><input placeholder="pk.eyJ1Ijoi…" autocomplete="off" /><button>Open</button></form>`;
+  g.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); const v = g.querySelector('input').value.trim(); if (v.startsWith('pk.')) { try { localStorage.setItem('shades_proto_token', v); } catch {} location.reload(); } });
+  document.body.appendChild(g);
+}
+
+(function boot() {
+  if (typeof mapboxgl === 'undefined') { document.body.insertAdjacentHTML('beforeend', '<div class="gate"><p>Mapbox failed to load. Open this file in Chrome or Edge, not the chat preview.</p></div>'); return; }
+  const tk = token(); if (!tk) { gate(); return; }
+  mapboxgl.accessToken = tk;
+
+  const ql = new URLSearchParams(location.search).get('look');
+  if (LOOKS[ql]) look = ql;
+  document.querySelectorAll('.looks button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === look));
+  band = currentBand(); applyTokens();
+
+  map = new mapboxgl.Map({ container: 'map', style: buildStyle(palette()), projection: 'globe', ...DELHI, antialias: true });
+  map.on('error', (e) => console.error('Mapbox:', e?.error?.status, e?.error?.message || e?.error));
+  map.on('load', () => {
+    addOverlays(palette());
+    paintMap();
+    for (const [name, lng, lat] of PLACES) {
+      const el = document.createElement('div'); el.className = 'place'; el.textContent = name;
+      new mapboxgl.Marker({ element: el }).setLngLat([lng, lat]).addTo(map); placeEls.push(el);
+    }
+    const onZoom = () => {
+      const z = map.getZoom();
+      placeEls.forEach(el => el.classList.toggle('show', z >= 11 && z < 15.5));
+      document.documentElement.dataset.near = z >= 12.5 ? '1' : '0';
+      $('world').textContent = z < 6 ? '📍' : '🌍';
+    };
+    map.on('zoom', onZoom); onZoom();
+    map.on('render', syncMarkers);
+    map.on('click', closeSheet);
+    refreshData();
+  });
+
+  buildVibes(); buildScrubTicks(); updateScrubLabel();
+
+  document.querySelectorAll('.looks button').forEach(b => b.addEventListener('click', () => setLook(b.dataset.look)));
+  document.querySelectorAll('.mk button').forEach(b => b.addEventListener('click', () => {
+    markerMode = b.dataset.mk;
+    document.querySelectorAll('.mk button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    refreshData();
+  }));
+  $('dial').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    mode = b.dataset.mode; $('dial').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    updateBand(true);
+  });
+  $('scrub').addEventListener('input', (e) => { scrubV = Number(e.target.value); updateScrubLabel(); updateBand(false); closeSheet(); refreshData(); });
+  $('dice').addEventListener('click', surprise);
+  $('world').addEventListener('click', () => { closeSheet(); map.getZoom() < 6 ? map.flyTo({ ...DELHI, duration: 3500, essential: true }) : map.flyTo({ ...WORLD, duration: 3000, essential: true }); });
+  $('x').addEventListener('click', closeSheet);
+  $('sIn').addEventListener('click', () => toast("You're in 🎉"));
+  $('sGo').addEventListener('click', () => toast('Directions open in the real app'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+  tickClock();
+  setInterval(() => { updateBand(false); tickClock(); buildScrubTicks(); }, 20000);
+  setInterval(() => { if (scrubV === 0 && map && map.isStyleLoaded()) refreshData(); }, 120000);
+})();
+</script>
+</body>
+</html>

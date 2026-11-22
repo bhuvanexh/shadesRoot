@@ -7,15 +7,15 @@
 > **v2 replaces v1.** The v1 spec (global social globe, identity-free taste clusters) is archived at
 > `docs/archive/PRODUCT_v1.md`. Where v1 and v2 disagree, **v2 wins**. Do not build toward v1 behaviour.
 >
-> Visual reference: `docs/prototype/ncr-map-prototype.html` (open in Chrome). It is the approved look
-> and feel for the map, themes, stickers and UI chrome.
+> Visual reference: `docs/prototype/ncr-fusion-prototype.html` (open in Chrome). It is the approved look
+> and feel for the map, themes, event signs and UI chrome.
 
 ---
 
 ## 1. Product Overview
 
 Shades is a **playful live map of what's happening in Delhi NCR**. Meetups, gigs, open mics, food
-walks, run clubs, workshops and screenings appear as emoji stickers on a stylised map that changes
+walks, run clubs, workshops and screenings appear as word-and-time signs on a stylised map that changes
 colour with the time of day in Delhi.
 
 Events are the primary content, so the map is full from day one without needing a large user base.
@@ -32,8 +32,9 @@ The rest of the world is visible on the globe but veiled as "coming soon".
 
 ## 2. Core Concepts
 
-### 2.1 Shade
-A **shade** is a category of interest. The same list is used for events and for people. v2 ships eight:
+### 2.1 Event type
+Event types belong to the event calendar and are independent from personal shades. Admins manage
+their names, emoji, colours, and ordering; those values drive the public event filters.
 
 | id | Name | Emoji | Covers |
 |---|---|---|---|
@@ -46,7 +47,10 @@ A **shade** is a category of interest. The same list is used for events and for 
 | `tech` | Tech | 💻 | Meetups, demo nights, hackathons, board-game nights |
 | `walks` | Walks | 🏛️ | Heritage walks, photo walks, nature walks |
 
-The v1 shades **Cinema** (merged into Film & Art), **Hobbies & Travel** and **Mood** are retired.
+### 2.2 Personal shade
+Personal shades power the signed-in people globe and remain separate from event types. The current
+people API uses Music, Cinema, Books, Hobbies & Travel, and Mood; Mood represents a user's current
+vibe. These are filled through the existing profile forms.
 The system must stay extensible: adding a ninth shade is data, not a rewrite.
 
 ### 2.2 Event
@@ -65,10 +69,12 @@ fixed bands. These are for feel, not accuracy; do not compute real sunrise/sunse
 |---|---|---|
 | `dawn` | 05:00–07:59 | chai o'clock |
 | `day` | 08:00–16:59 | out and about |
-| `dusk` | 17:00–19:59 | golden hour |
+| `dusk` | 17:00–19:59 | lights coming on |
 | `night` | 20:00–04:59 | after dark |
 
-Users can override the theme manually (Auto / Dawn / Day / Dusk / Night). The choice persists.
+`dawn` and `day` use the bright Pop map family. `dusk` and `night` share the Neon map and UI
+family. The theme follows the time scrubber while it is moved; otherwise it follows the current
+IST time. Users can override the theme manually (Auto / Dawn / Day / Dusk / Night). The choice persists.
 
 ### 2.5 People Layer
 Inside a shade, a toggle reveals anonymous dots of people who have filled that shade. Dots sit at the
@@ -82,15 +88,16 @@ drawer (§4.8). Viewing the people layer for a shade requires having filled that
 ### 3.1 Visitor (not logged in)
 1. Opens the site. First visit: globe intro with a theme-appropriate line ("Delhi's still awake."),
    then the camera flies into NCR. Later visits open directly on NCR.
-2. Sees today's events as stickers. Filters by shade and by time (Tonight / Tomorrow / This weekend).
-3. Taps a sticker: event card with details, "Take me there" (directions) and "View post" (source link).
+2. Sees today's ongoing and upcoming events as signs. Filters by event type; the optional time
+   filter stays tucked away until requested.
+3. Taps a sign: event card with details, "Take me there" (directions) and "View post" (source link).
 4. Taps "I'm in" or "See people": prompted to sign up or log in, then returned to where they were.
 
 **Login is never required to browse events.**
 
 ### 3.2 Logged-in user
-- Everything a visitor can do, plus: save events to **My plans**, see their plans list, and see an
-  anonymous "N people are in" count on events.
+- Everything a visitor can do, plus: save events to their wishlist, see their saved list, RSVP,
+  and view the people interested in each event.
 - Can unlock the people layer of any shade by filling that shade (§3.3).
 - Can connect with and message people (§4.9).
 
@@ -124,32 +131,39 @@ a pin, which is then snapped to its locality). No shade is required at signup an
 - Outside NCR: a veil polygon (world with NCR cut out) dims everything. NCR edge: dotted accent line.
 - Globe-level city pins below zoom ~4.2: "📍 Delhi NCR · live" (tap to fly in) and several "soon" cities.
 - Locality names: a curated list of NCR localities people actually use, shown from zoom 11.
-- Default camera on NCR: centre 77.17, 28.585; zoom ~10.6; pitch 45; bearing −10.
+- Default camera on NCR: centre 77.17, 28.585; zoom ~10.6; pitch 55; bearing −10.
 - A single round button toggles 🌍 zoom out to world / 📍 back to Delhi.
 - Mapbox attribution must remain visible (terms of service).
 
-### 4.2 Event stickers
-- Each event is an emoji sticker in its shade colour, slightly rotated, gently floating.
-- Nearby events group into a bubble showing the top 1–3 shade emojis and a count. Tapping zooms in.
+### 4.2 Event signs
+- Each event is a sign with its short word and start time (for example, `Jazz | 9pm`).
+- Day signs use flat shade fills, black outlines and hard offset shadows. Neon signs glow after dark.
+- A pulsing red dot marks an event happening at the effective time. Newly added signs switch on;
+  neon signs flicker subtly. Reduced-motion preferences disable these effects.
+- Nearby events group into a rounded count pill such as `5 on`. Tapping zooms in.
 - Only events matching the active filters are shown. Expired events never appear.
 
 ### 4.3 Filters
-- **Shade chips:** Everything + the eight shades. Single-select.
-- **Time:** Tonight (now → 05:00 next day), Tomorrow (05:00 → 05:00), This weekend (Fri 17:00 →
-  Mon 05:00), all IST. Default: Tonight between 12:00 and 05:00, otherwise Today (now → 05:00 next day).
+- **Vibe picker:** Chill (Books, Walks, Film & Art), Loud (Music, Comedy), Hungry (Food), Sweaty
+  (Move), Curious (Tech, Walks, Film & Art). Single-select; tapping the active vibe clears it.
+- **Time scrubber:** 48 half-hour steps from now through the next 24 hours, in IST. Events are
+  shown when they start within two hours after the selected time and have not ended.
 
 ### 4.4 Event card
-Shade emoji badge, day + time ("Tonight, 9 PM"), venue + area, title, short description, price
+Shade emoji badge, day + time (or "Happening now · started 8pm"), venue + area, title, short description, price
 (Free / ₹ amount / "Paid"), organiser handle. Actions: **I'm in** (saves to plans; login required),
 **Take me there** (opens Google Maps directions to the venue), **View post** (source URL, if any).
-Mobile: bottom sheet. Desktop: floating card bottom-right.
+Mobile: bottom sheet above the bottom controls. Desktop: floating card below the theme controls.
+**Surprise me** flies to a random visible event and opens its card; if no event is visible it invites
+the user to slide ahead.
 
 ### 4.5 My plans
 List of saved upcoming events, sorted by start time. Past plans move to a collapsed "Been there" list.
 
 ### 4.6 Themes
-See §2.4. The theme updates automatically when the band changes, without reload, with a smooth colour
-transition. Clock HUD (top-left) shows live IST time and the mood line.
+See §2.4. The map theme updates without reload using paint changes and fog. Scrubbing changes the
+effective theme immediately. Pop surfaces use hard shadows; Neon surfaces use dark glass and glowing
+accents. Clock HUD (top-left) shows live IST time and the mood line.
 
 ### 4.7 People layer
 - Toggle per shade, shown only when a single shade is selected (not on "Everything").
@@ -197,6 +211,7 @@ future matching feature, but matching itself is parked (§11).
 | Field | Type | Notes |
 |---|---|---|
 | `title` | string, ≤ 90 | Required |
+| `shortLabel` | string, ≤ 12 | Required for published events; fallback is a truncated title |
 | `shade` | enum (§2.1) | Required |
 | `description` | string, ≤ 400 | Optional |
 | `startsAt` | Date (UTC stored, IST displayed) | Required |
@@ -268,18 +283,18 @@ history; do not build on it.
 
 1. **The map is the fun part.** It should make people want to poke around. If a screen could belong
    to any generic app, it's wrong.
-2. **Light and playful, never serious.** Emoji stickers, chunky solid surfaces with offset shadows,
-   slight rotations, bouncy motion that responds to taps. No glassy corporate dashboards.
-3. **Less on screen.** Only land, water, parks, main roads, and our own stickers and locality names.
+2. **Light and playful, never serious.** Pop map by day, Neon by night, readable word-and-time signs,
+   and subtle light animations. Surfaces stay tactile by day and glow after dark.
+3. **Less on screen.** Only land, water, parks, main roads, and our own event signs and locality names.
    If it doesn't help someone find something to do, it doesn't go on the map.
-4. **Delhi's time sets the mood.** Four palettes, one per time band, applied to everything.
+4. **Delhi's time sets the mood.** Pop palettes by day; one Neon family from dusk through night.
 5. **Browse freely, give to get people.** Events are open to all; people are unlocked by sharing.
 6. **Privacy by locality.** People are never pinpointed.
 7. **Mobile first.** Most visits are on phones; design for thumbs, then scale up.
-8. **Respect motion preferences.** `prefers-reduced-motion` turns off floating and bounces.
+8. **Respect motion preferences.** `prefers-reduced-motion` turns off sign flicker, switch-on and live-dot pulse.
 
-Typography: Bricolage Grotesque (all UI). Palettes and tokens: see `FRONTEND_ARCHITECTURE.md` and the
-prototype.
+Typography: Unbounded for display and Fredoka for body text. Palettes and tokens: see
+`FRONTEND_ARCHITECTURE.md` and `docs/prototype/ncr-fusion-prototype.html`.
 
 ---
 
@@ -310,8 +325,9 @@ group chats, native apps (PWA-friendly web only), user-created shades.
 ## 13. Glossary
 
 - **Shade** — one of the eight interest categories; used for both events and people.
-- **Sticker** — an event's marker on the map.
-- **Bubble** — a grouped marker (events or people) showing a count.
+- **Sign** — an event marker showing a short word and start time.
+- **Group pill** — a grouped event marker showing a count.
+- **Vibe** — a one-tap event filter mapped to one or more shades.
 - **Veil** — the dimming layer over everything outside NCR.
 - **Theme / band** — one of dawn, day, dusk, night, chosen by IST hour or user override.
 - **People layer** — anonymous locality-level dots of people who filled a shade.

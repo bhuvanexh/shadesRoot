@@ -16,11 +16,12 @@
 > **v2 document.** Shades pivoted from a global identity-free taste globe to a playful live
 > map of events in Delhi NCR. Where this doc and v1 disagree, **v2 wins**.
 >
-> **Events are now the primary domain.** Sections 21–23 describe the new `events` module, the
-> `admin` role and the locality model — these are **design only**, implemented in Phases 3–5.
+> **Events are now the primary domain.** The `events` module, `admin` role, event-type master
+> data, public listing, interest/wishlist actions, and the local admin promotion command are
+> implemented. Import review, locality curation, and automated ingestion remain future work.
 > Sections describing the v1 globe clustering, matching and RSS-import workers are retained
-> under **Parked (v1)** headings: the code still exists and still works, but it is not being
-> developed and nothing new should be built on it.
+> under **Parked (v1)** headings. They still support the separate personal-shades experience;
+> Redis-backed workers are optional for the event API in local development.
 
 ---
 

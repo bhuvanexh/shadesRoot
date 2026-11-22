@@ -2,18 +2,18 @@
 
 **Framework:** React 19 (Vite)
 **Language:** JavaScript / JSX only — no TypeScript
-**Styling:** Tailwind CSS + CSS custom-property tokens for the four time-of-day themes
+**Styling:** Tailwind CSS + CSS custom-property tokens for Pop (dawn/day) and Neon (dusk/night)
 **Client state:** Redux Toolkit + Redux Persist (auth, UI prefs, theme override)
 **Server state:** TanStack Query (everything fetched from the API)
 **Forms:** React Hook Form + Yup
 **Routing:** React Router DOM v6
 **Map:** Mapbox GL JS v3 (`mapbox-gl`), globe projection, custom style built in code
-**Type:** Bricolage Grotesque
+**Type:** Unbounded display + Fredoka body
 **Animations:** Framer Motion + CSS transitions
 
 > **v2 document.** Shades pivoted from a global identity-free taste globe to a playful live
 > map of events in Delhi NCR. Where this doc and v1 disagree, **v2 wins**.
-> Read `PRODUCT.md` first, then `docs/prototype/ncr-map-prototype.html` — that prototype is
+> Read `PRODUCT.md` first, then `docs/prototype/ncr-fusion-prototype.html` — that prototype is
 > the approved look and feel, and this doc describes how to port it.
 > Also read: `BACKEND_ARCHITECTURE.md` (API contracts) and the "v2 map invariants" in
 > `SESSION_CONTEXT.md`.
@@ -32,7 +32,7 @@
 | Server state | TanStack Query | Events, plans, profiles, conversations — all need caching, refetching and polling |
 | Animation | Framer Motion for React UI; CSS transitions for theme colour fades | Theme fades are pure colour interpolation on ~12 properties; CSS does it cheaper than JS |
 | Forms | React Hook Form + Yup | Performant, clean validation |
-| Styling | Tailwind + CSS custom properties | Tailwind for layout and spacing; custom properties for the four themes, because a theme swap must not rebuild class names |
+| Styling | Tailwind + CSS custom properties | Pop dawn/day and Neon dusk/night tokens; a theme swap never rebuilds class names |
 | Icons | Emoji, plus `lucide-react` where a glyph is needed | Emoji are the product's visual language (§5.4) |
 | HTTP | axios | Familiar; interceptors for auth and 401 handling |
 
@@ -47,7 +47,7 @@ Sections marked **(Phase 2)** are created by the map/theme phase. Sections marke
 
 ```
 frontend/
-├── index.html                        # Bricolage Grotesque <link> lives here
+├── index.html                        # Unbounded + Fredoka Google Fonts
 ├── src/
 │   ├── map/                          # (Phase 2) everything Mapbox
 │   │   ├── MapView.jsx               #   owns the mapboxgl.Map instance
@@ -57,7 +57,7 @@ frontend/
 │   │   │   ├── overlays.js           #   veil, NCR ring, clustered events source
 │   │   │   └── paint.js              #   apply a palette to every layer + setFog
 │   │   ├── markers/
-│   │   │   ├── stickers.js           #   sticker + bubble DOM builders, keyed marker sync
+│   │   │   ├── signs.js              #   word + time signs and count-pill DOM markers
 │   │   │   ├── places.js             #   curated NCR locality names
 │   │   │   └── cities.js             #   globe-level city pins (live / soon)
 │   │   └── data/
@@ -65,17 +65,18 @@ frontend/
 │   │
 │   ├── theme/                        # (Phase 2) time-of-day theming
 │   │   ├── bands.js                  #   IST hour → 'dawn' | 'day' | 'dusk' | 'night'
-│   │   ├── palettes.js               #   map PALETTE per theme
+│   │   ├── palettes.js               #   Pop and Neon palettes, UI tokens
 │   │   ├── copy.js                   #   mood lines + intro lines per theme
 │   │   ├── useTimeTheme.js           #   hook: resolved theme, mode, setMode
-│   │   └── tokens.css                #   the four [data-theme] token sets + .sticker surface
+│   │   └── tokens.css                #   Pop/Neon tokens, [data-lit], signs and map chrome
 │   │
 │   ├── components/
 │   │   ├── map-ui/                   # (Phase 2) chrome that floats over the map
 │   │   │   ├── ClockHud.jsx          #   live IST time + mood line (top-left)
 │   │   │   ├── ThemeDial.jsx         #   ✨ 🌅 ☀️ 🌆 🌙 (top-right)
-│   │   │   ├── ShadeChips.jsx        #   Everything + 8 shades (bottom-left)
-│   │   │   ├── TimeFilter.jsx        #   Tonight / Tomorrow / This weekend
+│   │   │   ├── VibePicker.jsx        #   Chill / Loud / Hungry / Sweaty / Curious
+│   │   │   ├── TimeScrubber.jsx      #   48 half-hour steps, now to +24h
+│   │   │   ├── SurpriseButton.jsx    #   Random visible event flight
 │   │   │   ├── GlobeToggle.jsx       #   🌍 / 📍 (bottom-right)
 │   │   │   ├── EventCard.jsx         #   bottom sheet on mobile, floating card on desktop
 │   │   │   └── IntroOverlay.jsx      #   first-visit intro line
@@ -126,7 +127,8 @@ road labels, no transit, no basemap place labels — we draw our own labels as H
 | `river` | line | `waterway` | ≥ 8 | Width interpolates 1 → 6 across z8–14 |
 | `border` | line | `admin` | < 7 | `admin_level == 0`, dashed `[2,2]`, opacity .7 |
 | `road-minor` | line | `road` | ≥ 12 | secondary + tertiary |
-| `road-major` | line | `road` | ≥ 8 | motorway, trunk, primary |
+| `road-glow` | line | `road` | ≥ 8 | Blurred major-road copy, opacity 0 by day and .45 after dark |
+| `road-major` | line | `road` | ≥ 8 | motorway, trunk, primary; crisp Pop widths in daylight |
 | `buildings` | fill-extrusion | `building` | ≥ 13.5 | `extrude == 'true'`, height × 0.7, opacity fades in z13.5 → 14.5 |
 
 Layer **ids are an API**: `style/paint.js` addresses them by name, so renaming one breaks
@@ -141,21 +143,20 @@ Added on the map's `load` event, in this order:
 2. **NCR ring** — a dotted accent line (`line-dasharray [0.1, 2.2]`) on the NCR boundary.
 3. **Events source** — a GeoJSON source with `cluster: true`, `clusterRadius: 55`,
    `clusterMaxZoom: 13`, and `clusterProperties` that count events per shade so a bubble can
-   show its top shade emojis.
+  show a count pill.
 4. **`events-hit`** — an invisible 1px circle layer. Its only job is to make the source load
-   tiles, because the visible stickers are HTML markers, not a Mapbox layer.
+tiles, because the visible signs are HTML markers, not a Mapbox layer.
 
-### 3.4 Markers (`markers/stickers.js`)
+### 3.4 Markers (`markers/signs.js`)
 
 Markers are **imperative DOM**, created once and cached — never rendered by React per frame.
 
 - Synced to the clustered source on the map's `render` event, reading
   `map.querySourceFeatures('events')`.
-- Cache keys: `e<eventId>` for a single event, `c<clusterId>-<activeShade>` for a bubble.
-- **Cluster ids are reassigned whenever the source data changes.** So when filters change:
-  `setData`, then drop every `c…` key from the cache, then close the open card.
-- Sticker DOM calls back into React through a **stable ref**, not by re-rendering markers.
-- Each sticker is a real `<button>` with `aria-label` set to the event title.
+- Cache keys include a `dataVersion` counter for both event and cluster markers.
+- **Every source data change clears the whole marker cache and increments `dataVersion`.**
+- Sign DOM calls back into React through a **stable ref**, not by re-rendering markers.
+- Each sign is a real `<button>` showing `shortLabel | start time`; groups show `N on`.
 
 Locality names (`markers/places.js`) show from z11 to z15.5. City pins (`markers/cities.js`)
 hide above z4.2 — Delhi NCR is `live` and clickable, other cities are `soon`.
@@ -171,51 +172,46 @@ for feel — do not compute real sunrise/sunset.
 |---|---|---|---|
 | `dawn` | 05:00–07:59 | chai o'clock | Morning, Delhi. |
 | `day` | 08:00–16:59 | out and about | Delhi's up to something. |
-| `dusk` | 17:00–19:59 | golden hour | Plans tonight? |
+| `dusk` | 17:00–19:59 | lights coming on | Plans tonight? |
 | `night` | 20:00–04:59 | after dark | Delhi's still awake. |
 
 ### 4.1 How a theme is applied
 
 Two halves, and they must not be confused:
 
-- **UI colours** → CSS custom properties, swapped by setting `data-theme` on
-  `<html>` (`document.documentElement.dataset.theme`). Defined in `theme/tokens.css`.
-- **Map colours** → a `PALETTE` object in `theme/palettes.js`, applied by
-  `paint(map, PALETTE[theme])`, which calls `setPaintProperty` per layer plus `setFog`.
+- **UI colours** → CSS custom properties plus `data-band` and `data-lit="light|dark"` on `<html>`.
+- **Map colours** → `PALETTES[band]`, applied by `paint()` with `setPaintProperty` and `setFog`.
 
 > **Never rebuild or reload the style to change theme.** A style rebuild drops every overlay,
 > source and marker, and flashes the canvas. `setPaintProperty` + `setFog` is the only path.
 
-`useTimeTheme()` returns `{ theme, mode, setMode }`. `mode` is `'auto'` or a theme id; it
-persists in `uiSlice.themeMode` (already redux-persisted). The hook re-checks the band on an
-interval so the theme rolls over without a reload, and writes `data-theme` as a side effect.
+`useTimeTheme(effectiveTime)` returns `{ theme, mode, setMode, clock }`. Auto mode follows the
+scrubbed time, or the current IST time when the scrubber is at zero. `mode` persists in
+`uiSlice.themeMode`. The hook also writes the UI tokens and the `--g0..--g3` scrubber colours.
 
 Colour properties carry a ~1.2s CSS transition so a rollover feels like dusk falling rather
 than a hard cut.
 
 ### 4.2 UI tokens (`theme/tokens.css`)
 
-Ported verbatim from the prototype. Six tokens per theme:
+The UI uses `--ui`, `--ink`, `--soft`, `--pop`, `--pop-ink`, `--edge`, `--shadow`, and
+`--landish`. Dawn/day use the two Pop token sets; dusk/night share Neon UI tokens. `.surf`
+is a solid black-outlined surface with a hard offset shadow in Pop, and translucent neon glass
+with a glowing accent border after dark. The scrubber gradient uses `--g0..--g3` for dawn,
+day, dusk, and night. Map palette values live in `theme/palettes.js`.
 
 | Token | Role |
 |---|---|
-| `--ui` | Surface fill of cards, chips, dial |
+| `--ui` | Surface fill of cards, vibe buttons and dial |
 | `--ink` | Primary text |
 | `--soft` | Secondary text |
-| `--pop` | Accent: active chip, mood line, ring, focus outline |
+| `--pop` | Accent: active vibe, mood line, ring, focus outline |
 | `--pop-ink` | Text on top of `--pop` |
 | `--edge` | Border + offset-shadow colour |
 
-```css
-[data-theme="dawn"]  { --ui:#fff6f1; --ink:#4a2438; --soft:#a0677f; --pop:#ff5c8a; --pop-ink:#fff;    --edge:#ffd0dc; }
-[data-theme="day"]   { --ui:#ffffff; --ink:#1d2a4a; --soft:#6a7898; --pop:#3d7bff; --pop-ink:#fff;    --edge:#d6e4ff; }
-[data-theme="dusk"]  { --ui:#3a2656; --ink:#fff0e6; --soft:#d7b9d9; --pop:#ffa24c; --pop-ink:#3a1a00; --edge:#6a4a8a; }
-[data-theme="night"] { --ui:#141c3f; --ink:#eef1ff; --soft:#8f9ac8; --pop:#ffd166; --pop-ink:#2a1d00; --edge:#2c3870; }
-```
-
 ### 4.3 Map palettes (`theme/palettes.js`)
 
-Each theme supplies `land`, `water`, `park`, `road`, `roadMinor`, `building`, `border`,
+Pop palettes are used for dawn/day and Neon palettes for dusk/night. Each band supplies `land`, `water`, `park`, `road`, `roadMinor`, `building`, `border`,
 `veil`, `veilOp`, `ring`, and a `fog` object (`color`, `high-color`, `space-color`,
 `horizon-blend`, `star-intensity`). Stars are visible at night (`.8`) and faintly at dusk
 (`.25`); zero by day. Exact values are in the prototype — port them unchanged.
@@ -226,12 +222,12 @@ Each theme supplies `land`, `water`, `park`, `road`, `roadMinor`, `building`, `b
 
 ### 5.1 Typography
 
-**Bricolage Grotesque** for all UI, weights 500 / 700 / 800, loaded from Google Fonts in
+**Unbounded** (500 / 700 / 800) for display and **Fredoka** (400–700) for body, loaded from Google Fonts in
 `index.html`. Headings are tight: `letter-spacing: -0.02em` to `-0.04em`, `line-height`
 around 0.9–1.05. Numerals in the clock use `font-variant-numeric: tabular-nums` so the time
 does not jitter as digits change.
 
-### 5.2 The "sticker" surface
+### 5.2 Surfaces and signs
 
 One surface style, used by every floating element:
 
@@ -244,15 +240,15 @@ One surface style, used by every floating element:
 }
 ```
 
-Solid fill, 2px border, hard offset shadow, generous radius (22–26px on cards, 999px on
-pills). **No backdrop blur, no glassmorphism, no gradients on surfaces.** Several elements
-sit at a slight rotation (the clock at `-2deg`, stickers at a per-event pseudo-random angle
-between −10° and +10°) so the screen feels hand-placed.
+Pop surfaces have a solid fill, 2px black border and hard offset shadow. Neon surfaces use
+dark translucent glass with a glowing accent. Event signs show their short word and time;
+they do not bob. After dark, new signs switch on and signs flicker gently. Reduced motion
+turns off flicker, switch-on and live-dot animation.
 
 ### 5.3 Shade colours
 
-Stickers, chips, bubbles and the card badge all take their colour from one catalog
-(`constants/shadeCatalog.js`):
+Vibe filters use `constants/vibes.js`. Sign fills and neon glows are mapped by shade in
+`theme/palettes.js`; the existing shade catalog remains the product metadata source:
 
 | id | Name | Emoji | Colour |
 |---|---|---|---|
@@ -269,21 +265,20 @@ Stickers, chips, bubbles and the card badge all take their colour from one catal
 
 These **replace** the v1 pastel paper-plane rules, which are retired.
 
-- Emoji are the visual language. Use them in stickers, chips and the dial.
+- Emoji identify shades and appear in the dial and vibe buttons; event signs use words and times.
 - Copy is light and a little cheeky — "chai o'clock", "Delhi's still awake."
-- Chunky and solid over soft and blurred.
+- Pop is crisp and tactile by day; Neon uses dark glass and glowing accents after dark.
 - Still no urgent reds for non-error states, and still no toast spam.
 
 ### 5.5 Motion
 
 | Kind | Easing | Where |
 |---|---|---|
-| Bouncy | `cubic-bezier(.34,1.56,.64,1)` | Anything responding to a tap — chips, dial, card entry, bubble hover |
+| Bouncy | `cubic-bezier(.34,1.56,.64,1)` | Dial and vibe button response |
 | Gentle | `cubic-bezier(.2,.8,.2,1)` | Colour fades, opacity, camera-adjacent UI |
-| Float | 3.6s `ease-in-out` loop, ±4px, per-sticker delay offset | Event stickers idling |
+| Switch-on / flicker | brief switch-on and occasional varied flicker | New signs; neon signs after dark |
 
-Under `prefers-reduced-motion: reduce`, **all** of it stops: no floating, no bounce, theme
-changes apply instantly.
+Under `prefers-reduced-motion: reduce`, animations stop and theme changes apply instantly.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -362,8 +357,8 @@ requires login, so `/` sits outside both `ProtectedRoute` and `OnboardingGate`.
 
 Two shade concepts coexist until Phase 5 reconciles them:
 
-- **`constants/shadeCatalog.js`** (Phase 2) — the eight v2 shades. Used for event stickers,
-  chips, bubbles and the event card. Data only: id, name, emoji, colour.
+- **`constants/shadeCatalog.js`** — the eight v2 shades. Used for shade metadata and the event card.
+  `constants/vibes.js` maps vibe buttons to one or more shade ids.
 - **`shades/registry.js`** (v1) — the five v1 shades with their fill forms, cards and icons,
   used by the people-side flows. Untouched in Phase 2.
 
@@ -397,15 +392,16 @@ The map page is full-bleed with floating chrome — no sidebar, no solid header.
 │                                       ┌─────────────────┐ │
 │                                       │   EventCard     │ │
 │ ┌──────────────────────────────┐      │  (desktop:      │ │
-│ │ TimeFilter: Tonight ▸        │      │   floating)     │ │
+│ │ TimeScrubber: now → +24h     │      │   floating)     │ │
 │ ├──────────────────────────────┤ ┌──┐ └─────────────────┘ │
-│ │ 🎉 Everything 🎸 Music 🎤 … │ │🌍│                      │
+│ │ Chill · Loud · Hungry · …    │ │🌍│                      │
 │ └──────────────────────────────┘ └──┘                     │
 └──────────────────────────────────────────────────────────┘
 ```
 
-At 375px: chips scroll horizontally, the card becomes a full-width bottom sheet, and nothing
-overlaps the clock or the dial. Respect `env(safe-area-inset-*)` on all four edges.
+At 375px: vibe buttons scroll horizontally; the scrubber and Surprise me button share a compact
+panel. The event card sits above that block and nothing overlaps the clock or dial. Respect
+`env(safe-area-inset-*)` on all four edges.
 
 ---
 
@@ -452,7 +448,7 @@ when Phase 5 touches signup.
 - Client state → a slice in `src/redux/slices/`
 - Reuse an existing component before writing a new one
 - Real `<button>` elements with visible focus for every control
-- `aria-label` on emoji-only controls (stickers, dial, globe toggle)
+- `aria-label` on controls and signs (dial, globe toggle, surprise button, event signs)
 
 ### DO NOT
 

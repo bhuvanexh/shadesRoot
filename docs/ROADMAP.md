@@ -85,6 +85,16 @@ new `src/parked/`, and `ProfileBody`/`ProfileDrawer` (still live) into
 
 ---
 
+## Phase 2b — Fusion map UI ⚙️ **implemented, pending visual QA**
+
+- [x] Pop map for dawn/day; shared Neon map and UI for dusk/night
+- [x] Word + time signs, live dot, group count pills, switch-on and subtle neon flicker
+- [x] Vibe picker, 48-step time scrubber, scrub-driven theme and Surprise me flight
+- [x] Unbounded + Fredoka typography and pitch-55 Delhi camera
+- [ ] Review interactions and mobile layout in a browser with a Mapbox token
+
+---
+
 ## Phase 3 — Events backend, public API, My plans
 
 - [ ] `Event` model matches `PRODUCT.md` §6.1, with the three indexes from
