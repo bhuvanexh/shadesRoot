@@ -32,9 +32,10 @@
 ## 3. Git
 
 - Three repos: root (docs), `backend/`, `frontend/`.
-- Phase 0 creates a `v3` branch in each repo. Each later phase works on `v3/phase-N-<slug>` in every
+- Phase 0 creates a `v3` branch in each repo. Each later phase works on `v3-phase-N-<slug>` in every
   repo it touches, branched from `v3`, and is merged back into `v3` only after the owner approves the
-  report.
+  report. (Not `v3/phase-…`: git can't create `v3/…` while a branch named `v3` exists.)
+- **Never push.** The owner pushes and manages remotes.
 - Commit messages: `phase-N: <what changed>`.
 - **Nothing is left uncommitted at the end of a phase.**
 - No secrets in git. Every new environment variable goes into `.env.example` with a comment.

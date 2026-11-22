@@ -21,9 +21,22 @@
 | N7 | Phase 0 | root | Low | `coverage/` at the root holds old QA screenshots and a Playwright script (gitignored) | Delete when no longer useful |
 | N8 | Phase 0 | frontend | Medium | Map chunk is 604 kB gzipped (was 541 kB in v2; growth from road lights). Entry chunk 165 kB is within budget | Measure and trim in Phase 3 (spec §17) |
 | N9 | Phase 0 | spec | Medium | "Only N people in Delhi did" clause fires for nearly every shared item while the user base is small (N ≤ 10 is almost always true at launch) | Raise in Phase 5 plan: add a minimum shade population, like the ≥ 30 rule for rarity |
-| N10 | Phase 0 | spec | Medium | Guests are free to create and can post in Base; per-user chat rate limits don't stop new-guest spam | Raise in Phase 1/7: per-IP limits on guest creation |
+| N10 | Phase 0 | spec | Medium | Guests can post in Base; per-user chat limits alone don't stop throwaway guests. *Guest creation is now capped at 10/IP/hour (Phase 1); Base chat itself still needs its own guards* | Phase 7: consider a minimum account age or a shade before posting |
+| N11 | Phase 1 | backend | **High** | Every rate limit keys on `req.ip`. Behind a proxy or load balancer (any real deployment) all users share the proxy's IP, so one user could exhaust the 10-guests/hour limit for everyone | Set `app.set('trust proxy', …)` to match the hosting setup, before deploying |
+| N12 | Phase 1 | backend | **High** | `.env` `MONGO_URI` points at a remote Atlas cluster that was never migrated. Running v3 code against it (`npm run dev`) breaks sign-in for its users and keeps their exact coordinates | Owner decides: migrate it (`node src/seed/migrations/run.js --allow-remote`), wipe it, or stop using it |
+| N13 | Phase 1 | backend | Medium | The profanity filter (`bad-words`) is English-only and whole-word. Hindi/Hinglish abuse passes; disguised words (`xsh1tx`) pass. Usernames get an extra split-on-separators check | Add an Indian-language word list and leetspeak normalisation before launch |
+| N14 | Phase 1 | backend | Low | Deleting an account keeps reports **about** that user and events they created as admin (DECISIONS 2026-11-22) | Owner to confirm this reading of "removes everything" |
+| N15 | Phase 1 | both | Low | The NCR hull and the curated locality list are duplicated in `backend/src/constants/ncr.js` and the frontend map config | Generate one from the other, or a shared JSON, when Phase 3/4 touch them |
+| N16 | Phase 1 | frontend | Low | The v2 `/people` page is still routed but shows no people (by decision) | Phase 3 removes it |
+| N17 | Phase 1 | backend | Medium | `GET /users/:username` still requires a signed-in user; spec §4.1 lets visitors see previews | Phase 5 (profile gate) |
+| N18 | Phase 1 | frontend | Low | Account pages still use the v2 pastel styling; the sign-in sheet is a card (bottom sheet on phones), not a panel over the map | Phase 3 (theme + map shell) |
+| N19 | Phase 1 | backend | Low | `scripts/promote-admin.js` refuses to run with `NODE_ENV=production`, but spec §4.1 makes the CLI the way to appoint admins | Add a production-safe promote command with an audit line before launch (Phase 9 audit log) |
+| N20 | Phase 1 | backend | Low | Mongoose warns that `{ new: true }` in `findOneAndUpdate` is deprecated (use `returnDocument: 'after'`); used across modules | Replace when touching those files |
+| N21 | Phase 1 | backend | Low | `/geo/search` still accepts a `proximity` coordinate parameter. The client no longer sends it, but the server would accept one | Remove the parameter, or keep it only for event venue search (Phase 8) |
+| N22 | Phase 1 | frontend | Low | The Me page lists the 5 v1 shades (Music, Cinema, Books, Hobbies, Mood) | Phase 2 replaces them with Music, Film, Books, Other |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N10 (part) | Unlimited guest creation | Phase 1: `POST /auth/guest` limited to 10 per IP per hour (backend `auth.routes.js`) |

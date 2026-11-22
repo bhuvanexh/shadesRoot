@@ -91,8 +91,11 @@ music, film and books together is what separates Shades from single-medium apps.
 
 - Created when a visitor first does something that needs an account: opening a full profile, posting
   in Base, starting a test, claiming a dot.
-- Stored server-side as a user with `role: guest`; the browser keeps a long-lived token. Clearing site
-  data loses the account. The UI says so and offers **"Save your dot with Google"**.
+- **Created only when the profile sheet is finished** (one request with the whole profile), so there are
+  no half-made accounts. At most 10 guests per IP per hour.
+- Stored server-side as a user with `role: guest`; the browser keeps a long-lived token (365 days;
+  Google users get 30 days). Clearing site data loses the account. The UI says so and offers
+  **"Save your dot with Google"**.
 - **Upgrade:** signing in with Google from a guest session links the Google identity to the *same*
   user and keeps everything. If that Google account already has a Shades user, sign in to the
   existing user and discard the guest after a confirm dialog. **[default]**
@@ -101,9 +104,13 @@ music, film and books together is what separates Shades from single-medium apps.
 
 ### 4.3 Google sign-in
 
-- Google Identity Services (one-tap plus button) on the client. The backend verifies the ID token and
-  issues the app's own JWT (keep the existing JWT pattern). Store `googleSub` and email (used for
-  notifications, never shown to anyone).
+- Google Identity Services (one-tap plus button) on the client, shown **only on the sign-in sheet**.
+  The backend verifies the ID token and issues the app's own JWT (keep the existing JWT pattern).
+  Store `googleSub` and email (used for notifications, never shown to anyone but the user).
+- A new Google user gets `{ needsProfile: true }`; the client runs the profile sheet and sends the
+  token again with the profile.
+- Development/tests only: `GOOGLE_AUTH_MOCK=true` accepts fake tokens `mock:<sub>:<email>`; refused in
+  production.
 - **Email + password auth is removed.** There are no real users to migrate. **[default]**
 - **Dev login:** in development only, a "log in as demo user" picker for seeded users. The route must
   not exist when `NODE_ENV=production`.
@@ -130,7 +137,13 @@ music, film and books together is what separates Shades from single-medium apps.
 - On the map, each person's dot sits at a **deterministic point inside their cell**, derived from a
   hash of their user id: stable between visits, different per person.
 - The cell must be inside the NCR boundary. Outside it: "Shades is Delhi NCR only for now". They can
-  still browse.
+  still browse. The boundary is the 14-point launch hull in `backend/src/constants/ncr.js` (covers the
+  launch cities in §1; not the administrative NCR region).
+- **Location is optional.** Sign-up offers "Skip for now", with a warning that the dot won't be placed on
+  the globe until a location is added. Settings can add, change or remove it.
+- Locality name: MapTiler's neighbourhood for the cell centre, else the nearest curated NCR locality
+  (≤ 6 km), else the city, else "Delhi NCR".
+- API: `PUT /users/me/location` accepts `{ h3Cell }` only; any other key (e.g. lat/lng) is rejected.
 
 ---
 
@@ -506,7 +519,7 @@ Update this table at the end of every phase.
 | Phase | Status | Date | Notes |
 |---|---|---|---|
 | 0 | Done, awaiting owner review | 2026-11-22 | `v2-final` tags, `v3` branches, docs archived, ESLint/Prettier/Vitest, feature flags (all off), parked features hidden. Nothing pushed (owner pushes) |
-| 1 | Not started | | |
+| 1 | Done, awaiting owner review | 2026-11-22 | Google + guest accounts, profile sheet, ~1 km on-device location, settings, dev login, guest cleanup job. Real Google sign-in needs the owner's OAuth client (steps in the Phase 1 report). Branch `v3-phase-1-accounts` |
 | 2 | Not started | | |
 | 3 | Not started | | |
 | 4 | Not started | | |

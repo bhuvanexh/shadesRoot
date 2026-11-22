@@ -2,6 +2,24 @@
 
 Newest first. One section per phase.
 
+## Phase 1 — Accounts and profile (2026-11-22)
+
+- **Sign-in:** Google (button + One Tap on the sign-in sheet) or guest. Email/password, register,
+  login and change-password are gone. Development: "log in as demo user" picker and a Google mock.
+- **Profile sheet:** username (live availability) → pronouns → avatar (24 placeholder SVGs) →
+  location → 18+. The account is created only at the end. Skipping location warns that the dot
+  won't be placed.
+- **Location:** snapped to a ~1 km H3 cell on the device; only the cell id reaches the server.
+  Locality named from the cell centre. Outside NCR is refused with "Shades is Delhi NCR only for now".
+- **Guest → Google upgrade** keeps everything; if the Google account already has a dot, a confirm
+  dialog offers to switch (the guest is deleted).
+- **Settings:** username (once per 30 days), pronouns, avatar, location (change/remove), socials
+  (Instagram, Letterboxd, Spotify, Goodreads, Discord, X, other; validated), delete account.
+- **Backend:** new User model, migration 002 (`npm run migrate:local`), `lastActiveAt` tracking,
+  daily guest cleanup (90 days), guest creation limit (10/IP/hour), `ApiError` codes.
+- **Removed:** MapLibre and the location picker (-220 kB gzipped), S3 avatar upload, bcrypt, multer.
+- The old v2 `/people` page now shows no people (by decision; replaced in Phases 3–4).
+
 ## Phase 0 — Hygiene and reset (2026-11-22)
 
 - v2 work from October committed and tagged `v2-final` in all three repos; `v3` branches created.
