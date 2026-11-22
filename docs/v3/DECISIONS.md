@@ -5,6 +5,16 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-22 | **People mode opens at zoom 10** (taste labels); Events keeps 10.6. Tier thresholds 10.5 / 13.5, max zoom 15, all in `frontend/src/map/people/config.js` | At 10.6 the first view would be the dot cloud; the taste labels are the identity of the globe (spec §7.2) |
+| 2026-11-22 | In development the HUD count includes demo users and says so ("dev: includes N demo"); production counts real users only | Locally every dot is a demo user, so the honest production rule would show "0 dots lit" over 60 dots |
+| 2026-11-22 | The dots payload carries pronouns and locality, so tapping a dot needs no extra request. Phase 5 can add a preview endpoint for the match line | A few kB at 2,000 people (payload 45 kB gzipped); taps feel instant |
+| 2026-11-22 | Area items: in groups of 5+ people an item needs 2+ people there to be ranked by distinctiveness (others only fill remaining slots); groups under 5 rotate through all their items (max 24) | Distinctiveness alone puts one person's obscure pick at the top of a 20-person area |
+| 2026-11-22 | Tier-3 pill item: the #1 of the active shade; in "All", the #1 of their first filled shade in the order Music, Film, Books. "#1" is rank 1 of the shade's first non-empty list (Music: artist, then album, then song) | One deterministic rule for pills, previews and area rows |
+| 2026-11-22 | Dependencies: `compression` (backend, MIT) gzips API responses over 1 kB; `@tanstack/react-virtual` 3.14.26 (frontend, MIT, lazy-loaded with the area sheet) | The dots budget is gzipped and the API sent nothing compressed; area lists can hold hundreds of people |
+| 2026-11-22 | Founding numbers are claimed with a per-user flag, an atomic capped counter (`counters` collection) and a unique index on real users' numbers. Numbers are never reused (a deleted account leaves a gap). Demo users never take one; the dev seed gives 12 demo people badges 1–12 that don't count | Race-safe without transactions (the local database is a standalone server) |
+| 2026-11-22 | The web app loads every dot once (`shade=all`) and the chips filter on the device; areas are fetched per shade. People caches (60 s) are cleared when a shade, location, username, pronouns or avatar changes, so a newly claimed dot appears at once | Instant chip switches; "claim your dot" shows the dot straight away |
+| 2026-11-22 | The v1 `/globe` route is unmounted (code parked); `/people/*` replaces it | It read v1 data and is superseded |
+| 2026-11-22 | Milestones after 1,000 continue every 1,000 | Spec §7.3 lists milestones up to 1,000 only |
 | 2026-11-22 | **Fonts are self-hosted** with `@fontsource` (Rajdhani 600/700, Inter 400/500/600, JetBrains Mono 500, latin subsets); Google Fonts links removed | No third-party request before first paint, works offline in dev, and no visitor IP sent to Google |
 | 2026-11-22 | **Every page except `/admin` opens as a panel over the one map**, including sign-in and onboarding: a ~420 px side panel on desktop, a bottom sheet with peek/half/full snap points on phones. Closing a panel returns to `/` with the map state kept | Spec §7.1: the map is never recreated. Sign-in over the map keeps the visitor in place (spec §2 principle 6) |
 | 2026-11-22 | Map state lives in the URL: `?mode=events`, `?shade=music|film|books`, `?event=<id>` (defaults omitted). Each change is a history entry, so Back undoes it | Spec §7.1: every state can be linked |
@@ -50,5 +60,5 @@ decision.
 | 2D map | frontend `src/map2d/` | Not routed or imported |
 | Feed | backend `modules/feed` | No frontend caller in any route |
 | Letterboxd / Goodreads import | backend `services/external/{letterboxd,goodreads}.js`, their queues and workers; frontend `shades/*/…LinkInput.jsx` | `hasExternalLink: false` in the frontend shade registry hides the "drop a link" option |
-| v1 people clustering (`/globe`) | backend `modules/globe`, frontend `api/globe.js` | The v2 `/people` page was removed in Phase 3; only parked code calls it. Phase 4 replaces it |
+| v1 people clustering (`/globe`) | backend `modules/globe`, frontend `api/globe.js` | Route unmounted in Phase 4 (replaced by `/people/*`); only parked frontend code imports the API file |
 | Profile drawer | frontend `components/data-display/ProfileDrawer.jsx`, `components/layout/{Bottom,Side}Drawer.jsx` | Used only by the parked list view; profiles open as panels at `/u/:username` since Phase 3 |

@@ -45,7 +45,11 @@
 | N35 | Phase 3 | frontend | Low | The "Signed in as …" toast sits over the top bar on phones for a few seconds | Move toasts below the chips row |
 | N36 | Phase 3 | frontend | Low | Conversations pages are reachable at `/conversations` while 1:1 chat is meant to show "coming soon" behind the `chat1to1` flag | Phase 5 wires the flag |
 | N37 | Phase 3 | frontend | Low | The old Event type sheet (`VibePicker`) and time scrubber still sit at the bottom in Events mode, overlapping the shade chips' job | Phase 8: merge into the chips / events panel |
-| N38 | Phase 3 | frontend | Low | `ProfileDrawer`, `BottomDrawer`, `SideDrawer` and `api/globe.js` are now only used by parked code (see DECISIONS → Parked) | Delete in a cleanup pass once Phase 4 lands |
+| N38 | Phase 3 | frontend | Low | `ProfileDrawer`, `BottomDrawer`, `SideDrawer` and `api/globe.js` are now only used by parked code (see DECISIONS → Parked); the backend `/globe` route was unmounted in Phase 4 | Delete in a cleanup pass once Phase 4 lands |
+| N39 | Phase 4 | frontend | Medium | Zoomed out (tier 1, zoom ~10, pitched), software-GL frame rate is ~20–30 fps on a phone-sized view in BOTH modes (Events mode at the same zoom: 30 fps), so most of the cost is the wide pitched basemap, not the people layers (dot cloud: 60 fps). 4× throttle adds long tasks over 50 ms in both modes | Owner: check on a real mid-range phone (N32). If slow: lower pitch at tier 1, drop 3D buildings and road glow below zoom 11 |
+| N40 | Phase 4 | backend | Low | Load-test users cluster in ~1 km cells around 26 localities, so dense cells draw rings of dots; real users will spread more | None; note when judging screenshots |
+| N41 | Phase 4 | frontend | Low | Area sheet order is the stable priority (Phase 5 sorts by match); the preview gate has no shared-item count yet | Phase 5 |
+| N42 | Phase 4 | backend | Low | Founding numbers are given only when a shade is saved or a guest upgrades. An eligible user who had a shade before migration 004 got one from the migration; nobody else is back-filled later | Fine for launch; re-run migration 004 if numbers are ever reset |
 
 ## Resolved
 

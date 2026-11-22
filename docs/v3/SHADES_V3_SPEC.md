@@ -266,7 +266,8 @@ edits a shade.
 
 ### 7.2 People mode: three zoom tiers
 
-Thresholds are starting values and live in one config file so they can be tuned.
+Thresholds are starting values and live in one config file (`frontend/src/map/people/config.js`)
+so they can be tuned. People mode opens at zoom 10, on the taste labels.
 
 | Tier | Zoom | What is drawn |
 |---|---|---|
@@ -277,6 +278,13 @@ Thresholds are starting values and live in one config file so they can be tuned.
 - **Which items appear on tier-1 labels:** prefer items *distinctive* to that area (share of people
   here who list it ÷ share across NCR), not the most popular overall. With fewer than ~5 people in a
   group, rotate through all their items. In "All", rotate across shades with a small shade icon.
+  In groups of 5 or more, an item needs at least 2 people there to be ranked by distinctiveness.
+- **"#1 item" of a shade** = rank 1 of its first non-empty list (Music: artist, then album, then song).
+  In "All", pills show the #1 of the person's first filled shade (Music, Film, Books).
+- **API:** `GET /people/dots?shade=` (compact rows: id, username, avatar, pos, shades filled, #1 item
+  per shade, founding number, guest, pronouns, locality, area), `GET /people/areas?shade=`,
+  `GET /people/stats`. Public; blocks applied per viewer after the shared cache. `pos` is the only
+  location sent.
 - **Taps:** tier-1 label → camera flies in and an **area sheet** lists the people there, sorted by
   match (virtualised list). Dot → **preview sheet**: avatar, username, pronouns, locality, top item per
   shade, and either the match line or the gate prompt.
@@ -289,12 +297,14 @@ Thresholds are starting values and live in one config file so they can be tuned.
 
 - **A dot appears once someone has a location and at least one filled shade.** That is "claiming your
   dot".
-- HUD line: **"{n} dots lit in Delhi"**, with milestones at 50 / 100 / 250 / 500 / 1000 and a
-  **Claim your dot** button for anyone who hasn't.
+- HUD line: **"{n} dots lit in Delhi"**, with milestones at 50 / 100 / 250 / 500 / 1000 (then every
+  1,000) and a **Claim your dot** button for anyone who hasn't.
+- A dot is hidden while its owner is a guest inactive for more than 14 days.
 - **Founding dots:** the first 100 Google users to complete a shade get `foundingNumber` 1–100, shown as
   a badge on the profile and the shade card. A guest who upgrades gets the next number if still under
   100.
 - Counts include only real, active users. Demo users never count and never appear in production.
+  (In development the HUD adds demo users and labels them, so the local globe isn't "0 dots lit".)
 
 ### 7.4 Events mode
 
@@ -546,7 +556,7 @@ Update this table at the end of every phase.
 | 1 | Done, awaiting owner review | 2026-11-22 | Google + guest accounts, profile sheet, ~1 km on-device location, settings, dev login, guest cleanup job. Real Google sign-in needs the owner's OAuth client (steps in the Phase 1 report). Branch `v3-phase-1-accounts` |
 | 2 | Done, awaiting owner review | 2026-11-22 | Music, Film, Books from MusicBrainz / TMDb / Open Library (Spotify dropped on policy grounds), shade editor, onboarding step, 60-person seed. Branch `v3-phase-2-shades` |
 | 3 | Done, awaiting owner review | 2026-11-22 | Delhi noir (4 lightings, Auto/Day/Night, AA-tested), one persistent map shell, People/Events modes, shade chips, URL state, pages as panels. Branch `v3-phase-3-shell` (frontend + docs) |
-| 4 | Not started | | |
+| 4 | Done, awaiting owner review | 2026-11-22 | People globe: `/people/dots|areas|stats`, dots inside the cell, distinctive taste labels, dot cloud, pills, preview/area sheets, HUD + Claim your dot, founding numbers, 2,000-user load script. Branch `v3-phase-4-people` |
 | 5 | Not started | | |
 | 6 | Not started | | |
 | 7 | Not started | | |

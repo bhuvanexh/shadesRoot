@@ -2,6 +2,22 @@
 
 Newest first. One section per phase.
 
+## Phase 4 — People globe (2026-11-22)
+
+- **People mode** on the shared map, in three zoom tiers: taste labels per area (cycling items
+  distinctive to that area), the dot cloud with usernames, and close-up pills
+  "{username} · {#1 item}". Your own dot is pink; founding dots have an amber ring.
+- **Taps:** a taste label flies in and opens the area sheet (virtualised list); a dot or pill opens
+  the preview (pronouns, locality, #1 per shade) with "View profile" or the "Fill any shade" gate.
+  `?person=` and `?area=` are in the URL.
+- **HUD:** "{n} dots lit in Delhi", next milestone, and Claim your dot (sign in → fill a shade → add
+  an area). Empty state per shade.
+- **Backend:** `GET /people/dots`, `/people/areas`, `/people/stats` (public, block-aware, cached,
+  gzipped); dot position = fixed point inside the ~1 km cell from a hash of the user id; guests
+  inactive > 14 days hidden; founding numbers 1–100 (migration 004). `/globe` unmounted.
+- **Dev:** `npm run seed:load` creates 2,000 throwaway demo users (`-- --remove` deletes them); the
+  demo seed gives 12 people founding badges.
+
 ## Phase 3 — Delhi noir and the map shell (2026-11-22)
 
 - **Theme:** one dark palette family with four lightings by Delhi time (dawn, day, dusk, night);
