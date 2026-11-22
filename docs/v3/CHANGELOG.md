@@ -2,6 +2,24 @@
 
 Newest first. One section per phase.
 
+## Phase 5 — Matching, profiles, fist bump, notifications (2026-11-22)
+
+- **Matching:** same item (rarity- and rank-weighted), same creator, same corner. Reasons like "You
+  both put *Paris, Texas* in your top 5. Only 3 people in Delhi did." Formula in spec §6.2, enforced by
+  calibration tests. `GET /match/:userId`, `POST /match/priorities`.
+- **Profiles** (`/u/:username`, now public): preview for everyone; full lists and the match block once
+  you have a filled shade; socials only between connections. Enforced on the server.
+- **Fist bumps** replace connection requests: optional note (≤ 140, filtered), 20 a day, 50 waiting,
+  silent ignore, 30-day expiry, withdraw, mutual bumps connect, one bump per pair every 30 days, the
+  first bump asks for a social. Guests can't send or receive; attempts on a guest are counted and the
+  guest is nudged to save their dot with Google. "Fist my bump" moment on accept.
+- **Notifications:** bell with unread count and a panel, live over socket.io; types per spec §10.
+- **Email:** console transport in development, Resend in production; templates for bumps (and
+  Interlinked and submissions, used later); one-click unsubscribe per type; Settings switches; 5 a day.
+- **Map:** labels, pills and the area sheet ordered by match; previews show "{n}% match · reason".
+- **Other:** Connections panel (incoming, sent, connected); 1:1 chat stays behind its flag (the API
+  answers 404; pages redirect); migration 005.
+
 ## Phase 4 — People globe (2026-11-22)
 
 - **People mode** on the shared map, in three zoom tiers: taste labels per area (cycling items

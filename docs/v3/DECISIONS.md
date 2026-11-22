@@ -5,6 +5,20 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-22 | **Gate prompt has no shared count.** It reads "Fill any shade to see what you and @x share", plus a rarity hint about their #1 item when only a few people list it (spec §7.2) | The gate only shows to viewers with no account or no filled shade, who can share nothing yet; the spec line contradicted itself |
+| 2026-11-22 | "Only N people in Delhi did" appears only when N ≤ 10 **and** the shade has at least 30 people (closes NOTICED N9) | At launch almost every item is listed by ≤ 10 people, so the clause would appear on everything |
+| 2026-11-22 | Production email goes through **Resend's HTTP API** (no SDK); development and tests use a console transport. Free tier: 100 emails/day, 3,000/month (checked 2026-11-22) | Smallest integration; the adapter makes switching providers a one-file change |
+| 2026-11-22 | One fist bump per person per direction every 30 days; two people bumping each other connect at once | Silent ignore would mean nothing if a sender could re-bump the day after expiry; a mutual bump is consent both ways |
+| 2026-11-22 | The first fist bump **requires** at least one social | Accepting a bump only reveals socials; a connection with nothing to show is a dead end |
+| 2026-11-22 | Connections can be removed silently ("Remove connection"); blocking also ends them (status `ended`) | People need a way out that isn't a block |
+| 2026-11-22 | "Interlinked test" and "Share" profile buttons wait for Phase 6, which builds them | No placeholder buttons that do nothing |
+| 2026-11-22 | `FistBump` replaces `ConnectionRequest` (migration 005 converts pending→pending, accepted→accepted, declined→expired, then drops the old collection). `/connections` now lists accepted bumps | Spec §9 statuses (pending, accepted, withdrawn, expired) plus `ended` for removed connections |
+| 2026-11-22 | "Google user" for fist bumps = a full account (role user or admin). Development demo users are role user, so two browsers can test bumps locally | Spec §4.1 roles; admins are Google users |
+| 2026-11-22 | `GET /users/:username` is public. Everyone gets the preview (avatar, username, pronouns, locality, founding number, #1 per shade); full lists only with an account and a filled shade; socials only for accepted connections (closes NOTICED N17) | Spec §8: the server enforces the gate |
+| 2026-11-22 | The 1:1 chat API answers 404 while `FEATURE_CHAT_1TO1` is off; the frontend `/conversations` routes redirect to Connections (pages parked) (closes NOTICED N36) | Spec §9: "Chat · coming soon"; the backend stays |
+| 2026-11-22 | Socket.io (MIT) on the same HTTP server, JWT checked on connect, one room per user; `socket.io-client` (~13 kB gzipped) is loaded only after sign-in | Live notifications now, Base chat in Phase 7; visitors never download it |
+| 2026-11-22 | Map label priority uses match scores fetched for people in view when the camera settles (≤ 200 per request, kept for the session); scored people come first, best match first | Spec §7.2; no requests while moving |
+| 2026-11-22 | Matching formula and weights as written in spec §6.2 (tuned against the calibration tests) | Spec §6.2 asks for the final formula to be recorded |
 | 2026-11-22 | **People mode opens at zoom 10** (taste labels); Events keeps 10.6. Tier thresholds 10.5 / 13.5, max zoom 15, all in `frontend/src/map/people/config.js` | At 10.6 the first view would be the dot cloud; the taste labels are the identity of the globe (spec §7.2) |
 | 2026-11-22 | In development the HUD count includes demo users and says so ("dev: includes N demo"); production counts real users only | Locally every dot is a demo user, so the honest production rule would show "0 dots lit" over 60 dots |
 | 2026-11-22 | The dots payload carries pronouns and locality, so tapping a dot needs no extra request. Phase 5 can add a preview endpoint for the match line | A few kB at 2,000 people (payload 45 kB gzipped); taps feel instant |

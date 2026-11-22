@@ -19,14 +19,12 @@
 | N6 | Phase 0 | both | Medium | `npm audit` reports vulnerabilities in backend and frontend; not triaged | Triage before deployment; avoid `--force` upgrades mid-phase |
 | N7 | Phase 0 | root | Low | `coverage/` at the root holds old QA screenshots and a Playwright script (gitignored) | Delete when no longer useful |
 | N8 | Phase 0 | frontend | Medium | Map chunk is 608 kB gzipped (lazy-loaded, so outside the 200 kB initial budget; entry is 143 kB). Mapbox GL itself is most of it | Phase 4: check whether road lights and unused map code can be split out |
-| N9 | Phase 0 | spec | Medium | "Only N people in Delhi did" clause fires for nearly every shared item while the user base is small (N ≤ 10 is almost always true at launch) | Raise in Phase 5 plan: add a minimum shade population, like the ≥ 30 rule for rarity |
 | N10 | Phase 0 | spec | Medium | Guests can post in Base; per-user chat limits alone don't stop throwaway guests. *Guest creation is now capped at 10/IP/hour (Phase 1); Base chat itself still needs its own guards* | Phase 7: consider a minimum account age or a shade before posting |
 | N11 | Phase 1 | backend | **High** | Every rate limit keys on `req.ip`. Behind a proxy or load balancer (any real deployment) all users share the proxy's IP, so one user could exhaust the 10-guests/hour limit for everyone | Set `app.set('trust proxy', …)` to match the hosting setup, before deploying |
 | N12 | Phase 1 | backend | **High** | `.env` `MONGO_URI` points at a remote Atlas cluster that was never migrated. Running v3 code against it (`npm run dev`) breaks sign-in for its users and keeps their exact coordinates | Owner decides: migrate it (`node src/seed/migrations/run.js --allow-remote`), wipe it, or stop using it |
 | N13 | Phase 1 | backend | Medium | The profanity filter (`bad-words`) is English-only and whole-word. Hindi/Hinglish abuse passes; disguised words (`xsh1tx`) pass. Usernames get an extra split-on-separators check | Add an Indian-language word list and leetspeak normalisation before launch |
 | N14 | Phase 1 | backend | Low | Deleting an account keeps reports **about** that user and events they created as admin (DECISIONS 2026-11-22) | Owner to confirm this reading of "removes everything" |
 | N15 | Phase 1 | both | Low | The NCR hull and the curated locality list are duplicated in `backend/src/constants/ncr.js` and the frontend map config | Generate one from the other, or a shared JSON, when Phase 3/4 touch them |
-| N17 | Phase 1 | backend | Medium | `GET /users/:username` still requires a signed-in user; spec §4.1 lets visitors see previews | Phase 5 (profile gate) |
 | N19 | Phase 1 | backend | Low | `scripts/promote-admin.js` refuses to run with `NODE_ENV=production`, but spec §4.1 makes the CLI the way to appoint admins | Add a production-safe promote command with an audit line before launch (Phase 9 audit log) |
 | N20 | Phase 1 | backend | Low | Mongoose warns that `{ new: true }` in `findOneAndUpdate` is deprecated (use `returnDocument: 'after'`); used across modules | Replace when touching those files |
 | N21 | Phase 1 | backend | Low | `/geo/search` still accepts a `proximity` coordinate parameter. The client no longer sends it, but the server would accept one | Remove the parameter, or keep it only for event venue search (Phase 8) |
@@ -43,18 +41,26 @@
 | N33 | Phase 3 | frontend | Low | Two hook-dependency lint warnings remain by design: `MapView.jsx` keys the user-dot effect on `lat`/`lng` values, and `MapShell.jsx` reuses `geo.request` (stable). Reviewed in Phase 3: no stale closures (closes N3) | Add explicit eslint-disable comments with reasons when those files are next touched |
 | N34 | Phase 3 | frontend | Low | Event sign titles are cut at ~12 characters ("Poetry Corne") without an ellipsis | Phase 8 (events): add an ellipsis or wrap to two lines |
 | N35 | Phase 3 | frontend | Low | The "Signed in as …" toast sits over the top bar on phones for a few seconds | Move toasts below the chips row |
-| N36 | Phase 3 | frontend | Low | Conversations pages are reachable at `/conversations` while 1:1 chat is meant to show "coming soon" behind the `chat1to1` flag | Phase 5 wires the flag |
 | N37 | Phase 3 | frontend | Low | The old Event type sheet (`VibePicker`) and time scrubber still sit at the bottom in Events mode, overlapping the shade chips' job | Phase 8: merge into the chips / events panel |
 | N38 | Phase 3 | frontend | Low | `ProfileDrawer`, `BottomDrawer`, `SideDrawer` and `api/globe.js` are now only used by parked code (see DECISIONS → Parked); the backend `/globe` route was unmounted in Phase 4 | Delete in a cleanup pass once Phase 4 lands |
 | N39 | Phase 4 | frontend | Medium | Zoomed out (tier 1, zoom ~10, pitched), software-GL frame rate is ~20–30 fps on a phone-sized view in BOTH modes (Events mode at the same zoom: 30 fps), so most of the cost is the wide pitched basemap, not the people layers (dot cloud: 60 fps). 4× throttle adds long tasks over 50 ms in both modes | Owner: check on a real mid-range phone (N32). If slow: lower pitch at tier 1, drop 3D buildings and road glow below zoom 11 |
 | N40 | Phase 4 | backend | Low | Load-test users cluster in ~1 km cells around 26 localities, so dense cells draw rings of dots; real users will spread more | None; note when judging screenshots |
-| N41 | Phase 4 | frontend | Low | Area sheet order is the stable priority (Phase 5 sorts by match); the preview gate has no shared-item count yet | Phase 5 |
 | N42 | Phase 4 | backend | Low | Founding numbers are given only when a shade is saved or a guest upgrades. An eligible user who had a shade before migration 004 got one from the migration; nobody else is back-filled later | Fine for launch; re-run migration 004 if numbers are ever reset |
+| N43 | Phase 5 | backend | Medium | Socket.io rooms live in one process. Running more than one API instance needs `@socket.io/redis-adapter` so notifications reach users connected to another instance | Phase 7 (Base chat) or before scaling out |
+| N44 | Phase 5 | ops | Medium | Production email needs a Resend account, an API key and a sending domain verified in Resend (`EMAIL_FROM`). The free tier is 100 emails/day; at 5/user/day that is ~20 active recipients a day | Owner: create the account and verify the domain before launch; upgrade if bumps take off |
+| N45 | Phase 5 | frontend | Low | Development demo users have no socials and no email, so bumps between them prompt for a social and log no email. Mock Google users (`mock:<sub>:<email>`) do get emails | Optional: give a few seeded demo people socials |
+| N46 | Phase 5 | frontend | Low | Parked `pages/matching/components/MatchResultCard.jsx` still imports the removed `api/connections.js`; it is not routed or built | Delete with the other parked AI Match code |
+| N47 | Phase 5 | backend | Low | Match scores are cached 24 h per (viewer, person, shade versions); a change in an item's popularity (idf) doesn't refresh cached scores until a shade changes or the cache expires | Fine at this scale; revisit with archetypes (Phase 6) |
+| N48 | Phase 5 | product | Low | Calibration is subjective: one shared popular item scores ~18%, the same as "same corner" with nothing shared. Owner may want popular shared items a bit higher | Tune `WEIGHTS` in `services/matching/score.js`; the tests guard the targets |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N9 | "Only N people in Delhi" fired for nearly every item at launch | Phase 5: also needs ≥ 30 people in the shade |
+| N17 | `GET /users/:username` required an account | Phase 5: public preview, gate enforced server-side |
+| N36 | Conversations reachable while 1:1 chat was "coming soon" | Phase 5: API 404 behind `chat1to1`; pages redirect to Connections |
+| N41 | Area sheet not ordered by match; gate had no count | Phase 5: ordered by match; gate copy + rarity hint (DECISIONS) |
 | N3 | `exhaustive-deps` warnings in MapView / old home | Phase 3: old home removed; remaining two reviewed, intentional (see N33) |
 | N16 | v2 `/people` page routed but empty | Phase 3: removed; `/people` redirects to `/` |
 | N18 | Account pages in v2 pastel; sign-in a card | Phase 3: all pages on the noir theme and opened as panels over the map |

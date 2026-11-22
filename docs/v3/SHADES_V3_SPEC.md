@@ -228,12 +228,25 @@ edits a shade.
 ### 6.2 Output
 
 - `percent` (0–100) overall, averaged over shades both have filled, plus per shade.
-- **Calibration intent** (tune with seeded data and write the final formula into this section):
-  identical lists → 100; one shared *rare* item → feels significant (≥ 50); no shared items but similar
-  genres → 10–35; nothing in common → under 10.
+- **Calibration targets** (enforced by `backend/src/services/matching/score.test.js`): identical
+  lists → 100; one shared *rare* item → ≥ 50; no shared items but similar genres → 10–35; nothing in
+  common → under 10. Measured on the fixtures (60 people per shade): identical 100, one item 2 people
+  list 61, one item 3 people list 53, one item 40 people list 18, same corner only 18, nothing 0.
+- **Formula (Phase 5)**, per shade both have filled (`services/matching/score.js`, `WEIGHTS`):
+  - item weight `w = idf(item) × rankWeight(rank)`, `rankWeight = 1 + 0.25·(5 − rank)/4` (1.25 for #1,
+    1 for #5); `norm = √(Σw_A · Σw_B)`
+  - shared items: `Σ √(w_A·w_B)`; shared creators (from pairs of *different* items: an artist and
+    their album, two films by one director): `0.5 · √(w_A·w_B)` each
+  - `items = max(min(1, (shared + creators) / norm), floor)`, where a shared item sets
+    `floor = 0.1 + 0.65 · rarity^1.5` (a shared creator half that), `rarity = 1 − ln(n)/ln(N)`
+  - `corner = tagSim · (0.6 + 0.25·eraSim + 0.15·languageSim)`, each sim = ½ Jaccard + ½ overlap
+    coefficient; era and language alone never count
+  - `shade score = 1 − (1 − items)·(1 − 0.35·corner)`; `percent` = mean of shade scores × 100
+- Cached by (viewer, person, both shade versions), so editing a shade invalidates it. Only viewers who
+  can open full profiles get a match; `POST /match/priorities` scores up to 200 people at once.
 - `reasons[]`, strongest first, shown as sentences:
   - "You both put *Paris, Texas* in your top 5. Only 3 people in Delhi did." (the "only N" clause only
-    when N ≤ 10 **[default]**)
+    when N ≤ 10 **and** at least 30 people have that shade, the rarity threshold in 6.3)
   - "You both love Wong Kar-wai."
   - "Different picks, same corner: dream pop and shoegaze."
 - `shared[]`: the shared items, for profiles and result cards.
@@ -288,8 +301,12 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Taps:** tier-1 label → camera flies in and an **area sheet** lists the people there, sorted by
   match (virtualised list). Dot → **preview sheet**: avatar, username, pronouns, locality, top item per
   shade, and either the match line or the gate prompt.
-- **Gate prompt** (viewer has no account or no filled shade): "You and @riya share 3 artists. Fill
-  any shade to see who." → the short onboarding.
+- **Gate prompt** (viewer has no account or no filled shade): "Fill any shade to see what you and
+  @riya share." → sign-in or the short onboarding. Such a viewer has no items yet, so there is no shared
+  count; when @riya's #1 item is listed by only a few people (the "only N" rule) the prompt adds "Their
+  #1 film, *Masaan*, is listed by only 4 people in Delhi."
+- Viewers who can see matches get "{percent}% match · {strongest reason}" in the preview; labels, pills
+  and the area sheet are ordered by match (scores fetched for people in view when the camera settles).
 - Your own dot is highlighted (pink). Founding dots get a subtle marker.
 - Empty shade → designed empty state: "No film dots yet. Be the first."
 
@@ -336,13 +353,20 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - On a guest's profile the button reads "Guest dot · can't receive fist bumps yet". The attempt is
   counted, and the guest sees: "2 people wanted to fist-bump you. Save your dot with Google to receive
   them." **[default]**
-- Optional note ≤ 140 chars (filtered). Limits: 20 sent per day, 50 pending. **[default]**
-- The first fist bump prompts the sender to add at least one social if they have none.
+- Optional note ≤ 140 chars (filtered). Limits: 20 sent per Delhi day, 50 pending.
+- One bump per person per direction every 30 days (after it expires or is withdrawn). If both people
+  bump each other, they connect at once.
+- The first fist bump requires at least one social: accepting a bump only reveals socials.
 - The recipient can **Fist my bump** (accept) or ignore. Ignoring is silent; pending bumps expire after
   30 days. The sender can withdraw. **[default]**
 - Once accepted, both see each other's socials, plus a "Chat · coming soon" placeholder. The 1:1 chat
   backend stays, behind a feature flag.
-- Connections list in the account panel. Block and report on every profile.
+- Connections list in the account panel, with a silent "Remove connection". Block and report on every
+  profile; a block ends pending bumps and the connection both ways.
+- "Google user" means a full account (role user or admin); guests are role guest.
+- API: `POST /fistbumps`, `GET /fistbumps/incoming|outgoing`, `POST /fistbumps/:id/accept`,
+  `DELETE /fistbumps/:id` (withdraw), `GET /connections`, `DELETE /connections/:userId`. Statuses:
+  pending, accepted, withdrawn, expired, ended.
 
 ---
 
@@ -354,8 +378,13 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   "people wanted to fist-bump you" (guests), event submission approved/rejected, and for admins: new
   submission.
 - **Email** (Google users only): fist bump received, accepted, Interlinked result, submission
-  decisions. Per-type unsubscribe link. At most 5 emails per user per day. **[default]** The provider
-  sits behind an adapter; the development transport logs to the console.
+  decisions. Per-type unsubscribe link (signed; one click; also `List-Unsubscribe` headers) and
+  per-type switches in Settings. At most 5 emails per user per Delhi day; in-app notifications are never
+  capped. The provider sits behind an adapter: `console` in development and tests, Resend's HTTP API
+  in production (`EMAIL_TRANSPORT`, `RESEND_API_KEY`, `EMAIL_FROM`).
+- API: `GET /notifications` (newest 50 + unread count), `POST /notifications/read` (`ids` or
+  `all`). Socket events: `notification`, `notifications:unread`, `notifications:changed`.
+  Notifications are kept 90 days.
 
 ---
 
@@ -557,7 +586,7 @@ Update this table at the end of every phase.
 | 2 | Done, awaiting owner review | 2026-11-22 | Music, Film, Books from MusicBrainz / TMDb / Open Library (Spotify dropped on policy grounds), shade editor, onboarding step, 60-person seed. Branch `v3-phase-2-shades` |
 | 3 | Done, awaiting owner review | 2026-11-22 | Delhi noir (4 lightings, Auto/Day/Night, AA-tested), one persistent map shell, People/Events modes, shade chips, URL state, pages as panels. Branch `v3-phase-3-shell` (frontend + docs) |
 | 4 | Done, awaiting owner review | 2026-11-22 | People globe: `/people/dots|areas|stats`, dots inside the cell, distinctive taste labels, dot cloud, pills, preview/area sheets, HUD + Claim your dot, founding numbers, 2,000-user load script. Branch `v3-phase-4-people` |
-| 5 | Not started | | |
+| 5 | Done, awaiting owner review | 2026-11-22 | Matching (formula in §6.2), public profiles with server-side gate, fist bumps (replace connection requests, migration 005), live notifications (socket.io), email adapter (console/Resend), match-ordered map. Branch `v3-phase-5-bumps` |
 | 6 | Not started | | |
 | 7 | Not started | | |
 | 8 | Not started | | |
