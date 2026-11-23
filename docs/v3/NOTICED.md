@@ -32,7 +32,6 @@
 | N24 | Phase 2 | backend | Medium | MusicBrainz allows ~1 request/s per server IP, shared by every user typing at once. Caching absorbs most; bursts return "busy, add as text" | At scale: a MusicBrainz mirror or a second provider |
 | N25 | Phase 2 | policy | Medium | MusicBrainz genres/tags are CC BY-NC-SA and TMDb is non-commercial only; any commercial turn needs a MetaBrainz licence and a TMDb agreement | Decide before monetising |
 | N26 | Phase 2 | frontend | **High** | TMDB requires its approved logo with the attribution notice. Their logo page blocks automated download, so only the text notice ships | Owner: save the approved logo from themoviedb.org/about/logos-attribution as `frontend/public/attribution/tmdb.svg` (Credits shows it automatically) |
-| N27 | Phase 2 | backend | Medium | Phase 6 archetypes send a user's items to Gemini; TMDb reserves AI uses of its data | Phase 6 plan: exclude TMDb fields or get permission |
 | N28 | Phase 2 | backend | Low | Items resolved during a save that then fails validation stay in the catalogue with userCount 0 | Optional periodic prune of userCount 0, unreferenced items |
 | N29 | Phase 2 | frontend | Low | On phones the editor rows truncate long titles early and can hide the "text" badge | Phase 3 restyle |
 | N30 | Phase 2 | backend | Low | 4 curated fixture queries weren't found (Midnights, Nights by Frank Ocean, Gangs of Wasseypur, Kafka on the Shore) | Adjust queries when the fixtures are rebuilt |
@@ -52,11 +51,19 @@
 | N46 | Phase 5 | frontend | Low | Parked `pages/matching/components/MatchResultCard.jsx` still imports the removed `api/connections.js`; it is not routed or built | Delete with the other parked AI Match code |
 | N47 | Phase 5 | backend | Low | Match scores are cached 24 h per (viewer, person, shade versions); a change in an item's popularity (idf) doesn't refresh cached scores until a shade changes or the cache expires | Fine at this scale; revisit with archetypes (Phase 6) |
 | N48 | Phase 5 | product | Low | Calibration is subjective: one shared popular item scores ~18%, the same as "same corner" with nothing shared. Owner may want popular shared items a bit higher | Tune `WEIGHTS` in `services/matching/score.js`; the tests guard the targets |
+| N49 | Phase 6 | product | Medium | `archetypes.json` is a DRAFT written by the agent; names and lines need the owner's voice and a sensitivity read | Owner rewrites before launch |
+| N50 | Phase 6 | frontend | Low | The all-shades card with only one filled shade leaves a lot of empty space | Owner/design: a one-shade layout, or hide "All" until two shades are filled |
+| N51 | Phase 6 | ops | Medium | `@resvg/resvg-js` ships a native binary per platform; the production host must be a supported platform (Linux x64/arm64 is fine) | Check when choosing hosting |
+| N52 | Phase 6 | repo | Low | The avatar sprite exists twice (`frontend/public/avatars.svg`, `backend/src/assets/avatars.svg`) | Generate both from one script, or have the backend read the frontend build |
+| N53 | Phase 6 | frontend | Medium | Web Share with files was only exercised through the desktop fallback here; Android Chrome and iOS Safari need a manual check on real phones | Owner: steps in the Phase 6 report |
+| N54 | Phase 6 | backend | Low | Gemini archetype calls take ~4–5 s each and run once per music/books shade save; no daily budget cap yet | Add a per-day cap or queue if usage grows (Phase 9 analytics will show volume) |
+| N55 | Phase 6 | ops | Low | Docker Desktop wasn't running on 2026-11-23, so local MongoDB was down; checks ran on `npm run dev:memory` instead | Start Docker Desktop for `dev:local` with the seeded database |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N27 | Archetypes would send TMDb data to Gemini | Phase 6: film archetypes are rule-based; only MusicBrainz, Open Library and text items go to Gemini |
 | N9 | "Only N people in Delhi" fired for nearly every item at launch | Phase 5: also needs ≥ 30 people in the shade |
 | N17 | `GET /users/:username` required an account | Phase 5: public preview, gate enforced server-side |
 | N36 | Conversations reachable while 1:1 chat was "coming soon" | Phase 5: API 404 behind `chat1to1`; pages redirect to Connections |

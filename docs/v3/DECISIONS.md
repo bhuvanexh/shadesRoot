@@ -5,6 +5,16 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-23 | **Express serves the built frontend in production** (`FRONTEND_DIST_DIR`, `SERVE_FRONTEND`), with OG tags injected on `/u`, `/i`, `/e`. A separately hosted frontend must proxy those three paths to the API | Crawlers only see tags if those paths reach Express; one server is the simplest deployment |
+| 2026-11-23 | **Film archetypes are rule-based only;** music and books use Gemini with MusicBrainz, Open Library and typed-in items only (closes NOTICED N27) | TMDb reserves AI uses of its data |
+| 2026-11-23 | Gemini model `gemini-3.5-flash-lite` (stable, cheapest; checked 2026-11-23) through the Interactions API with an enum-constrained JSON schema; no SDK. The pick runs in the background after a shade save (~4–5 s per call) and cards never wait for it | Card renders must stay under 2 s; gemini-2.x models are deprecated or shut down |
+| 2026-11-23 | Shade and all-shades cards render only for their owner; OG images carry preview-level information; Interlinked result cards are public behind a random 14-character id | Cards carry full ranked lists, which the profile gate hides from others |
+| 2026-11-23 | The all-shades card shows each filled shade's top 3 and archetype name | Fits three shades on one story-sized card |
+| 2026-11-23 | Interlinked: creating a test needs a filled shade; the latest result per taker is kept; the owner hears through a notification and an email (no results list this phase) | Nothing to compare without a shade; one result per pair avoids clutter |
+| 2026-11-23 | `FEATURE_INTERLINKED_TEST` is on (`.env.example` and the local `.env`) | Phase 6 prompt: turn the flag on at the end of the phase |
+| 2026-11-23 | Helmet: CSP off and `Cross-Origin-Resource-Policy: cross-origin` | The web app shows API-served card images cross-origin; the built SPA (served by Express) loads Mapbox workers and tiles |
+| 2026-11-23 | Card fonts come from `@fontsource` packages (OFL) in the backend; the avatar sprite is copied to `backend/src/assets/avatars.svg` | satori needs font files server-side; avatars must match the web app |
+| 2026-11-23 | `npm run dev:memory` runs the API on a throwaway in-memory MongoDB | Local checks without Docker; nothing touches the real local database |
 | 2026-11-22 | **Gate prompt has no shared count.** It reads "Fill any shade to see what you and @x share", plus a rarity hint about their #1 item when only a few people list it (spec §7.2) | The gate only shows to viewers with no account or no filled shade, who can share nothing yet; the spec line contradicted itself |
 | 2026-11-22 | "Only N people in Delhi did" appears only when N ≤ 10 **and** the shade has at least 30 people (closes NOTICED N9) | At launch almost every item is listed by ≤ 10 people, so the clause would appear on everything |
 | 2026-11-22 | Production email goes through **Resend's HTTP API** (no SDK); development and tests use a console transport. Free tier: 100 emails/day, 3,000/month (checked 2026-11-22) | Smallest integration; the adapter makes switching providers a one-file change |

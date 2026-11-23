@@ -255,7 +255,11 @@ edits a shade.
 
 - For each user shade: mean `idf` of their items → percentile among users with that shade →
   "Rarer than 84% of Delhi".
-- Shown only once that shade has ≥ 30 users. Before that, show founding status instead.
+- Shown only once that shade has ≥ 30 users. Before that, show founding status instead ("Founding dot
+  #23", else "One of the first {n} dots in Delhi").
+- Percentile = the share of *other* people with that shade whose mean idf is lower (ties share the
+  lower value). Recomputed hourly by the `rarity-recompute` job and cached; development computes on
+  demand with a 1-hour cache.
 
 ---
 
@@ -398,13 +402,23 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - Contents: username, avatar, ranked top-5 lists, archetype name plus one line, rarity line (or
   "Founding dot #23" / "One of the first {n} dots in Delhi"), a small glowing NCR outline with their
   area lit (our own simplified SVG, not a map screenshot), and a short link to their profile.
-- **Archetypes:** a fixed list of ~30 in `archetypes.json` (id, name, one-line description, signal
-  tags). The owner writes the final list. Gemini picks one id from the list given the items and tags,
-  returning strict JSON. The pick is cached until the shade changes; a rule-based fallback is used if
-  the call fails. Archetypes are playful about taste only; never about religion, region, caste,
-  community, gender or appearance.
-- Rendered server-side (satori → SVG → resvg → PNG) and cached by shade version. Fonts are embedded,
-  including a Devanagari-capable fallback.
+- **Archetypes:** a fixed list of ~30 in `backend/src/constants/archetypes.json` (id, shade, name, one
+  line, signal tags; **DRAFT**, the owner rewrites it). Gemini (`gemini-3.5-flash-lite`, configurable)
+  picks one id from the shade's list given the items and tags, as strict JSON constrained to the ids.
+  Only items are sent, never anything about the person, and **film shades are rule-based only** (TMDb
+  reserves AI uses of its data). The pick runs in the background when a shade is saved (it takes a few
+  seconds) and is cached per shade version; cards never wait for it and use the rule-based pick (tag
+  overlap, catch-all when nothing matches) until it is ready or if it fails. Archetypes are playful
+  about taste only; never about religion, region, caste, community, gender or appearance.
+- Rendered server-side (satori → SVG → resvg → PNG) and cached (by everything drawn on the card).
+  Fonts are embedded (Rajdhani, Inter, JetBrains Mono, Noto Sans Devanagari; all OFL). Every text has a
+  character budget and ends in "…", so long and Devanagari titles never overflow. The all-shades card
+  shows each shade's top 3 and archetype name.
+- The NCR outline is drawn from our own 14-point launch hull (not OpenStreetMap data); the person's
+  *area* (res-6 group, ~3 km) glows, never their own cell.
+- **Who can get which card:** your own shade and all-shades cards need your account
+  (`GET /cards/me/:shade.png`, they carry full lists); OG images are public with preview-level
+  information (`/cards/og/u|i|e/…`); Interlinked result cards are public behind an unguessable id.
 - **Sharing:** Web Share API with the image file where supported (straight into Instagram stories on
   mobile); otherwise download plus copy link.
 
@@ -416,7 +430,11 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Result:** match percent, shared items, top reason, and a verdict: **Interlinked** (≥ 70),
   **Within baseline** (40–69), **Off baseline** (< 40). **[default thresholds]**
 - A result card image (both usernames and the percent) with a share button. The test's creator gets a
-  notification. The result screen offers a fist bump (Google rules apply).
+  notification (and an email). The result screen offers a fist bump (Google rules apply).
+- Creating a test needs a filled shade; taking one needs an account with a filled shade. The owner
+  can't take their own test; blocked either way → not found. The latest result per taker is kept.
+- API (behind `FEATURE_INTERLINKED_TEST`, on since Phase 6): `POST /interlinked`,
+  `GET /interlinked/:code`, `POST /interlinked/:code/take`, `GET /interlinked/results/:id`.
 
 ### 11.3 "Delhi's shade" charts (admin)
 
@@ -427,7 +445,14 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 ### 11.4 Link previews
 
 - The SPA cannot produce link previews on its own. Express serves `index.html` for `/u/:username`,
-  `/i/:code` and `/e/:id` with injected (escaped) `og:` meta tags and an OG image URL. No full SSR.
+  `/i/:code` and `/e/:id` with injected (escaped) `og:` and `twitter:` meta tags and an OG image URL
+  (1200×630). No full SSR. Unknown or missing targets get the default tags.
+- In production Express serves the whole built frontend (`FRONTEND_DIST_DIR`, default
+  `../frontend/dist`) with an `index.html` fallback, so one server answers crawlers and people. If
+  the frontend is hosted elsewhere (`SERVE_FRONTEND=false`), that host must proxy `/u/*`, `/i/*` and
+  `/e/*` to the API. The web app's `/e/:id` opens the event card on the map.
+- Analytics hooks (no-ops until Phase 9): `test_created`, `test_opened`, `test_completed`,
+  `card_shared`.
 
 ---
 
@@ -587,7 +612,7 @@ Update this table at the end of every phase.
 | 3 | Done, awaiting owner review | 2026-11-22 | Delhi noir (4 lightings, Auto/Day/Night, AA-tested), one persistent map shell, People/Events modes, shade chips, URL state, pages as panels. Branch `v3-phase-3-shell` (frontend + docs) |
 | 4 | Done, awaiting owner review | 2026-11-22 | People globe: `/people/dots|areas|stats`, dots inside the cell, distinctive taste labels, dot cloud, pills, preview/area sheets, HUD + Claim your dot, founding numbers, 2,000-user load script. Branch `v3-phase-4-people` |
 | 5 | Done, awaiting owner review | 2026-11-22 | Matching (formula in §6.2), public profiles with server-side gate, fist bumps (replace connection requests, migration 005), live notifications (socket.io), email adapter (console/Resend), match-ordered map. Branch `v3-phase-5-bumps` |
-| 6 | Not started | | |
+| 6 | Done, awaiting owner review | 2026-11-23 | Rarity, draft archetypes + Gemini picker (film rule-based), satori/resvg cards (shade, all-shades, Interlinked, OG), link previews for /u /i /e, Interlinked test (flag on), Share with Web Share API + fallback. Branch `v3-phase-6-share` |
 | 7 | Not started | | |
 | 8 | Not started | | |
 | 9 | Not started | | |

@@ -2,6 +2,22 @@
 
 Newest first. One section per phase.
 
+## Phase 6 — Share loop (2026-11-23)
+
+- **Shade cards:** story-sized PNGs (each shade, and all shades) with ranked lists, archetype, rarity
+  or founding line, and a glowing NCR outline with your area lit. Rendered on the server (satori +
+  resvg), fonts embedded incl. Devanagari, cached. "Share my card" on your profile, account panel and
+  shade editor: Web Share with the image on phones, download + copy link elsewhere.
+- **Archetypes:** ~30 DRAFT archetypes (owner rewrites); Gemini picks for music and books, rules for
+  film and as fallback.
+- **Rarity:** "Rarer than N% of Delhi" once a shade has 30 people; hourly job.
+- **Interlinked test** (`/i/:code`, flag on): "How interlinked are you with @x?" → sign in → fill a
+  shade (theirs suggested) → percent, verdict, shared items, top reason, result card, share, fist
+  bump. The owner is notified and emailed. "Take the Interlinked test with me" on your profile.
+- **Link previews:** `/u/:username`, `/i/:code`, `/e/:id` serve escaped OG/Twitter tags and a
+  1200×630 image; Express serves the built frontend in production.
+- **Dev:** `npm run dev:memory` (in-memory MongoDB); analytics no-op hooks.
+
 ## Phase 5 — Matching, profiles, fist bump, notifications (2026-11-22)
 
 - **Matching:** same item (rarity- and rank-weighted), same creator, same corner. Reasons like "You
