@@ -462,8 +462,23 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - Realtime with Socket.io (JWT checked on connect), shared with notifications.
 - Text only, ≤ 500 chars. Links appear as plain text (no previews). Rate limits per user: 1 message
   per 3 s and 30 per 10 min. Profanity filter.
-- Report a message; admin can delete messages, mute users (24 h or permanent) and turn on slow mode.
-- History kept 30 days, paginated.
+- Report a message (once per person); admin can delete messages, mute users (24 h or permanent) and
+  turn on slow mode (1 message per 30 s per person, server-enforced). Reports are counted and shown to
+  admins; nothing is hidden automatically.
+- History kept 30 days (MongoDB TTL index), paginated newest first (50 per page).
+- **Who sees what:** visitors read the shared newest page, refreshed every 15 s while the panel is open
+  (no anonymous sockets); signed-in people get messages live over the socket while the panel is open.
+  New messages are sent socket by socket, skipping anyone blocked with the author, and history hides
+  blocked people both ways.
+- Posting is over REST (`POST /base/messages`); refusals carry a code (`EMPTY`, `TOO_LONG`,
+  `PROFANE`, `MUTED`, `RATE_LIMITED` with `retryAfter`). Text only: control characters are removed,
+  links stay plain text.
+- API (behind `FEATURE_BASE_CHAT`, on since Phase 7): `GET /base/messages?before=`, `GET /base/state`,
+  `GET /base/latest` (newest time, for the unread dot), `POST /base/messages`,
+  `POST /base/messages/:id/report`; admin: `DELETE /base/messages/:id`, `POST /base/mute/:userId`,
+  `PUT /base/settings`, `GET /base/reports`. Socket: `base:join` / `base:leave` from the client;
+  `base:message`, `base:deleted`, `base:muted`, `base:settings` from the server.
+- The Base button sits in the top bar next to the bell, with an unread dot.
 
 ---
 
@@ -613,6 +628,6 @@ Update this table at the end of every phase.
 | 4 | Done, awaiting owner review | 2026-11-22 | People globe: `/people/dots|areas|stats`, dots inside the cell, distinctive taste labels, dot cloud, pills, preview/area sheets, HUD + Claim your dot, founding numbers, 2,000-user load script. Branch `v3-phase-4-people` |
 | 5 | Done, awaiting owner review | 2026-11-22 | Matching (formula in §6.2), public profiles with server-side gate, fist bumps (replace connection requests, migration 005), live notifications (socket.io), email adapter (console/Resend), match-ordered map. Branch `v3-phase-5-bumps` |
 | 6 | Done, awaiting owner review | 2026-11-23 | Rarity, draft archetypes + Gemini picker (film rule-based), satori/resvg cards (shade, all-shades, Interlinked, OG), link previews for /u /i /e, Interlinked test (flag on), Share with Web Share API + fallback. Branch `v3-phase-6-share` |
-| 7 | Not started | | |
+| 7 | Done, awaiting owner review | 2026-11-23 | Base chat: one public room, live for accounts, 15 s refresh for visitors, rate limits, slow mode, mute, delete, reports, blocks, 30-day TTL; flag on. Branch `v3-phase-7-base` |
 | 8 | Not started | | |
 | 9 | Not started | | |

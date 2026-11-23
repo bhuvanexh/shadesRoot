@@ -2,6 +2,20 @@
 
 Newest first. One section per phase.
 
+## Phase 7 — Base chat (2026-11-23)
+
+- **Base:** one public room over the map (bottom sheet on phones, side panel on desktop), opened from
+  the top bar with an unread dot. Messages are live for signed-in people; visitors read (refreshed
+  every 15 s) and are invited to join as a guest or sign in.
+- **Posting rules (server-enforced):** ≤ 500 characters of plain text, profanity filter, 1 message
+  every 3 s and 30 per 10 minutes (the composer counts down), muted people can't post, slow mode
+  (1 per 30 s).
+- **Moderation:** report a message; admins delete, mute (24 h / permanent) and toggle slow mode, all
+  live. Blocked people never see each other's messages.
+- **History:** 30 days, 50 per page, virtualised list with older messages loading as you scroll up.
+- **Under the hood:** one shared socket for notifications and Base; `BaseMessage` model with a TTL
+  index; `settings` collection; flag on.
+
 ## Phase 6 — Share loop (2026-11-23)
 
 - **Shade cards:** story-sized PNGs (each shade, and all shades) with ranked lists, archetype, rarity

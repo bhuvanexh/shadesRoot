@@ -5,6 +5,17 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-23 | **Visitors read Base over REST, refreshed every 15 s** while the panel is open and the tab visible (one shared 5-second cache); only signed-in people use the socket | Cheaper than an anonymous socket per visitor (no open connections for map browsers, no anonymous socket auth, no early need for the Redis adapter). Visitors see messages up to 15 s late |
+| 2026-11-23 | Posting goes over REST; the server broadcasts over the socket. New messages are emitted socket by socket, skipping sockets blocked with the author | Reuses validation and rate limits; a room-wide broadcast would deliver blocked people's messages to the browser |
+| 2026-11-23 | Profanity in Base rejects the message (friendly note) rather than masking it | Same as usernames and fist-bump notes |
+| 2026-11-23 | Slow mode: 1 message per 30 s per person, a server setting (`settings` collection) toggled by admins | Spec §12 |
+| 2026-11-23 | Reports are counted (once per person per message) and listed for admins; no automatic hiding | The Phase 9 admin board decides on thresholds |
+| 2026-11-23 | Any account (guest or Google) can post; no shade or account-age requirement | Spec §12; guest creation is already capped at 10/IP/hour |
+| 2026-11-23 | 30-day retention through a MongoDB TTL index (`base_retention`) instead of a BullMQ job | Mongo's TTL monitor is the job; nothing extra to run |
+| 2026-11-23 | **The Base button lives in the top bar** (next to the bell), not bottom-left as planned | Bottom-left collides with the People HUD and the Events controls on phones |
+| 2026-11-23 | `BaseMessage` is its own model; the 1:1 `Message` model stays with conversations (parked behind its flag) | Different shape and lifecycle |
+| 2026-11-23 | The web app shows its own message for errors that carry a code (403) and for Base/fist-bump rate limits (429); the generic toasts only appear otherwise | Avoids double messages ("muted" plus "no permission") |
+| 2026-11-23 | `FEATURE_BASE_CHAT` is on (`.env.example` and the local `.env`) | Phase 7 prompt |
 | 2026-11-23 | **Express serves the built frontend in production** (`FRONTEND_DIST_DIR`, `SERVE_FRONTEND`), with OG tags injected on `/u`, `/i`, `/e`. A separately hosted frontend must proxy those three paths to the API | Crawlers only see tags if those paths reach Express; one server is the simplest deployment |
 | 2026-11-23 | **Film archetypes are rule-based only;** music and books use Gemini with MusicBrainz, Open Library and typed-in items only (closes NOTICED N27) | TMDb reserves AI uses of its data |
 | 2026-11-23 | Gemini model `gemini-3.5-flash-lite` (stable, cheapest; checked 2026-11-23) through the Interactions API with an enum-constrained JSON schema; no SDK. The pick runs in the background after a shade save (~4–5 s per call) and cards never wait for it | Card renders must stay under 2 s; gemini-2.x models are deprecated or shut down |

@@ -19,7 +19,7 @@
 | N6 | Phase 0 | both | Medium | `npm audit` reports vulnerabilities in backend and frontend; not triaged | Triage before deployment; avoid `--force` upgrades mid-phase |
 | N7 | Phase 0 | root | Low | `coverage/` at the root holds old QA screenshots and a Playwright script (gitignored) | Delete when no longer useful |
 | N8 | Phase 0 | frontend | Medium | Map chunk is 608 kB gzipped (lazy-loaded, so outside the 200 kB initial budget; entry is 143 kB). Mapbox GL itself is most of it | Phase 4: check whether road lights and unused map code can be split out |
-| N10 | Phase 0 | spec | Medium | Guests can post in Base; per-user chat limits alone don't stop throwaway guests. *Guest creation is now capped at 10/IP/hour (Phase 1); Base chat itself still needs its own guards* | Phase 7: consider a minimum account age or a shade before posting |
+| N10 | Phase 0 | spec | Medium | Guests can post in Base; per-user chat limits alone don't stop throwaway guests. *Guest creation is now capped at 10/IP/hour (Phase 1); Base chat itself still needs its own guards* *Phase 7: Base has per-person rate limits, mute and slow mode; no minimum account age (by decision)* | Phase 7: consider a minimum account age or a shade before posting |
 | N11 | Phase 1 | backend | **High** | Every rate limit keys on `req.ip`. Behind a proxy or load balancer (any real deployment) all users share the proxy's IP, so one user could exhaust the 10-guests/hour limit for everyone | Set `app.set('trust proxy', …)` to match the hosting setup, before deploying |
 | N12 | Phase 1 | backend | **High** | `.env` `MONGO_URI` points at a remote Atlas cluster that was never migrated. Running v3 code against it (`npm run dev`) breaks sign-in for its users and keeps their exact coordinates | Owner decides: migrate it (`node src/seed/migrations/run.js --allow-remote`), wipe it, or stop using it |
 | N13 | Phase 1 | backend | Medium | The profanity filter (`bad-words`) is English-only and whole-word. Hindi/Hinglish abuse passes; disguised words (`xsh1tx`) pass. Usernames get an extra split-on-separators check | Add an Indian-language word list and leetspeak normalisation before launch |
@@ -58,6 +58,9 @@
 | N53 | Phase 6 | frontend | Medium | Web Share with files was only exercised through the desktop fallback here; Android Chrome and iOS Safari need a manual check on real phones | Owner: steps in the Phase 6 report |
 | N54 | Phase 6 | backend | Low | Gemini archetype calls take ~4–5 s each and run once per music/books shade save; no daily budget cap yet | Add a per-day cap or queue if usage grows (Phase 9 analytics will show volume) |
 | N55 | Phase 6 | ops | Low | Docker Desktop wasn't running on 2026-11-23, so local MongoDB was down; checks ran on `npm run dev:memory` instead | Start Docker Desktop for `dev:local` with the seeded database |
+| N56 | Phase 7 | backend | Medium | Base delivery loops over every socket in the room per message (to skip blocked people). Fine for hundreds of open chats; at thousands it should move to per-user rooms or the Redis adapter with block-aware fan-out (see N43) | Revisit with real traffic |
+| N57 | Phase 7 | product | Low | Reported Base messages are only visible to admins inside the chat panel (report counts) and through `GET /base/reports`; there is no moderation queue screen yet | Phase 9 admin board |
+| N58 | Phase 7 | frontend | Low | Visitors see Base messages up to 15 s late (REST refresh) by design | Revisit if visitors complain; an anonymous read-only socket is the upgrade |
 
 ## Resolved
 
