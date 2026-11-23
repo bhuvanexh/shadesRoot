@@ -332,10 +332,14 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - The existing event signs, live dot, count pills, time scrubber, Surprise me and Near me, restyled
   for v3.
 - Window chips: **Today · Tomorrow · This weekend**. "This weekend" is the Saturday–Sunday on or after
-  today; on a Sunday it means today. The API takes `from`/`to` and defaults to today. The scrubber
-  works within the selected day.
+  today; on a Sunday it means today. The API takes `from`/`to` (or `window=`) and defaults to today;
+  "Today" leaves out what has already ended. The window is in the URL (`?when=tomorrow|weekend`). The
+  scrubber works within the selected day; for the weekend it has a Sat | Sun switch.
 - Shade chips filter events by their type's shade.
-- Event card keeps: details, directions, source link, I'm in, Save, and "who's going" (block-aware).
+- Event card keeps: details, directions, source link, I'm in, Save, and "who's going" (block-aware):
+  everyone sees how many are going; signed-in people also see a few faces, never anyone blocked
+  either way. Weekly events show "Every Tue · Sat". A **Share** button shares the `/e/` link.
+- "Add an event" (with `FEATURE_EVENT_SUBMISSIONS`) opens the submit form as a panel over the map.
 
 ---
 
@@ -489,13 +493,37 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - Lifecycle: `draft → published | rejected`, plus `cancelled`. `origin: admin | submission | import`.
 - **Recurring events:** weekly on chosen weekdays, with an optional end date. Stored as a series;
   occurrences are expanded at query time for the requested window; single dates can be cancelled via
-  exceptions. All date logic in IST.
-- **Submissions** (Google users, ≤ 5 per day): title, type, date/time, venue (search + pin), price,
-  source link (required), note to the admin. They become drafts; the owner is notified; the submitter
-  is notified of the decision.
+  exceptions. All date logic in IST. The series' first start gives the time of day and length (up to
+  24 h per occurrence). An occurrence belongs to the IST date it starts on and is shown while it runs,
+  so a 23:30–02:00 set appears on Sunday morning too. One-off admin events can run up to 14 days.
+- **Occurrence ids:** `<eventId>` for a one-off, `<eventId>_<YYYYMMDD>` for one date of a weekly event
+  (links, I'm in, link previews). A bare weekly id opens its next date.
+- **I'm in** and "who's going" are per occurrence (stored in `eventgoings`), so weekly lists reset
+  each date. **Save** keeps the whole event; saved lists show its next date.
+- **Venues:** picked from venue search (saved venues first, then MapTiler places inside NCR, with
+  "© MapTiler © OpenStreetMap contributors") or a dropped pin with a typed name; never typed
+  coordinates. Admin events save new places to the **saved venues** library by default. Events keep a
+  copy of the venue for the map; renaming a saved venue updates its upcoming events. Places must be
+  inside Delhi NCR. Without a MapTiler key, development uses a small mock list; production answers 503
+  and saved venues still work.
+- **Submissions** (Google users, ≤ 5 per IST day, counting every submission): title, type, date/time,
+  venue (search + pin), price, source link (required), note to the admin. One-off events only, ending
+  in the future and starting at most six months ahead; the profanity filter covers the title,
+  details, note and venue name. They become drafts; the admins are notified (in the app and by email);
+  the submitter is notified of the decision (approved, or rejected with the reason) and can see their
+  submissions and statuses in the form.
 - **Duplicate warning** at approval: same shade, start within ±90 min, venue within 300 m, similar title
-  (normalised token overlap ≥ 0.5).
-- **Shareable event link** `/e/:id`: opens the card over the map, with a link preview.
+  (Jaccard overlap ≥ 0.5 of the title words after lower-casing, removing accents and punctuation, and
+  dropping filler words such as "live", "night", "the", "presents"). Compared with published events,
+  other drafts, and each date of weekly events.
+- **Shareable event link** `/e/:id`: opens the card over the map, with a link preview. It works for
+  events outside the selected window (the card is fetched on its own and the map flies there).
+- API: `GET /events?window=|from=&to=&type=&shade=` (≤ 31 days), `GET /events/:key`,
+  `POST /events/:key/interest|save`, `GET /events/:key/people`; submissions `POST /events/submissions`,
+  `GET /events/submissions/mine`; admin under `/events/admin/*` (events, publish, cancel, single-date
+  `exceptions`, `queue`, `approve` with optional edits, `reject` with a reason, `duplicates`, types);
+  venues `GET /venues/search`, `GET /venues/reverse` (Google users and admins) and the admin library
+  `GET|POST|PATCH|DELETE /venues`.
 - Later and optional: **paste-a-link import**. Paste an Instagram URL or caption → Gemini extracts the
   fields → a draft for review.
 
@@ -504,7 +532,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 ## 14. Admin console (`/admin`, admin role)
 
 - **Events:** list and filter; create/edit with venue search, a draggable pin and a **saved venues**
-  library (no typing coordinates); recurrence; publish and cancel.
+  library (no typing coordinates); recurrence; publish and cancel. The pin map is a small map on
+  `/admin` only (the one page outside the map shell, so still one map on screen). Tabs live in the URL
+  (`/admin?tab=queue`).
+- **Venues:** the saved venues library: search, rename (updates upcoming events), delete when unused.
 - **Queue:** submissions with duplicate warnings; approve, edit, or reject with a reason.
 - **Event types:** name, emoji, colour, shade, archive.
 - **Moderation:** reports, Base chat messages (delete), mute and ban, force-rename a username.
@@ -629,5 +660,5 @@ Update this table at the end of every phase.
 | 5 | Done, awaiting owner review | 2026-11-22 | Matching (formula in §6.2), public profiles with server-side gate, fist bumps (replace connection requests, migration 005), live notifications (socket.io), email adapter (console/Resend), match-ordered map. Branch `v3-phase-5-bumps` |
 | 6 | Done, awaiting owner review | 2026-11-23 | Rarity, draft archetypes + Gemini picker (film rule-based), satori/resvg cards (shade, all-shades, Interlinked, OG), link previews for /u /i /e, Interlinked test (flag on), Share with Web Share API + fallback. Branch `v3-phase-6-share` |
 | 7 | Done, awaiting owner review | 2026-11-23 | Base chat: one public room, live for accounts, 15 s refresh for visitors, rate limits, slow mode, mute, delete, reports, blocks, 30-day TTL; flag on. Branch `v3-phase-7-base` |
-| 8 | Not started | | |
+| 8 | Done, awaiting owner review | 2026-11-24 | Events v3: shades on types, windows (Today / Tomorrow / This weekend), weekly recurrence with single-date cancels, per-date "who's going", venue search + pin + saved venues, submissions with an admin queue and duplicate warnings, deep links; `FEATURE_EVENT_SUBMISSIONS` on. Branch `v3-phase-8-events` |
 | 9 | Not started | | |

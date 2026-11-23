@@ -61,6 +61,13 @@
 | N56 | Phase 7 | backend | Medium | Base delivery loops over every socket in the room per message (to skip blocked people). Fine for hundreds of open chats; at thousands it should move to per-user rooms or the Redis adapter with block-aware fan-out (see N43) | Revisit with real traffic |
 | N57 | Phase 7 | product | Low | Reported Base messages are only visible to admins inside the chat panel (report counts) and through `GET /base/reports`; there is no moderation queue screen yet | Phase 9 admin board |
 | N58 | Phase 7 | frontend | Low | Visitors see Base messages up to 15 s late (REST refresh) by design | Revisit if visitors complain; an anonymous read-only socket is the upgrade |
+| N59 | Phase 8 | backend | High | The MapTiler key in the local `.env` is rejected by MapTiler (401/403) for server-side geocoding, so place search returns only saved venues (it fails gracefully and logs a warning). People locality names already fall back to the curated list. Also: MapTiler's FAQ allows storing geocoding results, but the Cloud terms don't say so explicitly | Owner: check the key (expired, or limited to browser origins?) and confirm storage with MapTiler before launch |
+| N60 | Phase 8 | frontend | Low | On desktop, the Events filters (window chips, type picker) are centred on the whole screen, so part of them sits under an open side panel. This was already so before Phase 8 | Shift the filters left of the panel when one is open |
+| N61 | Phase 8 | product | Medium | Cancelling an event or a single date doesn't tell the people who said they're going (their going rows for a cancelled date are removed) | Add a "plan cancelled" notification |
+| N62 | Phase 8 | backend | Medium | Admin event actions (approve, reject, cancel, venue edits) aren't audit-logged yet | Phase 9 audit log |
+| N63 | Phase 8 | ops | High | Migration `006-v3-events` hasn't run on your local Docker database (Docker was off); Atlas was not touched | Run `npm run migrate:local` after `npm run db:up` |
+| N64 | Phase 8 | product | Low | Approving a submission as-is keeps its venue inline; it joins the saved venues library only when the admin edits it first and ticks "save" | Offer "save venue" on plain approve if wanted |
+| N65 | Phase 8 | backend | Low | `seed-demo.js` still passes the deprecated Mongoose `new` option (warnings on every run) | Switch to `returnDocument: 'after'` |
 
 ## Resolved
 

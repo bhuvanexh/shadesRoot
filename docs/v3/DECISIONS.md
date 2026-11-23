@@ -5,6 +5,22 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-24 | **I'm in / who's going is per date**; Save is per event (a weekly series stays saved and shows its next date) | Weekly going lists would otherwise grow forever; owner default |
+| 2026-11-24 | **Visitors see how many are going; names and faces need sign-in**, and never include anyone blocked either way | Browsing needs no account (spec §2) while keeping people private; spec §18 rule 3. Owner default |
+| 2026-11-24 | **Submissions are one-off events only**; the 5-a-day limit counts every submission (rejected ones too), per IST day | Owner default; keeps review simple. Admins can make a submission weekly when editing before approval |
+| 2026-11-24 | **Venue search is for Google users and admins** (the same per-IP style limit as /geo, 60/min per person) | Owner default: only submitters and admins need it; protects the MapTiler quota |
+| 2026-11-24 | **The admin pin map is a small Mapbox map on `/admin` only**; the public submit form drops its pin on the main map | Owner default. `/admin` is the one page outside the map shell, so there is still only one map on screen |
+| 2026-11-24 | Cancelling an event or a date does not notify people who said they're going (yet) | Owner default; logged as N61 |
+| 2026-11-24 | Occurrence ids are `<eventId>_<YYYYMMDD>` (IST start date); a bare weekly id resolves to the next date | Fits the URL id rule (≤ 40 characters, `[A-Za-z0-9_-]`), works for links, I'm in and previews |
+| 2026-11-24 | An occurrence belongs to the IST date it starts on and shows while it runs (late sets appear after midnight); public lists leave out what has ended | Spec §7.4 "Today" and IST rules; tested with fixed clocks |
+| 2026-11-24 | Title similarity for duplicates = Jaccard ≥ 0.5 of normalised title words without filler words ("live", "night", "the", "presents"…) | Spec §13 said "normalised token overlap"; Jaccard plus filler words keeps "Jazz Night" and "Comedy Night" apart |
+| 2026-11-24 | Events and venues must be inside the Delhi NCR launch hull | Spec §1 and §19 (no cities beyond NCR) |
+| 2026-11-24 | Event lengths: up to 24 h per weekly occurrence and per submission, up to 14 days for a one-off admin event; submissions up to six months ahead | Bounds the recurrence expansion and keeps listings sensible |
+| 2026-11-24 | Geocoding provider switch `GEOCODING_PROVIDER=maptiler|mock`; without a key, development uses a mock list of Delhi venues and production answers 503 (the mock is refused in production) | AGENT_RULES §7 (adapter + mock, graceful missing key; nothing fake in production) |
+| 2026-11-24 | Saved venues are kept in our database (picked from MapTiler search or a pin) | MapTiler's geocoding FAQ allows storing results for most uses; their Cloud terms don't mention it, so confirm before launch (NOTICED N59) |
+| 2026-11-24 | `interested` moved from the Event document to an `eventgoings` collection (migration 006); deleting an account removes their going rows and their pending/rejected submissions, and unlinks approved ones | Per-date going; spec §18 rule 6 |
+| 2026-11-24 | Admins get a new email type, "New event submissions (admins)", which they can switch off in settings | Spec §13 "the owner is notified"; emails stay opt-out per type (spec §10) |
+| 2026-11-24 | `FEATURE_EVENT_SUBMISSIONS` is on (`.env.example` and the local `.env`) | Phase 8 prompt |
 | 2026-11-23 | **Visitors read Base over REST, refreshed every 15 s** while the panel is open and the tab visible (one shared 5-second cache); only signed-in people use the socket | Cheaper than an anonymous socket per visitor (no open connections for map browsers, no anonymous socket auth, no early need for the Redis adapter). Visitors see messages up to 15 s late |
 | 2026-11-23 | Posting goes over REST; the server broadcasts over the socket. New messages are emitted socket by socket, skipping sockets blocked with the author | Reuses validation and rate limits; a room-wide broadcast would deliver blocked people's messages to the browser |
 | 2026-11-23 | Profanity in Base rejects the message (friendly note) rather than masking it | Same as usernames and fist-bump notes |

@@ -2,6 +2,28 @@
 
 Newest first. One section per phase.
 
+## Phase 8 — Events v3 (2026-11-24)
+
+- **When:** Events mode has **Today · Tomorrow · This weekend** chips (kept in the link); the time
+  scrubber works within the chosen day, with a Sat | Sun switch at the weekend. Everything is in
+  India time.
+- **Shades:** event types now belong to a shade (Music, Film, Books, Other), and the shade chips
+  filter events by it. Admins can change a type's shade.
+- **Weekly events:** an event can repeat on chosen weekdays with an optional end date; admins can
+  cancel or restore single dates.
+- **Event card:** how many are going for everyone, faces for signed-in people (never anyone
+  blocked), "Every Tue · Sat" for weekly events, and a **Share** button. `/e/<id>` links open the
+  card even outside the chosen window.
+- **Submit an event** (Google users): title, type, date and time, venue search or a pin on the map,
+  price, source link and a note. Up to 5 a day. Submitters see their submissions and are told the
+  decision in the app and by email.
+- **Admin console** in tabs: events list and filters; an editor with venue search, a draggable pin
+  and saved venues (no coordinates), weekly repeat and single-date cancels; the submissions queue
+  with duplicate warnings, approve / edit / reject with a reason; event types with shade; the
+  saved venues library.
+- **Under the hood:** migration `006-v3-events` (shades on types, origin on events, going rows,
+  venue library); geocoding mock for development and tests; flag `FEATURE_EVENT_SUBMISSIONS` on.
+
 ## Phase 7 — Base chat (2026-11-23)
 
 - **Base:** one public room over the map (bottom sheet on phones, side panel on desktop), opened from
