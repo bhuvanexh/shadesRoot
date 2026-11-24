@@ -294,7 +294,8 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 
 - **Which items appear on tier-1 labels:** prefer items *distinctive* to that area (share of people
   here who list it ÷ share across NCR), not the most popular overall. With fewer than ~5 people in a
-  group, rotate through all their items. In "All", rotate across shades with a small shade icon.
+  group, rotate through all their items. In "All", rotate across shades with a small shade icon
+  (music note, clapperboard, open book: the same icons as the rest of the app).
   In groups of 5 or more, an item needs at least 2 people there to be ranked by distinctiveness.
 - **"#1 item" of a shade** = rank 1 of its first non-empty list (Music: artist, then album, then song).
   In "All", pills show the #1 of the person's first filled shade (Music, Film, Books).
@@ -304,7 +305,8 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   location sent.
 - **Taps:** tier-1 label → camera flies in and an **area sheet** lists the people there, sorted by
   match (virtualised list). Dot → **preview sheet**: avatar, username, pronouns, locality, top item per
-  shade, and either the match line or the gate prompt.
+  shade, and either the match line or the gate prompt. Each dot has an invisible hit area about 3× its
+  size, and its username label is tappable too; where hit areas overlap, the nearest dot wins (Phase 10).
 - **Gate prompt** (viewer has no account or no filled shade): "Fill any shade to see what you and
   @riya share." → sign-in or the short onboarding. Such a viewer has no items yet, so there is no shared
   count; when @riya's #1 item is listed by only a few people (the "only N" rule) the prompt adds "Their
@@ -336,6 +338,8 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   "Today" leaves out what has already ended. The window is in the URL (`?when=tomorrow|weekend`). The
   scrubber works within the selected day; for the weekend it has a Sat | Sun switch.
 - Shade chips filter events by their type's shade.
+- The event type filter takes **several types at once** (none picked = every type); the selection is
+  in the URL (`?types=<id>,<id>`) and the trigger reads "🎸 Music + 2" (Phase 10).
 - Event card keeps: details, directions, source link, I'm in, Save, and "who's going" (block-aware):
   everyone sees how many are going; signed-in people also see a few faces, never anyone blocked
   either way. Weekly events show "Every Tue · Sat". A **Share** button shares the `/e/` link.
@@ -583,6 +587,18 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   body text, JetBrains Mono for HUD and data, all self-hosted. Map labels drawn by Mapbox use a
   Mapbox-hosted font (DIN Pro). Fredoka, Unbounded and Manrope are removed.
 - Map chrome uses near-opaque glass, never `backdrop-filter` blur over the moving map (§17).
+  Exception (Phase 10): on desktop, page panels (profile, settings, Base, notifications…) dim the map
+  behind them with a light blur (3 px); map animations pause while it's up, a click on it closes the
+  panel, and the top bar stays sharp above it. The person preview, area list and Submit an event have
+  no backdrop because they need the map.
+- **Motion:** panels slide in and out, content fades between pages in a panel, the People | Events
+  highlight slides, presses shrink slightly, skeletons shimmer, and a thin bar shows first loads.
+  Transform and opacity only; all off with reduced motion.
+- Input placeholders read as hints: lighter, softer colour, slightly italic.
+- **Mapbox logo and attribution** always stay visible (Mapbox terms). The attribution is the
+  compact ⓘ beside the logo; a panel's backdrop leaves them uncovered.
+- Globe city pins: on the zoomed-out globe other cities show just their name; zoomed into one (from
+  zoom 3.5), it reads "Mumbai · soon".
 - Theme override: Auto / Day / Night.
 - Texture: a light static grain or scanline overlay, off with reduced motion and on low-end devices.
 - Text contrast meets WCAG AA in every lighting state.
@@ -665,6 +681,7 @@ and deployment/hosting (the owner decides later).
 | 7 | Base chat | 5 (socket server) |
 | 8 | Events v3 | 3 |
 | 9 | Intro, admin board, analytics, polish | all |
+| 10 | UX pass after review (owner's list) | 9 |
 
 Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
 
@@ -685,5 +702,6 @@ Update this table at the end of every phase.
 | 6 | Done, awaiting owner review | 2026-11-23 | Rarity, draft archetypes + Gemini picker (film rule-based), satori/resvg cards (shade, all-shades, Interlinked, OG), link previews for /u /i /e, Interlinked test (flag on), Share with Web Share API + fallback. Branch `v3-phase-6-share` |
 | 7 | Done, awaiting owner review | 2026-11-23 | Base chat: one public room, live for accounts, 15 s refresh for visitors, rate limits, slow mode, mute, delete, reports, blocks, 30-day TTL; flag on. Branch `v3-phase-7-base` |
 | 8 | Done, awaiting owner review | 2026-11-24 | Events v3: shades on types, windows (Today / Tomorrow / This weekend), weekly recurrence with single-date cancels, per-date "who's going", venue search + pin + saved venues, submissions with an admin queue and duplicate warnings, deep links; `FEATURE_EVENT_SUBMISSIONS` on. Branch `v3-phase-8-events` |
-| 9 | Done, awaiting owner review | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |
+| 9 | Done (merged into `v3`) | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |
+| 10 | Done, awaiting owner review | 2026-11-24 | Demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, "soon" only when zoomed into a city, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style. Branch `v3-phase-10-ux` |
 | 10 | In progress | 2026-11-24 | UX pass (owner-driven). Done so far: owner-supplied avatar images replace the generated SVG set. Branch `v3-phase-10-ux` |

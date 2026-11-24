@@ -2,6 +2,24 @@
 
 Newest first. One section per phase.
 
+## Phase 10 — UX pass after review (2026-11-24)
+
+- **Demo events always there:** `npm run dev:local` re-dates the local demo events around now on
+  every start (16 today, 8 on now; more tomorrow and at the weekend; 11 weekly series). Local
+  database only.
+- **Globe:** clear icons on taste labels (music note, clapperboard, open book); dots are much easier
+  to hover and tap (invisible hit area about 3× the dot), and usernames are tappable; other cities
+  show just their name zoomed out and "· soon" once you zoom in.
+- **Events:** pick several event types at once ("🎸 Music + 2", kept in the link).
+- **Panels:** slide in and out; on desktop the map behind page panels dims and blurs slightly, and a
+  click there closes the panel.
+- **Motion:** sliding People | Events highlight, soft presses, shimmer skeletons, a thin first-load
+  progress bar, content fades inside panels. All off with reduced motion.
+- **Placeholders** look like hints (lighter, italic). **Mapbox attribution** is the compact ⓘ beside
+  the logo (both stay, per Mapbox terms).
+- Measured: no frame-rate loss against Phase 9 in an alternating A/B (390 × 844, 4× CPU: dot cloud
+  60 fps median vs Phase 9's 30 in the same session).
+
 ## Phase 10 — UX pass (in progress)
 
 - **Avatars are real images now.** The 24 generated geometric SVGs are replaced by the owner's
