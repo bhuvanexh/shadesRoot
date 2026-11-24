@@ -9,7 +9,13 @@ Newest first. One section per phase.
   database only.
 - **Globe:** clear icons on taste labels (music note, clapperboard, open book); dots are much easier
   to hover and tap (invisible hit area about 3× the dot), and usernames are tappable; other cities
-  show just their name zoomed out and "· soon" once you zoom in.
+  show a faded name, with "Mumbai · coming soon" on hover or tap. Place names are amber and bold
+  so they never look like usernames.
+- **People lists:** a "☰ N here" pill lists everyone in view, or everyone near your dot ("~3 km").
+  With a shade chip on, every people list (area, In view, Near me) shows just that shade, one line
+  per person that rotates through their top albums, artists and songs ("ALBUMS Blonde, AM, In
+  Rainbows"), titles only. New public `GET /people/picks`.
+- **Coming soon** is a faded item with a hint on hover or tap, instead of the word "soon".
 - **Events:** pick several event types at once ("🎸 Music + 2", kept in the link).
 - **Panels:** slide in and out; on desktop the map behind page panels dims and blurs slightly, and a
   click there closes the panel.
@@ -21,7 +27,7 @@ Newest first. One section per phase.
 - Measured: no frame-rate loss against Phase 9 in an alternating A/B (390 × 844, 4× CPU: dot cloud
   60 fps median vs Phase 9's 30 in the same session).
 
-## Phase 10 — UX pass (in progress)
+## Phase 10 — UX pass: avatars (2026-11-24)
 
 - **Avatars are real images now.** The 24 generated geometric SVGs are replaced by the owner's
   images, cropped to squares (custom crops for 11 of them) and served as 96 px / 256 px WebP

@@ -272,7 +272,8 @@ edits a shade.
   it: bottom sheets with snap points on mobile, a ~420 px side panel on desktop. The admin console may
   be a separate route with its own small map.
 - Top controls: mode toggle **People | Events** (People by default), shade chips
-  **All · Music · Film · Books** (Other shown disabled, "soon"), notifications bell, account.
+  **All · Music · Film · Books** (Other shown faded; hover, focus or a tap shows "Coming soon"),
+  notifications bell, account.
 - Mode, shade and the selected person or event are kept in the URL so every state can be linked.
   Format: `/?mode=events&shade=music&event=<id>`; defaults (People, All) are omitted and each change
   is a history entry, so Back undoes it.
@@ -307,6 +308,18 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   match (virtualised list). Dot → **preview sheet**: avatar, username, pronouns, locality, top item per
   shade, and either the match line or the gate prompt. Each dot has an invisible hit area about 3× its
   size, and its username label is tappable too; where hit areas overlap, the nearest dot wins (Phase 10).
+- **People lists follow the shade chip (Phase 10).** In "All" a row shows each shade's #1 item on one
+  line. With a shade chip on, a row shows only that shade, still one line: one list's top 2–3 titles,
+  titles only ("ALBUMS Blonde, AM, In Rainbows"). Rows rotate through the lists every ~3.5 s (Music:
+  albums → artists → songs; Film: films → directors; Books: books → authors), each person starting on a
+  stable random list so the column looks varied; static with reduced motion. Titles come from
+  `GET /people/picks?shade=&ids=` for the rows on screen (≤ 100 ids; top 3 per list; public, the same
+  for visitors; blocks applied; only people on the globe in that shade).
+- **"☰ N here" (Phase 10):** a pill under the globe button in People mode counts the dots in the
+  settled view. It opens a list with two tabs: **In view** (everyone in the view when it was opened,
+  self first, then by match) and **Near me** (everyone by distance from your own dot, "~3 km"; without
+  a dot, a prompt to light one). Kept in the URL as `?list=view|near`. Distances use dot positions,
+  never raw coordinates (§18).
 - **Gate prompt** (viewer has no account or no filled shade): "Fill any shade to see what you and
   @riya share." → sign-in or the short onboarding. Such a viewer has no items yet, so there is no shared
   count; when @riya's #1 item is listed by only a few people (the "only N" rule) the prompt adds "Their
@@ -597,8 +610,11 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - Input placeholders read as hints: lighter, softer colour, slightly italic.
 - **Mapbox logo and attribution** always stay visible (Mapbox terms). The attribution is the
   compact ⓘ beside the logo; a panel's backdrop leaves them uncovered.
-- Globe city pins: on the zoomed-out globe other cities show just their name; zoomed into one (from
-  zoom 3.5), it reads "Mumbai · soon".
+- **Place names** (localities, cities, the area name on taste labels) are amber and bold so they
+  never read as usernames; the amber is paler than the event accent and set per lighting.
+- **Coming soon** is never a word on the item: it is faded, and hover, keyboard focus or a tap
+  (2 s) shows "Coming soon" (Other chip, intro, onboarding, Me, "Chat" on connections). Globe cities
+  that aren't live show a faded name; hover or tap shows "Mumbai · coming soon" (Phase 10).
 - Theme override: Auto / Day / Night.
 - Texture: a light static grain or scanline overlay, off with reduced motion and on low-end devices.
 - Text contrast meets WCAG AA in every lighting state.
@@ -662,7 +678,8 @@ These are acceptance criteria for every phase that touches the map.
 ## 19. Out of scope for v3
 
 1:1 chat UI, more chat rooms, native apps, ticketing and payments, the Instagram bot, cities beyond
-NCR, content for the Other shade, AI Match, the list view, the 2D map, Letterboxd/Goodreads import,
+NCR, content for the Other shade, AI Match, a list view in place of the map (the People list over
+the map is in scope since Phase 10), the 2D map, Letterboxd/Goodreads import,
 and deployment/hosting (the owner decides later).
 
 ---
@@ -703,5 +720,4 @@ Update this table at the end of every phase.
 | 7 | Done, awaiting owner review | 2026-11-23 | Base chat: one public room, live for accounts, 15 s refresh for visitors, rate limits, slow mode, mute, delete, reports, blocks, 30-day TTL; flag on. Branch `v3-phase-7-base` |
 | 8 | Done, awaiting owner review | 2026-11-24 | Events v3: shades on types, windows (Today / Tomorrow / This weekend), weekly recurrence with single-date cancels, per-date "who's going", venue search + pin + saved venues, submissions with an admin queue and duplicate warnings, deep links; `FEATURE_EVENT_SUBMISSIONS` on. Branch `v3-phase-8-events` |
 | 9 | Done (merged into `v3`) | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |
-| 10 | Done, awaiting owner review | 2026-11-24 | Demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, "soon" only when zoomed into a city, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style. Branch `v3-phase-10-ux` |
-| 10 | In progress | 2026-11-24 | UX pass (owner-driven). Done so far: owner-supplied avatar images replace the generated SVG set. Branch `v3-phase-10-ux` |
+| 10 | Done, awaiting owner review | 2026-11-24 | Owner-supplied avatar images, demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style, "interlinked" toasts; then amber place names, faded "coming soon" with a hint, people lists that follow the shade (`/people/picks`), and the "☰ N here" list (In view / Near me). Branch `v3-phase-10-ux` |
