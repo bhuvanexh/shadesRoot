@@ -315,9 +315,9 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   stable random list so the column looks varied; static with reduced motion. Titles come from
   `GET /people/picks?shade=&ids=` for the rows on screen (≤ 100 ids; top 3 per list; public, the same
   for visitors; blocks applied; only people on the globe in that shade).
-- **"☰ N here" (Phase 10):** a pill under the globe button in People mode counts the dots in the
-  settled view. It opens a list with two tabs: **In view** (everyone in the view when it was opened,
-  self first, then by match) and **Near me** (everyone by distance from your own dot, "~3 km"; without
+- **"☰ N here" (Phase 10):** a pill under the globe button in People mode counts the other dots in
+  the settled view (not your own). It opens a list with two tabs: **In view** (everyone else in the
+  view when it was opened, by match) and **Near me** (everyone by distance from your own dot, "~3 km"; without
   a dot, a prompt to light one). Kept in the URL as `?list=view|near`. Distances use dot positions,
   never raw coordinates (§18).
 - **Gate prompt** (viewer has no account or no filled shade): "Fill any shade to see what you and
