@@ -15,6 +15,7 @@ Newest first. One section per phase.
   With a shade chip on, every people list (area, In view, Near me) shows just that shade, one line
   per person that rotates through their top albums, artists and songs ("ALBUMS Blonde, AM, In
   Rainbows"), titles only. New public `GET /people/picks`.
+- **/b/ chat** (was Base): new header and rules link; the admin ⋯ menu is a popover; closing a profile opened from the chat returns to the same message; count and a send icon sit inside the message box.
 - **Coming soon** is a faded item with a hint on hover or tap, instead of the word "soon".
 - **Events:** pick several event types at once ("🎸 Music + 2", kept in the link).
 - **Panels:** slide in and out; on desktop the map behind page panels dims and blurs slightly, and a

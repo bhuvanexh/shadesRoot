@@ -504,6 +504,7 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   `PUT /base/settings`, `GET /base/reports`. Socket: `base:join` / `base:leave` from the client;
   `base:message`, `base:deleted`, `base:muted`, `base:settings` from the server.
 - The Base button sits in the top bar next to the bell, with an unread dot.
+- **Named /b/ in the UI (Phase 10):** header "/b/ · GC no one asked for", "try to follow the rules of internet" (links to TV Tropes). Message actions open as a popover; a profile opened from /b/ closes back to /b/ at the same message.
 
 ---
 

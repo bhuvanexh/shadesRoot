@@ -5,6 +5,7 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-24 | Base chat is called **/b/** in all user-facing text (tagline "GC no one asked for"; rules line links to TV Tropes "Rules of the Internet"); the 30-day note is dropped from the header (retention unchanged). Admin console, routes and code keep "Base" | Owner's request |
 | 2026-11-24 | Place names (map localities, cities, taste-label area names) are amber and bold; usernames unchanged. The amber is a per-lighting `place` token, paler than the event accent, AA on land | Owner: area names didn't stand out from usernames |
 | 2026-11-24 | "Coming soon" is shown as a faded item with a hint on hover, focus or tap (2 s), never as a word or a strike-through; globe cities likewise ("Mumbai · coming soon" popup) | Owner chose the recommendation; a strike-through reads as "cancelled" |
 | 2026-11-24 | With a shade chip on, people-list rows show only that shade on one line: one list's top 2–3 titles (no years, countries or artist lines), rotating albums → artists → songs every ~3.5 s from a stable random start per person; static with reduced motion. Data from a new public `GET /people/picks` (top 3 titles per list); visitors see the same rows | Owner: a line per list with subtitles was cluttered; chose rotation with a random start. Owner chose "same for visitors too" |
