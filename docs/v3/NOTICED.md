@@ -25,7 +25,7 @@
 | N13 | Phase 1 | backend | Medium | The profanity filter (`bad-words`) is English-only and whole-word. Hindi/Hinglish abuse passes; disguised words (`xsh1tx`) pass. Usernames get an extra split-on-separators check | Add an Indian-language word list and leetspeak normalisation before launch |
 | N14 | Phase 1 | backend | Low | Deleting an account keeps reports **about** that user and events they created as admin (DECISIONS 2026-11-22) | Owner to confirm this reading of "removes everything" |
 | N15 | Phase 1 | both | Low | The NCR hull and the curated locality list are duplicated in `backend/src/constants/ncr.js` and the frontend map config | Generate one from the other, or a shared JSON, when Phase 3/4 touch them |
-| N19 | Phase 1 | backend | Low | `scripts/promote-admin.js` refuses to run with `NODE_ENV=production`, but spec §4.1 makes the CLI the way to appoint admins | Add a production-safe promote command with an audit line before launch (Phase 9 audit log) |
+| N19 | Phase 1 | backend | Low | `scripts/promote-admin.js` refuses to run with `NODE_ENV=production`, but spec §4.1 makes the CLI the way to appoint admins. Phase 9: it now writes an audit row; the production block is unchanged | Owner: decide whether to allow it in production (it is audit-logged now) |
 | N20 | Phase 1 | backend | Low | Mongoose warns that `{ new: true }` in `findOneAndUpdate` is deprecated (use `returnDocument: 'after'`); used across modules | Replace when touching those files |
 | N21 | Phase 1 | backend | Low | `/geo/search` still accepts a `proximity` coordinate parameter. The client no longer sends it, but the server would accept one | Remove the parameter, or keep it only for event venue search (Phase 8) |
 | N23 | Phase 2 | backend | Medium | MusicBrainz has no popularity ranking: bare ambiguous titles ("Blonde", "Midnights") don't surface the famous one first. Mitigated by phrase boosting, "add the artist" hints and listing Shades users' picks first | Consider a popularity source (e.g. ListenBrainz) if users struggle |
@@ -64,15 +64,22 @@
 | N59 | Phase 8 | backend | High | The MapTiler key in the local `.env` is rejected by MapTiler (401/403) for server-side geocoding, so place search returns only saved venues (it fails gracefully and logs a warning). People locality names already fall back to the curated list. Also: MapTiler's FAQ allows storing geocoding results, but the Cloud terms don't say so explicitly | Owner: check the key (expired, or limited to browser origins?) and confirm storage with MapTiler before launch |
 | N60 | Phase 8 | frontend | Low | On desktop, the Events filters (window chips, type picker) are centred on the whole screen, so part of them sits under an open side panel. This was already so before Phase 8 | Shift the filters left of the panel when one is open |
 | N61 | Phase 8 | product | Medium | Cancelling an event or a single date doesn't tell the people who said they're going (their going rows for a cancelled date are removed) | Add a "plan cancelled" notification |
-| N62 | Phase 8 | backend | Medium | Admin event actions (approve, reject, cancel, venue edits) aren't audit-logged yet | Phase 9 audit log |
 | N63 | Phase 8 | ops | High | Migration `006-v3-events` hasn't run on your local Docker database (Docker was off); Atlas was not touched | Run `npm run migrate:local` after `npm run db:up` |
 | N64 | Phase 8 | product | Low | Approving a submission as-is keeps its venue inline; it joins the saved venues library only when the admin edits it first and ticks "save" | Offer "save venue" on plain approve if wanted |
 | N65 | Phase 8 | backend | Low | `seed-demo.js` still passes the deprecated Mongoose `new` option (warnings on every run) | Switch to `returnDocument: 'after'` |
+| N66 | Phase 9 | ops | Medium | Analytics sends nothing until a Umami instance exists: set `VITE_ANALYTICS_PROVIDER=umami`, `VITE_ANALYTICS_SRC` and `VITE_ANALYTICS_SITE_ID` | Owner: create the Umami website (Cloud or self-hosted) and add the values to the production build |
+| N67 | Phase 9 | ops | Medium | Frame rates were measured with software WebGL (SwiftShader): desktop pans at 7–9 fps and phones show long tasks up to ~150–200 ms, the same as earlier phases. The spec's reference is a real mid-range Android phone | Owner: check pan / zoom / fly on a real ₹12–15k phone and a desktop GPU before launch |
+| N68 | Phase 9 | product | Low | Intro art and copy are placeholders (`src/intro/introConfig.js`) | Owner: art direction and final copy |
+| N69 | Phase 9 | backend | Low | A banned person's pending event submissions stay in the admin queue, and their going rows stay (hidden from faces, but still in counts) | Drop or flag a banned submitter's queue items; exclude banned users from going counts |
+| N70 | Phase 9 | backend | Low | Interlinked "opened" counts every open by a non-owner, including reloads and repeat visits | Count unique visitors (e.g. a daily hashed key) if the funnel needs precision |
+| N71 | Phase 9 | backend | Low | The launch board runs its counts live on each load (fine at launch scale; the dots figure scans visible users) | Cache for a minute or precompute if it gets slow past ~10k users |
+| N72 | Phase 9 | frontend | Low | Toasts (several at once, e.g. "Fist bump sent" plus a live notification) stack over the top bar on phones (see N35) | Move the toaster below the chips row on phones |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N62 | Admin event actions weren't audit-logged | Phase 9: every changing admin request is audit-logged by `requireAdmin` |
 | N27 | Archetypes would send TMDb data to Gemini | Phase 6: film archetypes are rule-based; only MusicBrainz, Open Library and text items go to Gemini |
 | N9 | "Only N people in Delhi" fired for nearly every item at launch | Phase 5: also needs ≥ 30 people in the shade |
 | N17 | `GET /users/:username` required an account | Phase 5: public preview, gate enforced server-side |

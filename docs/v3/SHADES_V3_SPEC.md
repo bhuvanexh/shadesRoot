@@ -279,7 +279,7 @@ edits a shade.
 - Sign-in and onboarding are panels over the map too. Only `/admin` is a separate page.
 - Until Phase 8 gives events shades, Events-mode chips map to event types on the client
   (Music → music, Film → film-art, Books → books).
-- The shade picked in the intro preselects the chips.
+- The intro's pick preselects the chips: one shade selects that chip; several, or Skip, select All.
 
 ### 7.2 People mode: three zoom tiers
 
@@ -445,6 +445,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - An admin page that renders weekly chart images for the owner's Instagram: top items per shade
   overall and per area, rarest items, new dots this week.
 - Only items listed by ≥ 3 people are shown, so no individual is singled out. **[default]**
+- Built (Phase 9): the Charts tab on `/admin` draws 1080 × 1350 PNGs with the share-card renderer.
+  Top and rarest can be narrowed to one list (e.g. Artists) and to an area; an area is offered only
+  when ≥ 3 people there have the shade. "New dots this week" counts dots (location + a filled shade)
+  created in the last 7 days, with areas of ≥ 3 new dots. Demo users never count in production.
 
 ### 11.4 Link previews
 
@@ -539,12 +543,26 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Queue:** submissions with duplicate warnings; approve, edit, or reject with a reason.
 - **Event types:** name, emoji, colour, shade, archive.
 - **Moderation:** reports, Base chat messages (delete), mute and ban, force-rename a username.
-- **Launch board:** dots lit, founding count, users per shade, guests vs Google, Interlinked tests
-  created / opened / completed, fist bumps sent / accepted, submissions.
+  - Reports: every type, with what they point at; mark reviewed or actioned.
+  - **Ban:** the person is signed out at once and can't sign in again ("This account is suspended").
+    Their dot, profile, messages and plans are hidden everywhere, not deleted, so an unban restores
+    everything. Admins can't be banned, and no admin action works on your own account.
+  - **Force-rename:** the admin types the new name (same rules and profanity filter as everyone);
+    the person gets an in-app notification.
+- **Launch board** (the default tab): dots lit, founding count, users per shade, guests vs Google,
+  Interlinked tests created / opened / completed, fist bumps sent / accepted, submissions. Each is a
+  total plus the last 7 days. Demo users never count (development has an "include demo" switch).
+  "Opened" counts opens of a test link by anyone but its owner.
 - **Charts:** Delhi's shade images (11.3).
-- **Audit log** of every admin action.
-- Product analytics through a hosted tool (PostHog or Umami; the owner picks), behind an env flag.
-  Events never include personal data.
+- **Audit log** of every admin action: every admin request that changes something is recorded once
+  it succeeds (who, the action, the target, a short summary with secrets hidden; no IP addresses),
+  and so is `npm run admin:promote`. Kept forever. **[default]**
+- Product analytics through **Umami** (the owner's pick), behind `VITE_ANALYTICS_*` (off when unset).
+  Events never include personal data: only allow-listed event names and values, no ids, usernames,
+  text or URLs with identifiers; no pageviews; off with Do Not Track or Global Privacy Control.
+  Events: intro_completed, shade_picked, account_created (guest | google), shade_filled,
+  dot_claimed, profile_opened, gate_shown, fist_bump_sent, fist_bump_accepted, test_created,
+  test_opened, test_completed, card_shared, event_opened, submission_sent, chat_message_sent.
 
 ---
 
@@ -584,6 +602,12 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   glitching into the Shades line.
 - Budget: intro assets ≤ 300 kB before the animation's first paint; the map chunk starts prefetching
   immediately.
+- Built (Phase 9): copy, art paths and timings live in `frontend/src/intro/introConfig.js` (bump its
+  `storageKey` to show the intro to everyone again). It plays on the first visit to the globe itself;
+  a first visit through a shared link (a profile, an event, an Interlinked test) goes straight to what
+  was shared, and the intro waits for the next plain visit. Escape or "Skip intro" skips. With reduced
+  motion the glitch becomes a fade and the camera jumps instead of flying. Settings → "Replay intro"
+  opens `/?intro=1`.
 
 ---
 
@@ -661,4 +685,4 @@ Update this table at the end of every phase.
 | 6 | Done, awaiting owner review | 2026-11-23 | Rarity, draft archetypes + Gemini picker (film rule-based), satori/resvg cards (shade, all-shades, Interlinked, OG), link previews for /u /i /e, Interlinked test (flag on), Share with Web Share API + fallback. Branch `v3-phase-6-share` |
 | 7 | Done, awaiting owner review | 2026-11-23 | Base chat: one public room, live for accounts, 15 s refresh for visitors, rate limits, slow mode, mute, delete, reports, blocks, 30-day TTL; flag on. Branch `v3-phase-7-base` |
 | 8 | Done, awaiting owner review | 2026-11-24 | Events v3: shades on types, windows (Today / Tomorrow / This weekend), weekly recurrence with single-date cancels, per-date "who's going", venue search + pin + saved venues, submissions with an admin queue and duplicate warnings, deep links; `FEATURE_EVENT_SUBMISSIONS` on. Branch `v3-phase-8-events` |
-| 9 | Not started | | |
+| 9 | Done, awaiting owner review | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |

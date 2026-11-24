@@ -2,6 +2,31 @@
 
 Newest first. One section per phase.
 
+## Phase 9 — Intro, admin board, analytics, polish (2026-11-24)
+
+- **First-visit intro** over the globe: "you look lonely." glitches into the Shades line, then
+  "Pick your shade" (Music, Film, Books; Other "soon"; Skip). One pick preselects that chip. The map
+  chunk loads while it plays. All copy, art and timings are placeholders in one config file.
+  Settings → **Replay intro**. Shared links skip it.
+- **Admin console:** a **Launch board** (dots, founding, accounts, shades, Interlinked funnel, fist
+  bumps, submissions; totals and last 7 days); **Moderation** (reports with what they point at;
+  people search with ban / unban, force-rename and mute; Base slow mode and reported messages);
+  **Charts** (Delhi's shade PNGs, ≥ 3 people per item); **Audit log** of every admin change.
+- **Banned accounts** are signed out with "This account is suspended" and hidden everywhere until
+  unbanned. **Renamed** people get a notification.
+- **Analytics:** a Umami adapter behind `VITE_ANALYTICS_*` (off until configured) with the 16
+  launch events, allow-listed and free of personal data.
+- **Polish:** panel skeletons, error states with retry, an offline banner, smarter retries and a
+  20 s timeout; landmarks, labels and contrast fixed so axe reports no violations on any screen at
+  390 × 844 and 1440 × 900.
+- **Budgets (spec §17), measured:** initial JS 156.4 kB gzipped (≤ 200); everything before the
+  intro's first paint ≈ 259 kB (≤ 300); people payload at 2,010 dots 44.0 kB gzipped (≤ 150); map
+  chunk requested at 74 ms (desktop) / 726 ms (390 × 844, 4× CPU, Fast 4G) while the intro is open;
+  ≤ 12 DOM markers seen. Frame rates are from software WebGL (pessimistic): phones 30–60 fps, desktop
+  7–9 fps; check on a real device.
+- **Under the hood:** `AdminAction` model; `User.ban`, `InterlinkedTest.opens`; `/api/v1/admin/*`
+  routes; smoke test covers the admin console; v1 Postman collection archived.
+
 ## Phase 8 — Events v3 (2026-11-24)
 
 - **When:** Events mode has **Today · Tomorrow · This weekend** chips (kept in the link); the time
