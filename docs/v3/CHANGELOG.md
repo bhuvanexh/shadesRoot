@@ -15,6 +15,7 @@ Newest first. One section per phase.
   click there closes the panel.
 - **Motion:** sliding People | Events highlight, soft presses, shimmer skeletons, a thin first-load
   progress bar, content fades inside panels. All off with reduced motion.
+- **Toasts** speak "interlinked" when something works ("Your dot is interlinked ✨", "Bump sent. Interlink pending", "Link copied. Go interlink"); errors stay plain.
 - **Placeholders** look like hints (lighter, italic). **Mapbox attribution** is the compact ⓘ beside
   the logo (both stay, per Mapbox terms).
 - Measured: no frame-rate loss against Phase 9 in an alternating A/B (390 × 844, 4× CPU: dot cloud
