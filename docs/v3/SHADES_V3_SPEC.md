@@ -44,7 +44,7 @@ music, film and books together is what separates Shades from single-medium apps.
 
 ## 2. Principles
 
-1. **Taste is the identity.** Username, optional pronouns, illustrated avatar. No real names, no
+1. **Taste is the identity.** Username, optional pronouns, preset avatar. No real names, no
    gender, no face photos.
 2. **The map is the fun part, and it must be smooth.** Lag on a mid-range Android phone is a bug.
 3. **Nothing fake.** No fake users, counts or activity in production. Empty states are designed, not
@@ -121,7 +121,7 @@ music, film and books together is what separates Shades from single-medium apps.
 |---|---|
 | `username` | Unique, 3–20 chars, `a–z 0–9 _ .`, profanity filter + reserved words. Changeable once per 30 days **[default]** |
 | `pronouns` | Optional. she/her, he/him, they/them, or custom ≤ 20 chars (filtered) |
-| `avatar` | One of a preset set of ~24 illustrated, on-theme avatars, stored as an id. **Uploads are removed** (and the broken S3 path with them) |
+| `avatar` | One of a preset set of ~24 owner-supplied avatar images, stored as an id (`av01` …). Ids are permanent; the art behind an id can be swapped. Built from `frontend/avatars-src/` by `npm run avatars` (square crop, WebP for the app, JPEG for share cards). The first set is a placeholder pending the owner's review of theme. **User uploads are removed** (and the broken S3 path with them) |
 | `location` | See 4.5 |
 | `socials` | Optional: Instagram, Letterboxd, Spotify (profile or public playlist URL), Goodreads, Discord, X, one other URL. Validated. **Visible only to accepted fist-bump connections.** Asked for at the first fist bump, editable in settings |
 | Age | "I'm 18 or older" confirmation when the account is created |
@@ -686,3 +686,4 @@ Update this table at the end of every phase.
 | 7 | Done, awaiting owner review | 2026-11-23 | Base chat: one public room, live for accounts, 15 s refresh for visitors, rate limits, slow mode, mute, delete, reports, blocks, 30-day TTL; flag on. Branch `v3-phase-7-base` |
 | 8 | Done, awaiting owner review | 2026-11-24 | Events v3: shades on types, windows (Today / Tomorrow / This weekend), weekly recurrence with single-date cancels, per-date "who's going", venue search + pin + saved venues, submissions with an admin queue and duplicate warnings, deep links; `FEATURE_EVENT_SUBMISSIONS` on. Branch `v3-phase-8-events` |
 | 9 | Done, awaiting owner review | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |
+| 10 | In progress | 2026-11-24 | UX pass (owner-driven). Done so far: owner-supplied avatar images replace the generated SVG set. Branch `v3-phase-10-ux` |

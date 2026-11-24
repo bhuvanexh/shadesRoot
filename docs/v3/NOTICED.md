@@ -54,7 +54,6 @@
 | N49 | Phase 6 | product | Medium | `archetypes.json` is a DRAFT written by the agent; names and lines need the owner's voice and a sensitivity read | Owner rewrites before launch |
 | N50 | Phase 6 | frontend | Low | The all-shades card with only one filled shade leaves a lot of empty space | Owner/design: a one-shade layout, or hide "All" until two shades are filled |
 | N51 | Phase 6 | ops | Medium | `@resvg/resvg-js` ships a native binary per platform; the production host must be a supported platform (Linux x64/arm64 is fine) | Check when choosing hosting |
-| N52 | Phase 6 | repo | Low | The avatar sprite exists twice (`frontend/public/avatars.svg`, `backend/src/assets/avatars.svg`) | Generate both from one script, or have the backend read the frontend build |
 | N53 | Phase 6 | frontend | Medium | Web Share with files was only exercised through the desktop fallback here; Android Chrome and iOS Safari need a manual check on real phones | Owner: steps in the Phase 6 report |
 | N54 | Phase 6 | backend | Low | Gemini archetype calls take ~4–5 s each and run once per music/books shade save; no daily budget cap yet | Add a per-day cap or queue if usage grows (Phase 9 analytics will show volume) |
 | N55 | Phase 6 | ops | Low | Docker Desktop wasn't running on 2026-11-23, so local MongoDB was down; checks ran on `npm run dev:memory` instead | Start Docker Desktop for `dev:local` with the seeded database |
@@ -74,11 +73,14 @@
 | N70 | Phase 9 | backend | Low | Interlinked "opened" counts every open by a non-owner, including reloads and repeat visits | Count unique visitors (e.g. a daily hashed key) if the funnel needs precision |
 | N71 | Phase 9 | backend | Low | The launch board runs its counts live on each load (fine at launch scale; the dots figure scans visible users) | Cache for a minute or precompute if it gets slow past ~10k users |
 | N72 | Phase 9 | frontend | Low | Toasts (several at once, e.g. "Fist bump sent" plus a live notification) stack over the top bar on phones (see N35) | Move the toaster below the chips row on phones |
+| N73 | Phase 10 | content | Medium | The first owner avatar set (24 JPEGs, kept as-is for now) has items worth a look before launch: av23 shows a real person's face (a film still), av04 and av11 show smoking (av04 also a liquor bottle), av09 and av13 are Pepe variants, and several are recognisable franchise characters. All of them appear on public share cards and link previews | Owner reviews and swaps any of them: drop the new file into `frontend/avatars-src/` with the same id and run `npm run avatars` |
+| N74 | Phase 10 | backend | Low | Migration 002 picks a fallback avatar with `AVATAR_IDS[n % AVATAR_IDS.length]`, so its result depends on how many avatars exist when it runs | Harmless now (it has run, and migrated docs are skipped); pin it to the original 24 ids if it is ever re-run on old data |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N52 | The avatar sprite existed twice (frontend and backend) | Phase 10: `npm run avatars` builds both apps' avatars from one folder (`frontend/avatars-src/`) |
 | N62 | Admin event actions weren't audit-logged | Phase 9: every changing admin request is audit-logged by `requireAdmin` |
 | N27 | Archetypes would send TMDb data to Gemini | Phase 6: film archetypes are rule-based; only MusicBrainz, Open Library and text items go to Gemini |
 | N9 | "Only N people in Delhi" fired for nearly every item at launch | Phase 5: also needs ≥ 30 people in the shade |

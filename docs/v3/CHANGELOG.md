@@ -2,6 +2,15 @@
 
 Newest first. One section per phase.
 
+## Phase 10 — UX pass (in progress)
+
+- **Avatars are real images now.** The 24 generated geometric SVGs are replaced by the owner's
+  images, cropped to squares (custom crops for 11 of them) and served as 96 px / 256 px WebP
+  (≈ 1.9 kB / 7.3 kB each, cached forever by content hash). Same ids, so everyone keeps their pick.
+  Share cards and link previews use matching 256 px JPEGs.
+- **`npm run avatars`** (frontend) rebuilds everything from `frontend/avatars-src/`; the old
+  `generate-avatars.mjs` and both copies of `avatars.svg` are gone (N52).
+
 ## Phase 9 — Intro, admin board, analytics, polish (2026-11-24)
 
 - **First-visit intro** over the globe: "you look lonely." glitches into the Shades line, then
