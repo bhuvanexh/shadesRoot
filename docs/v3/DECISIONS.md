@@ -5,6 +5,7 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-25 | The People HUD reads "{n} anons putting Delhi on the map" and nothing else: the milestone text is dropped from the UI, and the dev-only demo count moves from the line to a hover tooltip. The "Claim your dot" wording is unchanged | Owner: shorter, and "dots" didn't sound good; owner wrote the wording |
 | 2026-11-24 | Base chat is called **/b/** in all user-facing text (tagline "GC no one asked for"; rules line links to TV Tropes "Rules of the Internet"); the 30-day note is dropped from the header (retention unchanged). Admin console, routes and code keep "Base" | Owner's request |
 | 2026-11-24 | Place names (map localities, cities, taste-label area names) are amber and bold; usernames unchanged. The amber is a per-lighting `place` token, paler than the event accent, AA on land | Owner: area names didn't stand out from usernames |
 | 2026-11-24 | "Coming soon" is shown as a faded item with a hint on hover, focus or tap (2 s), never as a word or a strike-through; globe cities likewise ("Mumbai · coming soon" popup) | Owner chose the recommendation; a strike-through reads as "cancelled" |

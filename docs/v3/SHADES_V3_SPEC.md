@@ -333,14 +333,15 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 
 - **A dot appears once someone has a location and at least one filled shade.** That is "claiming your
   dot".
-- HUD line: **"{n} dots lit in Delhi"**, with milestones at 50 / 100 / 250 / 500 / 1000 (then every
-  1,000) and a **Claim your dot** button for anyone who hasn't.
+- HUD line: **"{n} anons putting Delhi on the map"** ("1 anon" for one) and a **Claim your dot**
+  button for anyone who hasn't. The milestone text ("N more to 1000") was dropped in Phase 10; the
+  server still returns `nextMilestone`.
 - A dot is hidden while its owner is a guest inactive for more than 14 days.
 - **Founding dots:** the first 100 Google users to complete a shade get `foundingNumber` 1–100, shown as
   a badge on the profile and the shade card. A guest who upgrades gets the next number if still under
   100.
 - Counts include only real, active users. Demo users never count and never appear in production.
-  (In development the HUD adds demo users and labels them, so the local globe isn't "0 dots lit".)
+  (In development the HUD adds demo users so the local globe isn't empty; a hover tooltip says how many.)
 
 ### 7.4 Events mode
 
