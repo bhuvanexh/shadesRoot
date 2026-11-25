@@ -80,6 +80,9 @@
 | N77 | Phase 10 | frontend | Low | Playwright treats `aria-disabled` items as not tappable, so UI checks force taps on "coming soon" items; real taps work | None; noted for future test scripts |
 | N73 | Phase 10 | content | Medium | The first owner avatar set (24 JPEGs, kept as-is for now) has items worth a look before launch: av23 shows a real person's face (a film still), av04 and av11 show smoking (av04 also a liquor bottle), av09 and av13 are Pepe variants, and several are recognisable franchise characters. All of them appear on public share cards and link previews | Owner reviews and swaps any of them: drop the new file into `frontend/avatars-src/` with the same id and run `npm run avatars` |
 | N74 | Phase 10 | backend | Low | Migration 002 picks a fallback avatar with `AVATAR_IDS[n % AVATAR_IDS.length]`, so its result depends on how many avatars exist when it runs | Harmless now (it has run, and migrated docs are skipped); pin it to the original 24 ids if it is ever re-run on old data |
+| N75 | Phase 10 | content | High | The intro's hero art is a film still (owner's stand-in, `frontend/intro-src/hero.jpg`). It is shown to every first-time visitor | Replace with art Shades owns or licenses before launch: swap the file, re-export `public/intro/hero.webp`, adjust `assets.focus` in `introConfig.js` |
+| N76 | Phase 10 | content | Low | The intro still is only 999 × 562, so it looks soft on large and high-density screens (the rain, grade and scanlines hide most of it) | Use ≥ 1920 px wide art for the final version |
+| N77 | Phase 10 | frontend | Low | Toasts render above the intro (seen with the API down: "Couldn't reach Shades" sits over the first frame), contradicting the walkthrough's "toasts never block the intro" | Hold network toasts while the intro is open, or put the toaster under the intro's z-index |
 
 ## Resolved
 

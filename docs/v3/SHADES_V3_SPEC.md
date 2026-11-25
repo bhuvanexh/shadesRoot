@@ -632,15 +632,21 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - Steps: animated hero → "Pick your shade" (multi-select Music / Film / Books / Other, plus **Skip**) →
   fades into the globe with the chips preselected.
 - **Art direction and final copy belong to the owner.** Build it with placeholder visuals and copy that
-  are easy to swap (all strings and asset paths in one config). Placeholder copy: "you look lonely."
-  glitching into the Shades line.
+  are easy to swap (all strings and asset paths in one config).
+- Current version (Phase 10, owner's direction): neon-noir over a full-screen still (a film still as a
+  stand-in until Shades has art it owns, NOTICED N75). Frame 1 "you look lonely." — the last word
+  scrambles through katakana and terminal glyphs between "lonely" and "lost", stuttering faster, and
+  settles on "lost"; the frame tears (RGB split, slices, flash) into frame 2, "SHADES can fix that."
+  with the tagline; then "Pick your shade". Rain, a slow push-in on the art and a flickering neon
+  wash run underneath; all of it is transform/opacity only. Screen readers get the plain lines.
 - Budget: intro assets ≤ 300 kB before the animation's first paint; the map chunk starts prefetching
   immediately.
 - Built (Phase 9): copy, art paths and timings live in `frontend/src/intro/introConfig.js` (bump its
   `storageKey` to show the intro to everyone again). It plays on the first visit to the globe itself;
   a first visit through a shared link (a profile, an event, an Interlinked test) goes straight to what
   was shared, and the intro waits for the next plain visit. Escape or "Skip intro" skips. With reduced
-  motion the glitch becomes a fade and the camera jumps instead of flying. Settings → "Replay intro"
+  motion there is no scramble, rain or glitch (the words simply swap) and the camera jumps instead of
+  flying. Settings → "Replay intro"
   opens `/?intro=1`.
 
 ---

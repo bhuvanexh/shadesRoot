@@ -21,8 +21,9 @@ fist bump → accepted → share card → Interlinked test → event card.** Run
 
 ## Steps
 
-1. **First visit.** Open `http://localhost:5173/`. The intro covers the globe: "you look lonely."
-   glitches into **SHADES** and the tagline; "Skip intro" sits bottom right.
+1. **First visit.** Open `http://localhost:5173/`. The intro covers the globe: rain over the neon still,
+   "you look lonely." with the word scrambling between lonely and lost, then a glitch into
+   **SHADES can fix that.** and the tagline; "Skip intro" sits bottom right.
 2. **Intro.** "Pick your shade" appears. "Show me Delhi" stays disabled until you pick; Other is
    greyed out ("soon"). Pick **Music**, then **Show me Delhi**.
 3. **Globe.** The overlay fades, the camera flies from the globe into Delhi, and the **Music** chip
