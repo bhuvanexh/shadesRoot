@@ -4,6 +4,13 @@ Newest first. One section per phase.
 
 ## Phase 10 — UX pass after review (2026-11-24)
 
+- **Socials, compact:** Instagram, a music link and Letterboxd up front; Goodreads, Discord, X and
+  an other link behind icons; placeholders instead of hint text; usernames, not URLs. The one
+  music field takes Spotify or Apple Music links (profiles show "Apple Music" for those). The
+  settings card went from about 800 px to about 390 px and the fist-bump sheet from about 840 px
+  to about 420 px; both fit a 360 × 640 phone without scrolling.
+- **Fixed:** modals opened from a map panel were clipped to the panel (the fist-bump sheet lost
+  its title and close button); they now centre on the screen.
 - **Demo events always there:** `npm run dev:local` re-dates the local demo events around now on
   every start (16 today, 8 on now; more tomorrow and at the weekend; 11 weekly series). Local
   database only.

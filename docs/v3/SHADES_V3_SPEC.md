@@ -123,7 +123,7 @@ music, film and books together is what separates Shades from single-medium apps.
 | `pronouns` | Optional. she/her, he/him, they/them, or custom ≤ 20 chars (filtered) |
 | `avatar` | One of a preset set of ~24 owner-supplied avatar images, stored as an id (`av01` …). Ids are permanent; the art behind an id can be swapped. Built from `frontend/avatars-src/` by `npm run avatars` (square crop, WebP for the app, JPEG for share cards). The first set is a placeholder pending the owner's review of theme. **User uploads are removed** (and the broken S3 path with them) |
 | `location` | See 4.5 |
-| `socials` | Optional: Instagram, Letterboxd, Spotify (profile or public playlist URL), Goodreads, Discord, X, one other URL. Validated. **Visible only to accepted fist-bump connections.** Asked for at the first fist bump, editable in settings |
+| `socials` | Optional: Instagram and Letterboxd usernames, one music link (Spotify or Apple Music, profile or playlist), and, behind icons, Goodreads (a profile link), Discord and X usernames and one other link. Validated; a pasted @name or profile URL is reduced to the username. **Visible only to accepted fist-bump connections.** Asked for at the first fist bump, editable in settings. The form shows Instagram, music and Letterboxd up front, the rest behind icons, and no hint text under fields (the placeholder is the example), so it and the fist-bump sheet never need scrolling |
 | Age | "I'm 18 or older" confirmation when the account is created |
 
 ### 4.5 Location (privacy-critical)
@@ -638,7 +638,7 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Art direction and final copy belong to the owner.** Build it with placeholder visuals and copy that
   are easy to swap (all strings and asset paths in one config).
 - Current version (Phase 10, owner's direction): neon-noir over a full-screen still (a film still as a
-  stand-in until Shades has art it owns, NOTICED N75). Frame 1 "you look lonely." — the last word
+  stand-in until Shades has art it owns, NOTICED N80). Frame 1 "you look lonely." — the last word
   scrambles through katakana and terminal glyphs between "lonely" and "lost", stuttering faster, and
   settles on "lost"; the frame tears (RGB split, slices, flash) into frame 2, "SHADES can fix that."
   with the tagline; then "Pick your shade". Rain, a slow push-in on the art and a flickering neon
