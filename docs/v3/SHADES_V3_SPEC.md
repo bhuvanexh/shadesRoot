@@ -298,6 +298,14 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   group, rotate through all their items. In "All", rotate across shades with a small shade icon
   (music note, clapperboard, open book: the same icons as the rest of the app).
   In groups of 5 or more, an item needs at least 2 people there to be ranked by distinctiveness.
+- **Merging clusters when zooming out (Phase 10).** From zoom 10 up every local area has its label.
+  Below 10, local labels that would collide on screen are replaced by their **region** label (Central,
+  South, North, East and West Delhi, Gurugram, Noida, Ghaziabad, Faridabad: each area belongs to the
+  nearest region anchor), and when even the three biggest regions can't fit, by one **Delhi NCR**
+  label with the total. Region and NCR labels are compact (name and count; no cycling item line). The
+  number on a merged label is always the sum of what it merges. Decided when the camera settles (§17), on the device,
+  from the same area data. Tapping a region flies in so it splits into local areas (no list); tapping
+  Delhi NCR flies in to the regions; only local labels open the area list.
 - **"#1 item" of a shade** = rank 1 of its first non-empty list (Music: artist, then album, then song).
   In "All", pills show the #1 of the person's first filled shade (Music, Film, Books).
 - **API:** `GET /people/dots?shade=` (compact rows: id, username, avatar, pos, shades filled, #1 item
@@ -616,6 +624,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - Input placeholders read as hints: lighter, softer colour, slightly italic.
 - **Mapbox logo and attribution** always stay visible (Mapbox terms). The attribution is the
   compact ⓘ beside the logo; a panel's backdrop leaves them uncovered.
+- **Place names on the dot cloud:** the names of the busiest places (Connaught Place, Saket, Hauz Khas,
+  Dwarka…) show from zoom 10.5, as soon as the dots do, a size up and fully opaque; the other localities
+  follow from 10.9. Their layers sit above the usernames, so a crowd of usernames can't push a place name
+  out (Mapbox places top layers first).
 - **Place names** (localities, cities, the area name on taste labels) are amber and bold so they
   never read as usernames; the amber is paler than the event accent and set per lighting.
 - **Coming soon** is never a word on the item: it is faded, and hover, keyboard focus or a tap

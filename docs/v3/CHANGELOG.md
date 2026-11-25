@@ -22,6 +22,9 @@ Newest first. One section per phase.
   With a shade chip on, every people list (area, In view, Near me) shows just that shade, one line
   per person that rotates through their top albums, artists and songs ("ALBUMS Blonde, AM, In
   Rainbows"), titles only. New public `GET /people/picks`.
+- **Clusters merge when you zoom out:** crowded local clusters become regions ("South Delhi · 655") and finally one "Delhi NCR · 2030"; tapping zooms in.
+- **Place names stay visible:** the names of the busiest places (Connaught Place, Saket…) now show with the dots from zoom 10.5, larger and brighter, and can no longer be pushed out by usernames. Cluster labels fade in.
+- **Dev data:** `npm run seed:load` now makes 1,200 people (was 2,000) with real-looking usernames instead of load_0001…. Re-run it to refresh the local globe.
 - **Search in people lists** (area, In view, Near me): type part of a username; In view looks at everyone on the map.
 - **Event card** redesigned: save, share and close are small round icons top right; a LIVE NOW pill; the venue on one clean line; a soft "who's going" row; two buttons (I'm in, Take me there). On phones the card hugs its content instead of stretching.
 - **People HUD** is one short line: "2027 anons putting Delhi on the map" (no milestone text; the dev demo note is a tooltip).
