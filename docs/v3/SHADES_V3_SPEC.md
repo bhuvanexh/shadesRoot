@@ -320,6 +320,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   view when it was opened, by match) and **Near me** (everyone by distance from your own dot, "~3 km"; without
   a dot, a prompt to light one). Kept in the URL as `?list=view|near`. Distances use dot positions,
   never raw coordinates (§18).
+- **Search (Phase 10):** every people list (area sheet, In view, Near me) has a username search box. It's
+  case-insensitive, matches anywhere in the name and ignores a leading @. In the area sheet it looks
+  inside that area; in In view it looks at everyone on the map (so a person can be found from
+  anywhere); Near me already holds everyone. Esc clears the text before it closes the panel.
 - **Gate prompt** (viewer has no account or no filled shade): "Fill any shade to see what you and
   @riya share." → sign-in or the short onboarding. Such a viewer has no items yet, so there is no shared
   count; when @riya's #1 item is listed by only a few people (the "only N" rule) the prompt adds "Their

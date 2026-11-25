@@ -15,6 +15,7 @@ Newest first. One section per phase.
   With a shade chip on, every people list (area, In view, Near me) shows just that shade, one line
   per person that rotates through their top albums, artists and songs ("ALBUMS Blonde, AM, In
   Rainbows"), titles only. New public `GET /people/picks`.
+- **Search in people lists** (area, In view, Near me): type part of a username; In view looks at everyone on the map.
 - **Event card** redesigned: save, share and close are small round icons top right; a LIVE NOW pill; the venue on one clean line; a soft "who's going" row; two buttons (I'm in, Take me there). On phones the card hugs its content instead of stretching.
 - **People HUD** is one short line: "2027 anons putting Delhi on the map" (no milestone text; the dev demo note is a tooltip).
 - **/b/ chat** (was Base): new header and rules link; the admin ⋯ menu is a popover; closing a profile opened from the chat returns to the same message; count and a send icon sit inside the message box.
