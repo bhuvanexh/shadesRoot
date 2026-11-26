@@ -22,8 +22,8 @@ fist bump → accepted → share card → Interlinked test → event card.** Run
 ## Steps
 
 1. **First visit.** Open `http://localhost:5173/`. The intro covers the globe: rain over the neon still,
-   "you look lost cuh", then a glitch into
-   **SHADES can fix that.** and the tagline (about 3 seconds in all); "Skip intro" sits bottom right.
+   "you look lost CUH" (CUH in neon capitals), then a glitch into
+   **SHADES can fix that.** and the tagline (about 4 seconds in all); "Skip intro" sits bottom right.
 2. **Intro.** "Pick your shade" appears. "Show me Delhi" stays disabled until you pick; Other is
    greyed out ("soon"). Pick **Music** ("Music, interlinked!" toast), then **Show me Delhi**.
 3. **Globe.** The overlay fades, the camera flies from the globe into Delhi, and the **Music** chip
