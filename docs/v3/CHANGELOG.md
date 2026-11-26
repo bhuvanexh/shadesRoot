@@ -2,6 +2,25 @@
 
 Newest first. One section per phase.
 
+## Phase 11 — Events overhaul (2026-11-26)
+
+- **Calm bottom bar:** the dice, "18 plans today in Delhi NCR" and a **Plans** button (with a badge
+  when filters are on). No shade chips in Events.
+- **Plans panel:** search, All plans | Near me, When (incl. Next 7 days), kinds that actually have
+  plans coming up, price, a time, sort; Popular this week and Groups that keep hosting. Filters apply
+  to the globe.
+- **Near me works:** it frames you and the nearest plans and lists them by distance. It no longer
+  switches itself on or moves the map when the browser already had your location.
+- **Same place:** two plans at one venue show as one sign ("· 2 plans") that opens a short list.
+- **Event page** (`/e/…`): live status, I'm in, Take me there, Share, Save, Add to calendar, the
+  organising group, who's going. Shared links open it straight on the events globe; the intro waits
+  until the visitor switches to People.
+- **Organising groups** (`/g/…`): what they do, Instagram / WhatsApp / website, upcoming and past
+  plans. Admins manage them (new Groups tab, picker in the editor); submitters can pick one or
+  suggest a new one with their event.
+- **Plans on profiles:** the events someone is in, for signed-in viewers; hide them in Settings.
+- Dev: demo groups seeded and attached to demo events; two of today's demo plans share a venue.
+
 ## Phase 10 — UX pass after review (2026-11-24)
 
 - **Intro, simpler and quicker:** the first line is just "you look lost CUH", then "Shades can fix

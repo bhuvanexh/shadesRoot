@@ -363,12 +363,35 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   today; on a Sunday it means today. The API takes `from`/`to` (or `window=`) and defaults to today;
   "Today" leaves out what has already ended. The window is in the URL (`?when=tomorrow|weekend`). The
   scrubber works within the selected day; for the weekend it has a Sat | Sun switch.
-- Shade chips filter events by their type's shade.
-- The event type filter takes **several types at once** (none picked = every type); the selection is
-  in the URL (`?types=<id>,<id>`) and the trigger reads "🎸 Music + 2" (Phase 10).
+- No shade chips in Events mode (Phase 11): events are social plans; they're filtered by their own
+  admin-made **kinds** (event types). The type filter takes several at once (`?types=<id>,<id>`).
+- **Bottom dock (Phase 11):** only the dice (Surprise me), the count ("18 plans today in Delhi NCR")
+  and a **Plans** button whose badge counts the active filters. Everything else lives in the Plans
+  panel.
+- **Plans panel** (`/plans`, a panel over the events globe): search (this list only), **All plans |
+  Near me**, When (Today · Tomorrow · This weekend · Next 7 days), Kind (only kinds with plans in the
+  next 30 days, plus any already picked), Price (Any · Free · Paid; `?price=free|paid`), "At a time"
+  (the scrubber), Sort (Soonest · Popular · Nearest), Clear filters. Filters are in the URL, so they
+  apply to the globe too. Above the list: **Popular this week** (most people going, hidden when no
+  one is) and **Groups that keep hosting**. "+ Add an event" is at the bottom.
+- **Near me (Phase 11):** the locate button asks for the location once, then frames you and the
+  nearest one or two plans (within 25 km; otherwise the single nearest) and opens Plans on Near me,
+  nearest first with distances ("900 m", "2.4 km"). A location the browser had already allowed only
+  places the "you are here" dot: it never moves the map or filters anything by itself. The location
+  stays on the device (§4.5).
+- **Same place (Phase 11):** plans within 30 m share one sign ("Depot48 · 2 plans"), live first then
+  soonest; tapping it opens a short list of them. Cluster bubbles count plans, not places.
 - Event card keeps: details, directions, source link, I'm in, Save, and "who's going" (block-aware):
   everyone sees how many are going; signed-in people also see a few faces, never anyone blocked
-  either way. Weekly events show "Every Tue · Sat". A **Share** button shares the `/e/` link.
+  either way. Weekly events show "Every Tue · Sat". A **Share** button shares the `/e/` link. It
+  also links to **More details** (Phase 11).
+- **Event page** (`/e/:key`, Phase 11): a panel over the events globe, which flies to the event.
+  Status (Live now / when), title, venue and distance, **I'm in** and **Take me there**, then **Share**,
+  Save and **Add to calendar** (an .ics file), the organising group, who's going (signed-in viewers
+  can open the list), description, kind, price, next dates, the source post. Shared links open here
+  directly, with no intro.
+- **Organising group page** (`/g/:slug`, Phase 11): name, what they do, Instagram / WhatsApp /
+  website, counts (upcoming, held lately, went), and Upcoming | Past plans.
 - "Add an event" (with `FEATURE_EVENT_SUBMISSIONS`) opens the submit form as a panel over the map.
 
 ---
@@ -381,6 +404,9 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   me**, **Share**.
 - Socials only for accepted connections. The server enforces this and the gate: viewers who don't
   qualify receive only the preview fields.
+- **Plans** (Phase 11): the upcoming events the person is in. Signed-in viewers only (like "who's
+  going"); blocked either way → hidden; the person can hide them (Settings → Plans, `showPlans`) and
+  still sees their own. `GET /users/:username/plans`.
 - Server-injected meta tags and an OG image for link previews (11.4).
 
 ---
@@ -526,6 +552,19 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - Event types get a `shade` field: Music → music; Film & Art → film; Books → books; all others →
   other. The admin can change it.
 - Lifecycle: `draft → published | rejected`, plus `cancelled`. `origin: admin | submission | import`.
+- **Organising groups** (Phase 11): the communities behind events (a run club, a book circle), not
+  groups of Shades users. Fields: name, slug, what they do (≤ 600, profanity-checked), emoji, colour,
+  links (Instagram handle, WhatsApp group invite or channel, https website; each checked against its
+  site), status `active | pending | rejected | hidden`. An event has at most one (`group`). Admins
+  create and edit them. A submitter picks a live group or suggests a new one; the suggestion is
+  `pending` and goes live when that event is approved (one review), or becomes `rejected` with it.
+  Events carry a small summary (name, slug, emoji, colour) only while the group is live. API:
+  `GET /groups` (live groups, most people going to their next-30-day plans first), `GET /groups/:slug`
+  (upcoming 60 days, past 90 days, counts); admin `GET /groups/admin/all`, `POST /groups/admin`,
+  `PATCH /groups/admin/:id`.
+- **Kinds of plan** (event types) are admin-driven; `GET /events/types` also returns `upcoming`
+  (plans in the next 30 days) so filters show only kinds with something coming up.
+- Windows: `today | tomorrow | weekend | week` (week = today and the next six days, Phase 11).
 - **Recurring events:** weekly on chosen weekdays, with an optional end date. Stored as a series;
   occurrences are expanded at query time for the requested window; single dates can be cancelled via
   exceptions. All date logic in IST. The series' first start gives the time of day and length (up to
@@ -572,7 +611,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   (`/admin?tab=queue`).
 - **Venues:** the saved venues library: search, rename (updates upcoming events), delete when unused.
 - **Queue:** submissions with duplicate warnings; approve, edit, or reject with a reason.
-- **Event types:** name, emoji, colour, shade, archive.
+- **Event types:** name, emoji, colour, shade (kept for the charts), archive.
+- **Groups** (Phase 11): organising groups: create, edit, hide / show; suggested ones show as
+  pending. The event editor has an organising-group picker; the queue shows a suggested group's
+  details next to its event.
 - **Moderation:** reports, Base chat messages (delete), mute and ban, force-rename a username.
   - Reports: every type, with what they point at; mark reviewed or actioned.
   - **Ban:** the person is signed out at once and can't sign in again ("This account is suspended").
@@ -725,6 +767,7 @@ and deployment/hosting (the owner decides later).
 | 8 | Events v3 | 3 |
 | 9 | Intro, admin board, analytics, polish | all |
 | 10 | UX pass after review (owner's list) | 9 |
+| 11 | Events overhaul: dock, Plans panel, near me, organising groups, event page, plans on profiles | 10 |
 
 Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
 
@@ -747,3 +790,4 @@ Update this table at the end of every phase.
 | 8 | Done, awaiting owner review | 2026-11-24 | Events v3: shades on types, windows (Today / Tomorrow / This weekend), weekly recurrence with single-date cancels, per-date "who's going", venue search + pin + saved venues, submissions with an admin queue and duplicate warnings, deep links; `FEATURE_EVENT_SUBMISSIONS` on. Branch `v3-phase-8-events` |
 | 9 | Done (merged into `v3`) | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |
 | 10 | Done (merged into `v3`) | 2026-11-26 | Owner-supplied avatar images, demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style, "interlinked" toasts; then amber place names, faded "coming soon" with a hint, people lists that follow the shade (`/people/picks`), and the "☰ N here" list (In view / Near me). Branch `v3-phase-10-ux` |
+| 11 | Done, awaiting owner review | 2026-11-26 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors. Branch `v3-phase-11-events` |
