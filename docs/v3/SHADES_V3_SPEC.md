@@ -650,10 +650,11 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Art direction and final copy belong to the owner.** Build it with placeholder visuals and copy that
   are easy to swap (all strings and asset paths in one config).
 - Current version (Phase 10, owner's direction): neon-noir over a full-screen still (a film still as a
-  stand-in until Shades has art it owns, NOTICED N80). Frame 1 "you look lonely." — the last word
-  scrambles through katakana and terminal glyphs between "lonely" and "lost", stuttering faster, and
-  settles on "lost"; the frame tears (RGB split, slices, flash) into frame 2, "SHADES can fix that."
-  with the tagline; then "Pick your shade". Rain, a slow push-in on the art and a flickering neon
+  stand-in until Shades has art it owns, NOTICED N80). Frame 1 is one line, "you look lost cuh", which decodes in from katakana and terminal glyphs;
+  the frame tears (RGB split, slices, flash) into frame 2, "SHADES can fix that." with the tagline;
+  then "Pick your shade", with "shade" (the platform name) in neon. Each shade picked shows a quick
+  "Music, interlinked!" toast (one at a time; un-picking is silent). The whole sequence takes about
+  3 seconds to reach the picker. Rain, a slow push-in on the art and a flickering neon
   wash run underneath; all of it is transform/opacity only. Screen readers get the plain lines.
 - Budget: intro assets ≤ 300 kB before the animation's first paint; the map chunk starts prefetching
   immediately.

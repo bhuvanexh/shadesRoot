@@ -4,6 +4,9 @@ Newest first. One section per phase.
 
 ## Phase 10 — UX pass after review (2026-11-24)
 
+- **Intro, simpler and quicker:** the first line is just "you look lost cuh", then "Shades can fix
+  that." The intro reaches the picker in about 3 seconds (it was about 10). In "Pick your shade" the
+  word "shade" glows, and every pick shows a quick "Music, interlinked!" toast.
 - **Socials, compact:** Instagram, a music link and Letterboxd up front; Goodreads, Discord, X and
   an other link behind icons; placeholders instead of hint text; usernames, not URLs. The one
   music field takes Spotify or Apple Music links (profiles show "Apple Music" for those). The
