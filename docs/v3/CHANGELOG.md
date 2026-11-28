@@ -2,6 +2,34 @@
 
 Newest first. One section per phase.
 
+## Phase 12, part A — The music index and the nightly reconcile (2026-11-28)
+
+Backend only; the visible parts (picker, covers in lists, admin Catalogue tab) come in part B.
+
+- **A music index of its own:** popular artists, albums and songs from ListenBrainz, imported in the
+  background with listener counts, genres and album covers. Run `npm run catalog:import` locally
+  (it carries on where it stopped). It needs a free ListenBrainz token in `LISTENBRAINZ_TOKEN`. A
+  starter list of about 66 mostly Indian artists goes first, because the open data has few of them.
+- **Faster, better music search:** results come from the index in a couple of milliseconds, most
+  picked on Shades first, then the most listened, with exact titles lifted. MusicBrainz is asked
+  only when the index finds fewer than 3, and if it's slow or down nothing breaks. There's a new
+  "Popular on Shades" list for before you type.
+- **Album covers:** albums (and songs, through their album) now carry a cover, so the picker and the
+  shade editor show music art too. Artists stay name-only.
+- **Typed items tidy themselves up:**
+  - "Kasoor - Prateek Kuhad", "kasoor by Prateek Kuhad (Live)" and "KASOOR — prateek kuhad" are now
+    one item.
+  - Every night, typed music items are matched with the real catalogue item when there's exactly
+    one clear answer. Lists keep their order, duplicates fold into one, and counts stay exact.
+  - Anything uncertain, and typed items that look like typos of each other, wait in an admin review
+    list. Every merge can be undone.
+- **Stays fresh:** new picks are searchable at once, "trending" counts the last 7 days, listener
+  counts refresh weekly, and new albums by known artists are picked up weekly.
+- **Admin API:** index status, the review list (merge / dismiss / undo), add an item by MusicBrainz
+  link, boost an item, run any catalogue job now.
+- **Migration 007:** new fields on existing items; typed items re-keyed with the stronger cleaning
+  (two that now mean the same thing are merged); list entries get the date they were added.
+
 ## Phase 11 — Events overhaul (2026-11-26)
 
 - **Events on profiles:** a **Shades | Events** toggle on a profile (it remembers which half you had

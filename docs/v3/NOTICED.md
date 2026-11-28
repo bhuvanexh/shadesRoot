@@ -91,6 +91,13 @@
 | N84 | Phase 10 | frontend | Medium | The shared Modal only handles Escape: it doesn't move focus into the dialog, trap Tab, or give focus back on close, so the page behind stays tabbable | Add a small focus trap, or mark the rest of the page `inert` while a modal is open |
 | N85 | Phase 11 | frontend | Low | `ProfileDrawer` (parked) renders `ProfileBody`, which now has the Shades \| Events toggle, so reviving the drawer brings the events half with it | Decide then whether the drawer wants the toggle |
 | N86 | Phase 11 | both | Low | "Been to" is built from "I'm in" taps, so it can't tell someone who went from someone who tapped and didn't; a check-in or "I went" prompt after the event would make it honest | Later phase, if the owner wants verified attendance |
+| N87 | Phase 12a | backend | Low | `npm run migrate:local` on an **empty** database fails at 002 ("ns does not exist: shades.users"), so a fresh local DB can't be migrated before any data exists | Make 002 (and others) skip collections that don't exist yet |
+| N88 | Phase 12a | backend | Low | Mongoose 9 warns on every `findOneAndUpdate(…, { new: true })` ("use `returnDocument: 'after'`"), across many modules; the logs fill up during jobs | One sweep replacing `new: true` with `returnDocument: 'after'` |
+| N89 | Phase 12a | backend | Low | Undoing a merge restores the typed item and its people, but not other typed items that had earlier been merged into it (they were re-pointed to the verified item) | Store re-pointed ids on the review row if chains of merges become common |
+| N90 | Phase 12a | frontend | Medium | Cover Art Archive warns of a thumbnail backlog: some 250 px covers 404 after the redirect | Part B: covers in lists must fall back to no tile on `onerror`, keeping rows aligned |
+| N91 | Phase 12a | backend | Low | The weekly new-release check adds new **albums/EPs** only, not their songs | Add the new album's top recordings once ListenBrainz has listeners for them (the next import or refresh) |
+| N92 | Phase 12a | backend | Low | MusicBrainz answered "busy" (503) a few times in the live check even at 1.5 s pacing (with other calls from the same IP). Reconcile retries those items the next night, but a busy night checks fewer | Pace background MusicBrainz calls at 2 s, or back off for a minute after two 503s in a row |
+| N93 | Phase 12a | backend | Low | `smoke-demo.js` wasn't run this phase (it needs a seeded API on a spare port); its one catalogue call (`/catalog/search?kind=artist&q=prateek`) is covered by the integration tests | Run it with the next seeded check |
 
 ## Resolved
 

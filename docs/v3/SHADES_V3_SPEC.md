@@ -173,16 +173,23 @@ Free text breaks matching, so items are picked from autocomplete and stored with
 | artist, album, song | **MusicBrainz** (artists, release groups, recordings) | Core data CC0; genres/tags CC BY-NC-SA 3.0 (non-commercial use). ~1 request/s per IP; User-Agent with contact required |
 | film, director | **TMDb** | Free for non-commercial use with the TMDB logo + "This product uses the TMDB API but is not endorsed or certified by TMDB."; posters may be shown; ML/AI uses reserved |
 | book, author | **Open Library** | Free; 3 requests/s with a contact User-Agent; covers may be shown |
+| popularity for artist, album, song (Phase 12, checked 28 Nov 2026) | **ListenBrainz** (same MusicBrainz ids) | One call per second; User-Agent with contact. **The per-artist top-albums / top-songs lists need a user token** (`LISTENBRAINZ_TOKEN`, refused without one since late Nov 2026); sitewide charts (top 1,000 per range) and batch listener counts (1,000 ids per call) work without |
+| album covers (Phase 12) | **Cover Art Archive** | No rate limit stated; 250 px thumbnails built from ListenBrainz's cover ids, or `/release-group/{mbid}/front-250` checked once. Some thumbnails 404 while the archive works through a backlog |
 
 - **Spotify is not used** (DECISIONS, Phase 2): its Developer Policy forbids analysing Spotify content
   to build user profiles and ingesting it into AI models, which is what matching does; Development
   Mode also needs the owner's Premium and caps users.
-- "Can't find it? Add as text" fallback: stored as *unverified*; matches only on normalised text.
-  Profanity-filtered.
+- "Can't find it? Add as text" fallback: stored as *unverified*; matches only on its cleaned text
+  (5.5: the same text always gives the same item). Profanity-filtered. Typed music items are
+  reconciled nightly with the verified catalogue (5.5).
 - Each provider sits behind a server-side adapter (pacing, one retry, mock for tests/offline dev).
-  Search results are cached in Redis (~24 h). Items Shades users already picked are listed first,
-  because MusicBrainz has no popularity signal; the album/song pickers suggest adding the artist.
-- Picker thumbnails: TMDb posters and Open Library covers only. No music art, no director photos.
+  Live search results are cached in Redis (~24 h). Music search answers from the local index
+  first (5.5); film and book search list items Shades users already picked first, then the
+  provider. The album/song pickers suggest adding the artist.
+- Images (Phase 12, owner): TMDb posters, Open Library covers and Cover Art Archive **album covers**
+  (songs use their album's cover). **No images** for artists, directors or authors: name only.
+  Shown in the picker and the shade editor; profile lists and the person preview follow in Phase
+  12 part B. Never on the globe, map labels or pills. Share cards: open question for part B.
 - Titles always come from the provider (search cache or lookup by id), never from the client.
 - Songs: many recordings of one song resolve to the same catalogue item (same cleaned title + main
   artist).
@@ -200,13 +207,92 @@ Free text breaks matching, so items are picked from autocomplete and stored with
   provider terms restrict feeding their data to AI models. When on, only MusicBrainz, Open Library
   and text items are embedded (never TMDb). "Same corner" (6.1) works from genres/tags, era and
   language without it.
-- API: `GET /shades` (definitions, public), `GET /catalog/search?kind=&q=` (account),
-  `GET|PUT|DELETE /users/me/shades/:shade`.
+- API: `GET /shades` (definitions, public), `GET /catalog/search?kind=&q=[&source=local|live]`
+  and `GET /catalog/popular?kind=` (account; 5.5), `GET|PUT|DELETE /users/me/shades/:shade`.
 
 ### 5.4 Migration from v1
 
 There are no real users. Drop v1 shade data, remove the Hobbies and Mood shades, rename Cinema to
 Film. The Letterboxd/Goodreads importers stay parked.
+
+### 5.5 The local music index and the nightly reconcile (Phase 12)
+
+**Index.** Popular artists, albums/EPs and songs live in `CatalogItem` itself (`source: 'import'`),
+keyed by MusicBrainz ids, so an imported item and a live pick are the same item.
+
+- **Importer** (`npm run catalog:import`, or the worker every 30 min when
+  `CATALOG_IMPORT_ENABLED=true`): a work list of artists from ListenBrainz sitewide charts (6 ranges)
+  and the artists behind the sitewide top songs and albums, plus the editable starter list
+  `backend/src/constants/catalogSeedArtists.json` (mostly Indian artists, resolved on MusicBrainz by
+  exact name; a single Indian artist wins a shared name; ambiguous names are skipped and listed in
+  the admin status). Starter and admin-added artists go first, then the most listened.
+- For each artist, 2 ListenBrainz calls give their top albums/EPs (12) and top songs (20, one per song
+  across recordings), with listeners, genres/tags, year and covers. Artists they record with join
+  the work list. It stops at `CATALOG_INDEX_TARGET` music items (default 50,000), a deadline or an
+  artist limit, and carries on from where it stopped. It needs `LISTENBRAINZ_TOKEN` (5.2) and stops
+  cleanly with that message without one. Measured: 100k items ≈ 93 MB data + 15 MB indexes.
+- **Rank:** `rankScore = (listeners + 100) × 10^boost`, boost 0–3 set by admins.
+
+**Search** (`GET /catalog/search`):
+
+- Every item keeps `searchKeys`: 1–10 character prefixes of every word of its title, artists and
+  aliases, in one indexed field. A query becomes prefix tokens and one `$all` lookup.
+- **Order:** items Shades users picked first (most picked first), then the rest by rank. An exact
+  title counts like 10× the listeners and a title starting with the query like ~3×. Measured on
+  100k synthetic items: p95 1.9 ms. Local results are cached 2 minutes, so a new pick shows up fast.
+- `source=local`: index only, for every keystroke (240 a minute per person). `source=live`: the
+  provider only, silent (`[]`) on failure or after 2.5 s. No `source`: music gives local results,
+  plus MusicBrainz below them only when local finds fewer than 3, silently.
+- `GET /catalog/popular?kind=`, "Popular on Shades" before typing: trending (picks in the last 7
+  days), then most picked, then (music) the most listened.
+- Typed items are never search results. Atlas Search (typo tolerance) stays a later option.
+
+**Typed items:**
+
+- Cleaned for identity (`typedKey`): case, accents, punctuation, a leading "the", "&" as "and",
+  versions ("(Remastered)", "(Live)", "- 2011 Remaster") and "feat./ft." are ignored.
+- Songs and albums typed as "Title - Artist" or "Title by Artist" become `title|artist`.
+- Text an earlier merge folded into a verified item (an alias) resolves straight to that item.
+
+**Nightly reconcile** (03:15 IST; `npm run catalog:reconcile` locally):
+
+- Goes through typed music items people list, most listed first. Each is checked against the local
+  index, then MusicBrainz (up to `CATALOG_RECONCILE_MB_PER_RUN` searches; typed "Title - Artist"
+  uses a fielded title + artist query).
+- It **auto-merges only when unambiguous:**
+  - with an artist typed: exactly one item with that title by that artist;
+  - otherwise one item with that title, or one with at least 10× the listeners of the next, **and**
+    that item has ≥ 500 listeners or Shades picks. Songs and albums with no artist typed must also
+    have been checked on MusicBrainz.
+- **A merge:**
+  - moves every pick at the same rank, drops a duplicate if the person already listed the target,
+    and re-ranks;
+  - bumps the shade version (match and card caches refresh) and recounts both items (rarity and
+    matching never double count);
+  - keeps the typed text as an alias and the typed item with `mergedInto`;
+  - writes an audit row (`via: job`) and an `auto-merged` review row admins can **undo**.
+- Anything else close goes to the admin **possible matches** list (`CatalogMatchReview`), with each
+  candidate's reason: exact, same title / other artist, close spelling.
+- Typed items that look like typos of each other (edit distance 1–2) go to the list as
+  **duplicates**, never merged automatically.
+- Re-checks come after 1, 3, 7, then every 30 days. An item an admin dismissed or un-merged is
+  never re-checked.
+
+**Freshness:**
+
+- Picks join the index at once (search keys are written on save).
+- Trending is recounted daily at 03:05 from list entries' `addedAt`.
+- Listeners are refreshed weekly (Sundays 04:30, batches of 1,000).
+- New albums/EPs from the last 14 days by the top 2,000 indexed artists and every picked artist are
+  checked weekly on MusicBrainz (Saturdays 02:00, about 1.5 s per artist, no live or compilation
+  releases).
+
+**Admin API** (`/admin/catalog/*`; the screen is Phase 12 part B):
+
+- `status`; `reviews` (list, merge into a candidate, dismiss, undo).
+- `items` (search with boost and listeners) and `PATCH items/:id {boost}`.
+- `index {ref}`: add an item by MusicBrainz link or id; an artist also jumps the import queue.
+- `jobs/:job`: run now, queued with the worker, or in-process and bounded without one.
 
 ---
 
@@ -653,6 +739,9 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   total plus the last 7 days. Demo users never count (development has an "include demo" switch).
   "Opened" counts opens of a test link by anyone but its owner.
 - **Charts:** Delhi's shade images (11.3).
+- **Catalogue** (Phase 12): music index status and job runs, the "possible matches" list (merge,
+  dismiss, undo), add to index by MusicBrainz link, and boosts (5.5). API in part A; the tab
+  comes in part B.
 - **Audit log** of every admin action: every admin request that changes something is recorded once
   it succeeds (who, the action, the target, a short summary with secrets hidden; no IP addresses),
   and so is `npm run admin:promote`. Kept forever. **[default]**
@@ -794,6 +883,8 @@ and deployment/hosting (the owner decides later).
 | 9 | Intro, admin board, analytics, polish | all |
 | 10 | UX pass after review (owner's list) | 9 |
 | 11 | Events overhaul: dock, Plans panel, near me, organising groups, event page, plans on profiles | 10 |
+| 12a | Shades and the music catalogue, part A: music index importer, local search, nightly reconcile of typed items, freshness jobs, admin catalogue API | 11 |
+| 12b | Part B: share card without location, rarity line, covers in lists, picker UI, admin Catalogue tab, leftover UI fixes | 12a |
 
 Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
 
@@ -817,3 +908,4 @@ Update this table at the end of every phase.
 | 9 | Done (merged into `v3`) | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |
 | 10 | Done (merged into `v3`) | 2026-11-26 | Owner-supplied avatar images, demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style, "interlinked" toasts; then amber place names, faded "coming soon" with a hint, people lists that follow the shade (`/people/picks`), and the "☰ N here" list (In view / Near me). Branch `v3-phase-10-ux` |
 | 11 | Done (merged into `v3`) | 2026-11-29 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors; then the "Quiet here" pill, a richer person preview with a stranger-safety note, an account-page tidy-up, and the theme simplified to two pinned lightings (Day / Night, no more time-of-day auto-follow). Branch `v3-phase-11-events` |
+| 12a | Done, awaiting owner review | 2026-11-28 | Music index (ListenBrainz importer with starter list, resumable; needs the owner's `LISTENBRAINZ_TOKEN`), local prefix search with a quiet MusicBrainz fallback and "Popular on Shades", stronger cleaning of typed items, nightly reconcile with strict auto-merge, review list and undo, typo duplicates, trending / weekly listeners / weekly new releases, admin catalogue API, migration 007. Backend only (+ docs). Branch `v3-phase-12a-music-index` |
