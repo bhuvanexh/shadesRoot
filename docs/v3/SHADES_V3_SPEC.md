@@ -573,7 +573,7 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   `pending` and goes live when that event is approved (one review), or becomes `rejected` with it.
   Events carry a small summary (name, slug, emoji, colour) only while the group is live. API:
   `GET /groups` (live groups, most people going to their next-30-day plans first), `GET /groups/:slug`
-  (upcoming 60 days, past 90 days, counts); admin `GET /groups/admin/all`, `POST /groups/admin`,
+  (upcoming = plans not yet ended in the next 60 days, the same number the list shows; past 90 days; counts); admin `GET /groups/admin/all`, `POST /groups/admin`,
   `PATCH /groups/admin/:id`.
 - **Kinds of plan** (event types) are admin-driven; `GET /events/types` also returns `upcoming`
   (plans in the next 30 days) so filters show only kinds with something coming up.
