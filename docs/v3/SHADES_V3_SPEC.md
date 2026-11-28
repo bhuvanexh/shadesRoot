@@ -225,10 +225,23 @@ keyed by MusicBrainz ids, so an imported item and a live pick are the same item.
   and the artists behind the sitewide top songs and albums, plus the editable starter list
   `backend/src/constants/catalogSeedArtists.json` (mostly Indian artists, resolved on MusicBrainz by
   exact name; a single Indian artist wins a shared name; ambiguous names are skipped and listed in
-  the admin status). Starter and admin-added artists go first, then the most listened.
-- For each artist, 2 ListenBrainz calls give their top albums/EPs (12) and top songs (20, one per song
-  across recordings), with listeners, genres/tags, year and covers. Artists they record with join
-  the work list. It stops at `CATALOG_INDEX_TARGET` music items (default 50,000), a deadline or an
+  the admin status). Starter and admin-added artists go first.
+- **Indian share.** ListenBrainz's charts hold almost no Indian music (its top 1,000 artists by
+  country list 553 from the US and none from India), and Indian artists have small counts (an Indian
+  artist's 20th song has ~100 listeners). So after the starter artists, Indian and other artists are
+  taken **interleaved**, so that Indian artists hold about `CATALOG_INDIAN_SHARE` (default 40%) of the
+  items imported at every point. An artist is Indian when it is on the starter list or MusicBrainz
+  gives its area as India or Pakistan. Artists recorded with an Indian artist are queued as probably
+  Indian (Bollywood and Punjabi music is very collaborative) and confirmed by their area; either side
+  gives way when it has nobody left.
+- **No listener floor** (owner, Phase 12): the target and the listener order bound the index.
+  Measured on 20 artists, a small global artist's top 20 songs still have 80–1,600 listeners and an
+  Indian artist's 20th song ~100, so a floor would remove almost only Indian music. Old English
+  songs need no year rule: a Beatles song has hundreds of thousands of listeners, an obscure 1974
+  B-side almost none, so it comes last.
+- For each artist, 2 ListenBrainz calls give their top albums/EPs and top songs (one per song across
+  recordings), with listeners, genres/tags, year and covers: **12 albums and 20 songs, or 20 and 50
+  for an Indian artist.** Artists they record with join the work list. It stops at `CATALOG_INDEX_TARGET` music items (default 50,000), a deadline or an
   artist limit, and carries on from where it stopped. It needs `LISTENBRAINZ_TOKEN` (5.2) and stops
   cleanly with that message without one. Measured: 100k items ≈ 93 MB data + 15 MB indexes.
 - **Rank:** `rankScore = (listeners + 100) × 10^boost`, boost 0–3 set by admins.

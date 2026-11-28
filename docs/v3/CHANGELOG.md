@@ -14,6 +14,10 @@ Backend only; the visible parts (picker, covers in lists, admin Catalogue tab) c
   picked on Shades first, then the most listened, with exact titles lifted. MusicBrainz is asked
   only when the index finds fewer than 3, and if it's slow or down nothing breaks. There's a new
   "Popular on Shades" list for before you type.
+- **A real share of Indian music:** ListenBrainz's charts hold almost no Indian artists, so the
+  import reserves about 40% of the index for them (setting `CATALOG_INDIAN_SHARE`). The starter
+  list goes first, then artists they've recorded with, and Indian artists get longer lists (20 albums
+  and 50 songs against 12 and 20). There is no listener floor, so quieter songs stay in.
 - **Album covers:** albums (and songs, through their album) now carry a cover, so the picker and the
   shade editor show music art too. Artists stay name-only.
 - **Typed items tidy themselves up:**
