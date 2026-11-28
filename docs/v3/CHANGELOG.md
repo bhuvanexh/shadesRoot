@@ -4,6 +4,11 @@ Newest first. One section per phase.
 
 ## Phase 11 — Events overhaul (2026-11-26)
 
+- **Bright-mode toast:** every time you switch the lighting to Day, a small card slides in at the top
+  with the `brightmode.jpg` image and the words "Bright mode", then fades after ~2 s. Switching back and
+  forth replaces it rather than stacking; re-tapping Day while already in Day does nothing; reduced motion
+  turns the slide off. The image is a cartoon still, which spec §15 ("original art only") rules out —
+  flagged to the owner in DECISIONS.
 - **Theme, simplified:** no more time-of-day auto-follow. Just two lightings now, Day and Night
   (the default), picked from the same toggle as before — dawn and dusk are gone, along with the
   "Auto" option that used to cycle through all four by the clock.

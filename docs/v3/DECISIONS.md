@@ -151,6 +151,7 @@
 | 2026-11-22 | ESLint rules that the existing code breaks are set to `warn` (not `error`) for now | `npm run lint` must pass without hand-refactoring in Phase 0. Tighten as phases rewrite code |
 | 2026-11-22 | The owner pushes all repositories and creates remotes themselves; agents do not push | Owner preference |
 | 2026-11-22 | Old docs are archived under `docs/archive/v1`, `docs/archive/v2` and `docs/archive/briefing-2026-11` | Keep history; build only from `docs/v3/` |
+| 2026-11-28 | **Switching to Day shows a "Bright mode" toast** with `frontend/public/assets/brightmode.jpg` (react-hot-toast custom toast, top-centre, ~2 s, fixed id so rapid toggles don't stack, only on a real switch to Day). **OPEN QUESTION for the owner:** the image is a cartoon still, and spec §15 says "Original art only. No film stills … or recreations of copyrighted characters". Built as requested; the spec line is unchanged until the owner confirms an exception or swaps the image (one file, same name) | Owner request |
 
 ## Parked
 
