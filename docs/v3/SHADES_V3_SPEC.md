@@ -414,9 +414,11 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 ## 8. Profile page
 
 - Route `/u/:username`. Opens as a panel over the map and also works as a direct link.
-- Shows: avatar, username, pronouns, locality, founding badge, each filled shade (ranked lists), the
-  match block (if the viewer qualifies), and buttons **Fist bump**, **Take the Interlinked test with
-  me**, **Share**.
+- Shows: avatar, username, pronouns, locality, founding badge, each filled shade (ranked lists,
+  tinted by the shade's own accent — Phase 11, the same cyan/pink/amber as the share cards and the
+  intro's shade chips), the match block (if the viewer qualifies), and buttons **Fist bump**,
+  **Interlinked test** (Phase 11: shortened from "Take the Interlinked test with me" so it sits on
+  one line next to **Share my card**), **Share**.
 - Socials only for accepted connections. The server enforces this and the gate: viewers who don't
   qualify receive only the preview fields.
 - **Plans** (Phase 11): the upcoming events the person is in. Signed-in viewers only (like "who's
