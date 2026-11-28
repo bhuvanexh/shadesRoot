@@ -4,6 +4,9 @@ Newest first. One section per phase.
 
 ## Phase 11 — Events overhaul (2026-11-26)
 
+- **Person preview, richer:** each shade's row now shows every pick, not just the #1 item
+  ("In Rainbows, Kandisa, OK Computer"), truncated to one line. A "Trust, trust who ??" stranger-safety
+  note fills the space below (hidden on your own preview).
 - **"Quiet here":** pan or zoom into an empty part of the map and a pill names the nearest people
   ("14 dots in Saket ↗ 4 km") or plans ("3 in Hauz Khas ↗ 6 km"), with an arrow pointing at
   them; one tap flies there. It only shows when the view is truly empty, waits half a second

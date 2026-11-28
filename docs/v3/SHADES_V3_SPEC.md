@@ -313,8 +313,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   `GET /people/stats`. Public; blocks applied per viewer after the shared cache. `pos` is the only
   location sent.
 - **Taps:** tier-1 label → camera flies in and an **area sheet** lists the people there, sorted by
-  match (virtualised list). Dot → **preview sheet**: avatar, username, pronouns, locality, top item per
-  shade, and either the match line or the gate prompt. Each dot has an invisible hit area about 3× its
+  match (virtualised list). Dot → **preview sheet**: avatar, username, pronouns, locality, top picks per
+  shade (Phase 11: every pick `/people/picks` has for that shade, comma-joined on one truncated line,
+  not just the single #1 item), and either the match line or the gate prompt. A static stranger-safety
+  note sits below (not shown on your own preview). Each dot has an invisible hit area about 3× its
   size, and its username label is tappable too; where hit areas overlap, the nearest dot wins (Phase 10).
 - **People lists follow the shade chip (Phase 10).** In "All" a row shows each shade's #1 item on one
   line. With a shade chip on, a row shows only that shade, still one line: one list's top 2–3 titles,
