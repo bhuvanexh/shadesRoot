@@ -421,9 +421,18 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   one line next to **Share my card**), **Share**.
 - Socials only for accepted connections. The server enforces this and the gate: viewers who don't
   qualify receive only the preview fields.
-- **Plans** (Phase 11): the upcoming events the person is in. Signed-in viewers only (like "who's
-  going"); blocked either way → hidden; the person can hide them (Settings → Plans, `showPlans`) and
-  still sees their own. `GET /users/:username/plans`.
+- **Shades | Events toggle** (Phase 11): the shades section sits behind a two-way toggle with
+  **Events**. The choice is remembered per device (`ui.profileTab`); the dot preview's count line
+  opens the profile straight on Events. Events has three sections, each hidden when empty:
+  **Going** (upcoming events the person is in), **Interested** (events they've saved that are still
+  ahead, minus the ones they're going to) and **Been to** (dates they said they were in for that
+  have ended, last 60 days, newest first, up to 20 per list). "Been to" is built from "I'm in"
+  taps, so it means "said they were going", not a verified check-in. Signed-in viewers only (like
+  "who's going"; signed-out viewers see a sign-in prompt); blocked either way → hidden; the person
+  can hide all three with one switch (Settings → Plans, `showPlans`) and still sees their own.
+  `GET /users/:username/plans` → `{ visible, hidden, items, interested, past }`.
+- The dot preview (spec §7.2) adds one line for signed-in viewers who can open profiles — "2 going
+  · 1 interested · 5 been to" — and nothing when the person keeps events private or has none.
 - Server-injected meta tags and an OG image for link previews (11.4).
 
 ---

@@ -152,6 +152,7 @@
 | 2026-11-22 | The owner pushes all repositories and creates remotes themselves; agents do not push | Owner preference |
 | 2026-11-22 | Old docs are archived under `docs/archive/v1`, `docs/archive/v2` and `docs/archive/briefing-2026-11` | Keep history; build only from `docs/v3/` |
 | 2026-11-28 | **Switching to Day shows a "Bright mode" toast** with `frontend/public/assets/brightmode.jpg` (react-hot-toast custom toast, top-centre, ~2 s, fixed id so rapid toggles don't stack, only on a real switch to Day). **OPEN QUESTION for the owner:** the image is a cartoon still, and spec §15 says "Original art only. No film stills … or recreations of copyrighted characters". Built as requested; the spec line is unchanged until the owner confirms an exception or swaps the image (one file, same name) | Owner request |
+| 2026-11-28 | **Profile gets a Shades \| Events toggle** with Going, Interested and Been to. Owner approved the recommended defaults: (1) **Interested = their saved events**, now visible to others; (2) the existing `showPlans` switch covers all three (no separate switch for past events); (3) full toggle on the profile page, only a count line on the dot preview; (4) "Been to" looks back 60 days, up to 20; (5) it is built from "I'm in" taps on dates that have ended, labelled "Been to" although it can't prove attendance | Owner asked for events on the profile; saves were private before, so this is a deliberate privacy change |
 
 ## Parked
 

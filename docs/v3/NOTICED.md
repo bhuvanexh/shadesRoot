@@ -89,6 +89,8 @@
 | N82 | Phase 10 | frontend | Low | Toasts render above the intro (seen when a request failed: "Couldn't reach Shades" sits over the first frame), contradicting the walkthrough's "toasts never block the intro" | Hold network toasts while the intro is open, or put the toaster under the intro's z-index |
 | N83 | Phase 10 | frontend | Low | Goodreads (and "other link") still need a pasted link: Goodreads has no username form, so the socials form can't ask for a username there | Accept the numeric profile id (goodreads.com/user/show/<id>), or drop Goodreads |
 | N84 | Phase 10 | frontend | Medium | The shared Modal only handles Escape: it doesn't move focus into the dialog, trap Tab, or give focus back on close, so the page behind stays tabbable | Add a small focus trap, or mark the rest of the page `inert` while a modal is open |
+| N85 | Phase 11 | frontend | Low | `ProfileDrawer` (parked) renders `ProfileBody`, which now has the Shades \| Events toggle, so reviving the drawer brings the events half with it | Decide then whether the drawer wants the toggle |
+| N86 | Phase 11 | both | Low | "Been to" is built from "I'm in" taps, so it can't tell someone who went from someone who tapped and didn't; a check-in or "I went" prompt after the event would make it honest | Later phase, if the owner wants verified attendance |
 
 ## Resolved
 

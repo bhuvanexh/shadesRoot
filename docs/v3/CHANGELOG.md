@@ -4,6 +4,13 @@ Newest first. One section per phase.
 
 ## Phase 11 — Events overhaul (2026-11-26)
 
+- **Events on profiles:** a **Shades | Events** toggle on a profile (it remembers which half you had
+  open; the pill slides and the panel fades in, both off with reduced motion). Events shows what
+  they're **going** to, what they're **interested** in (their saved events) and where they've **been**
+  (last 60 days), each section hidden when empty, with a loading shimmer and a clear message when
+  signed out, private or empty. Tapping a dot on the globe adds one line — "2 going · 5 been to" —
+  that opens the profile on Events. "Show my events on my profile" in Settings now covers all
+  three lists (it used to cover only the events you're in).
 - **Bright-mode toast:** every time you switch the lighting to Day, a small card slides in at the top
   with the `brightmode.jpg` image and the words "Bright mode", then fades after ~2 s. Switching back and
   forth replaces it rather than stacking; re-tapping Day while already in Day does nothing; reduced motion
