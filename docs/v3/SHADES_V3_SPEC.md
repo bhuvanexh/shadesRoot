@@ -244,6 +244,10 @@ keyed by MusicBrainz ids, so an imported item and a live pick are the same item.
   for an Indian artist.** Artists they record with join the work list. It stops at `CATALOG_INDEX_TARGET` music items (default 50,000), a deadline or an
   artist limit, and carries on from where it stopped. It needs `LISTENBRAINZ_TOKEN` (5.2) and stops
   cleanly with that message without one. Measured: 100k items ≈ 93 MB data + 15 MB indexes.
+  **First full import (28 Nov 2026, local database):** 50,000 items in about 3 h of importing —
+  36,582 songs, 10,455 albums and 2,963 artists; 19,321 (39%) from Indian artists, 30,726 from
+  others. Storage 62 MB data + 42 MB indexes. Covers on 87% of albums and songs. About 7,500 artists
+  were still waiting in the work list when it hit the target, so raising the target carries on.
 - **Rank:** `rankScore = (listeners + 100) × 10^boost`, boost 0–3 set by admins.
 
 **Search** (`GET /catalog/search`):

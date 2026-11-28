@@ -18,6 +18,7 @@ Backend only; the visible parts (picker, covers in lists, admin Catalogue tab) c
   import reserves about 40% of the index for them (setting `CATALOG_INDIAN_SHARE`). The starter
   list goes first, then artists they've recorded with, and Indian artists get longer lists (20 albums
   and 50 songs against 12 and 20). There is no listener floor, so quieter songs stay in.
+  First full run: 50,000 items (36,582 songs, 10,455 albums, 2,963 artists), 39% from Indian artists.
 - **Album covers:** albums (and songs, through their album) now carry a cover, so the picker and the
   shade editor show music art too. Artists stay name-only.
 - **Typed items tidy themselves up:**
