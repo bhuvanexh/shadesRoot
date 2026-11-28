@@ -328,6 +328,15 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   view when it was opened, by match) and **Near me** (everyone by distance from your own dot, "~3 km"; without
   a dot, a prompt to light one). Kept in the URL as `?list=view|near`. Distances use dot positions,
   never raw coordinates (§18).
+- **"Quiet here" (Phase 11):** when the settled view at city zoom has nobody else in the current
+  shade (People) or no plan matching the filters (Events), a pill in the "☰ N here" slot (People;
+  the two never show together) or beside the locate button (Events) says what is nearest to where
+  you are looking and how far: "Quiet here · 14 dots in Saket ↗ 4 km", "No plans here · 3 in Hauz
+  Khas ↗ 6 km"; the arrow points at it. Tapping flies there (people: into that area's dots; plans:
+  framing the nearest plan and any within 1.5 km); reduced motion jumps. It appears 0.5 s after
+  the camera settles, is worked out on the device from what is already loaded (never during
+  movement, §17), and is not shown when there is nothing anywhere, at globe zoom, or while a card,
+  sheet or list is open. The camera never moves without a tap.
 - **Search (Phase 10):** every people list (area sheet, In view, Near me) has a username search box. It's
   case-insensitive, matches anywhere in the name and ignores a leading @. In the area sheet it looks
   inside that area; in In view it looks at everyone on the map (so a person can be found from
