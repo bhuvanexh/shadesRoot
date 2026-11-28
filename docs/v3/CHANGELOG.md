@@ -4,11 +4,12 @@ Newest first. One section per phase.
 
 ## Phase 11 — Events overhaul (2026-11-26)
 
-- **Your account page, tidied up:** Settings is now an icon-only button of its own, below the
-  identity row, instead of crowding the username; "Take the Interlinked test with me" is
+- **Your account page, tidied up:** Settings is now a bigger icon-only button (no label) beside the
+  location line instead of crowding the username; "Take the Interlinked test with me" is
   "Interlinked test" so it sits on one line with "Share my card" (both `/me` and your own public
   profile); each shade's card and row — filled or still locked — picks up its own accent colour
-  (Music cyan, Film pink, Books amber), the same ones used on the share cards and the intro.
+  (Music cyan, Film pink, Books amber), the same ones used on the share cards and the intro;
+  "N of 3 filled" is a clearer, full-contrast pill instead of a small blurry one.
 - **Person preview, richer:** each shade's row now shows every pick, not just the #1 item
   ("In Rainbows, Kandisa, OK Computer"), truncated to one line. A "Trust, trust who ??" stranger-safety
   note fills the space below (hidden on your own preview).
