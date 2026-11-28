@@ -6,9 +6,9 @@ Newest first. One section per phase.
 
 - **Calm bottom bar:** the dice, "18 plans today in Delhi NCR" and a **Plans** button (with a badge
   when filters are on). No shade chips in Events.
-- **Plans panel:** search, All plans | Near me, When (incl. Next 7 days), kinds that actually have
-  plans coming up, price, a time, sort; Popular this week and Groups that keep hosting. Filters apply
-  to the globe.
+- **Plans panel:** All plans | Near me beside the title, search, a **When** pill with counts ("Today (18)"),
+  one **Filters** button for kinds that actually have plans coming up, price and a time, Groups that keep
+  hosting, and a list sorted by Popular (Sort in the list header). Filters apply to the globe.
 - **Near me works:** it frames you and the nearest plans and lists them by distance. It no longer
   switches itself on or moves the map when the browser already had your location.
 - **Same place:** two plans at one venue show as one sign ("· 2 plans") that opens a short list.

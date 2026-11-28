@@ -5,6 +5,7 @@
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-11-28 | Plans panel is calmer: no count line; the When pill carries the counts (they follow the Kind and Price filters); All plans | Near me beside the title; Kind, Price and time live behind one Filters button that opens inline (not a popup, which would cover the list on a phone); Sort moved to the list header and defaults to Popular; the Popular this week strip is removed (the list is already popular-first) | Owner: the panel looked cluttered. Owner chose counts that follow filters, Sort in the list header, and removing the strip |
 | 2026-11-26 | Events bottom bar is just the dice, the count and a Plans button (badge = active filters); every filter moves into a Plans panel at `/plans`, whose filters live in the URL and apply to the globe | Owner: the bottom panel was cluttered |
 | 2026-11-26 | Near me is an action, not a toggle: frame you and the nearest one or two plans (25 km; else the nearest one), then list by distance. A location already allowed by the browser never moves the map or filters by itself | Owner: Near me "just zooms out to NCR". Causes found: the button label showed the current state (tapping "Near me" went back to NCR), and an earlier grant silently turned on a 25 km filter and flew the map on load |
 | 2026-11-26 | Organising groups are community pages (not groups of users) with Instagram, WhatsApp and website links. Admin-managed; a submitter can suggest one, approved together with the event | Owner's clarification |

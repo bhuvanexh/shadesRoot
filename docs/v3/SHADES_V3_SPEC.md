@@ -368,12 +368,16 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Bottom dock (Phase 11):** only the dice (Surprise me), the count ("18 plans today in Delhi NCR")
   and a **Plans** button whose badge counts the active filters. Everything else lives in the Plans
   panel.
-- **Plans panel** (`/plans`, a panel over the events globe): search (this list only), **All plans |
-  Near me**, When (Today · Tomorrow · This weekend · Next 7 days), Kind (only kinds with plans in the
-  next 30 days, plus any already picked), Price (Any · Free · Paid; `?price=free|paid`), "At a time"
-  (the scrubber), Sort (Soonest · Popular · Nearest), Clear filters. Filters are in the URL, so they
-  apply to the globe too. Above the list: **Popular this week** (most people going, hidden when no
-  one is) and **Groups that keep hosting**. "+ Add an event" is at the bottom.
+- **Plans panel** (, a panel over the events globe): the title with the **All plans | Near me**
+  switch at its right; a search box (this list only); then two collapsed controls: a **When** pill
+  ("Today (18) ▾", opening Today · Tomorrow · This weekend · Next 7 days, each with its count) and a
+  **Filters** button (badge = how many are on) that opens inline: Kind (only kinds with plans in the next
+  30 days, plus any already picked), Price (Any · Free · Paid; ), "At a time" (the
+  scrubber) and Clear filters. The When counts come from one "next 7 days" request and follow the Kind
+  and Price filters, so each number matches its list. Filters are in the URL, so they apply to the globe
+  too. Above the list: **Groups that keep hosting**. The list header reads "22 plans · Sort: Popular ▾"
+  (Popular is the default, ties soonest first; also Soonest and Nearest). "+ Add an event" is at the
+  bottom.
 - **Near me (Phase 11):** the locate button asks for the location once, then frames you and the
   nearest one or two plans (within 25 km; otherwise the single nearest) and opens Plans on Near me,
   nearest first with distances ("900 m", "2.4 km"). A location the browser had already allowed only
