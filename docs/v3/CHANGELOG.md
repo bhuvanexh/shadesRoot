@@ -4,6 +4,9 @@ Newest first. One section per phase.
 
 ## Phase 11 — Events overhaul (2026-11-26)
 
+- **Theme, simplified:** no more time-of-day auto-follow. Just two lightings now, Day and Night
+  (the default), picked from the same toggle as before — dawn and dusk are gone, along with the
+  "Auto" option that used to cycle through all four by the clock.
 - **Your account page, tidied up:** Settings is now a bigger icon-only button (no label) beside the
   location line, vertically centred on it rather than stretching that row to its own height, with
   the username/pronouns/location/email sitting slightly lower against the avatar and a touch more

@@ -14,7 +14,7 @@
 | Area | v2 | v3 |
 |---|---|---|
 | Front door | Events map | **People globe**; events are one tap away on the same map |
-| Theme | Pop by day, Neon by night | One **"Delhi noir"** palette; time of day changes the lighting only |
+| Theme | Pop by day, Neon by night | One **"Delhi noir"** palette; Day / Night is a pinned choice, Night by default |
 | Shades | 5 v1 shades (Music, Cinema, Books, Hobbies, Mood) | **Music, Film, Books**, and Other ("coming soon") |
 | Accounts | Email + password | **Google sign-in + guest accounts** |
 | Identity | username, pinned location | username, optional pronouns, preset avatar. No gender, no real name |
@@ -72,7 +72,7 @@ music, film and books together is what separates Shades from single-medium apps.
 | **Archetype** | A playful taste label on the shade card, picked from a fixed list |
 | **Founding dot** | One of the first 100 Google users to complete a shade |
 | **Base** | The single public group chat |
-| **Lighting** | The time-of-day variant of the theme: dawn, day, dusk, night |
+| **Lighting** | The pinned variant of the theme: day or night (§15) |
 
 ---
 
@@ -658,14 +658,13 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 
 ## 15. Theme: Delhi noir
 
-- **One palette family.** Time of day (Delhi time) changes the lighting, never the identity:
+- **One palette family, two lightings** (Phase 11: dropped the time-of-day auto-follow and the
+  dawn/dusk in-between states — a plain pinned choice instead):
 
-| Lighting | Hours | Look |
-|---|---|---|
-| Dawn | 05–08 | Pale amber haze lifting over dark land |
-| Day | 08–17 | Smoggy amber haze, a little lighter, still dark-leaning. No white "Pop" look |
-| Dusk | 17–20 | Amber fading into magenta haze, lights switching on |
-| Night | 20–05 | Blue-black land, deep slate water, faint roads, neon accents |
+| Lighting | Look |
+|---|---|
+| Day | Smoggy amber haze, a little lighter, still dark-leaning. No white "Pop" look |
+| Night (default) | Blue-black land, deep slate water, faint roads, neon accents |
 
 - **Accents:** holo cyan = people, sodium amber = events, neon pink = live, highlights and your own
   dot.
@@ -692,7 +691,8 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Coming soon** is never a word on the item: it is faded, and hover, keyboard focus or a tap
   (2 s) shows "Coming soon" (Other chip, intro, onboarding, Me, "Chat" on connections). Globe cities
   that aren't live show a faded name; hover or tap shows "Mumbai · coming soon" (Phase 10).
-- Theme override: Auto / Day / Night.
+- Theme override: Day / Night. Night is the default; the choice is remembered per device, never
+  tied to the time of day.
 - Texture: a light static grain or scanline overlay, off with reduced motion and on low-end devices.
 - Text contrast meets WCAG AA in every lighting state.
 - **Original art only.** No film stills, footage, logos, or recreations of copyrighted characters or
@@ -807,4 +807,4 @@ Update this table at the end of every phase.
 | 8 | Done, awaiting owner review | 2026-11-24 | Events v3: shades on types, windows (Today / Tomorrow / This weekend), weekly recurrence with single-date cancels, per-date "who's going", venue search + pin + saved venues, submissions with an admin queue and duplicate warnings, deep links; `FEATURE_EVENT_SUBMISSIONS` on. Branch `v3-phase-8-events` |
 | 9 | Done (merged into `v3`) | 2026-11-24 | First-visit intro (config-driven placeholder, pick → chips, replay), admin launch board, moderation (reports, ban, force-rename, mute, Base), Delhi's shade charts, audit log, Umami analytics adapter (off until configured), polish (skeletons, error and offline states, axe clean), §17 re-check, end-to-end walkthrough. Branch `v3-phase-9-polish` |
 | 10 | Done (merged into `v3`) | 2026-11-26 | Owner-supplied avatar images, demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style, "interlinked" toasts; then amber place names, faded "coming soon" with a hint, people lists that follow the shade (`/people/picks`), and the "☰ N here" list (In view / Near me). Branch `v3-phase-10-ux` |
-| 11 | Done, awaiting owner review | 2026-11-26 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors. Branch `v3-phase-11-events` |
+| 11 | Done, awaiting owner review | 2026-11-28 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors; then the "Quiet here" pill, a richer person preview with a stranger-safety note, an account-page tidy-up, and the theme simplified to two pinned lightings (Day / Night, no more time-of-day auto-follow). Branch `v3-phase-11-events` |
