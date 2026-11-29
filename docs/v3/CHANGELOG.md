@@ -19,6 +19,12 @@ Backend only; the visible parts (picker, covers in lists, admin Catalogue tab) c
   list goes first, then artists they've recorded with, and Indian artists get longer lists (20 albums
   and 50 songs against 12 and 20). There is no listener floor, so quieter songs stay in.
   First full run: 50,000 items (36,582 songs, 10,455 albums, 2,963 artists), 39% from Indian artists.
+  Second run, for the rest of the global queue: 150,000 items (101,404 songs, 41,758 albums,
+  6,867 artists); Indian artists are 14% now, as only so many of them could be found.
+- **Obscure artists cleared out:** artists nobody has heard of (weak on ListenBrainz, YouTube and
+  Wikipedia alike, nothing anyone has picked) are removed, and "Traditional"/dummy entries with
+  them. Indian and South Asian artists, and anyone credited with them, are never touched. First
+  run: 22 artists, 470 items. Every removal can be undone from a backup file.
 - **Album covers:** albums (and songs, through their album) now carry a cover, so the picker and the
   shade editor show music art too. Artists stay name-only.
 - **Typed items tidy themselves up:**

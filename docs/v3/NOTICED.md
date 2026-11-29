@@ -98,6 +98,9 @@
 | N91 | Phase 12a | backend | Low | The weekly new-release check adds new **albums/EPs** only, not their songs | Add the new album's top recordings once ListenBrainz has listeners for them (the next import or refresh) |
 | N92 | Phase 12a | backend | Low | MusicBrainz answered "busy" (503) a few times in the live check even at 1.5 s pacing (with other calls from the same IP). Reconcile retries those items the next night, but a busy night checks fewer | Pace background MusicBrainz calls at 2 s, or back off for a minute after two 503s in a row |
 | N93 | Phase 12a | backend | Low | `smoke-demo.js` wasn't run this phase (it needs a seeded API on a spare port); its one catalogue call (`/catalog/search?kind=artist&q=prateek`) is covered by the integration tests | Run it with the next seeded check |
+| N94 | Phase 12a | backend | Medium | Whether an imported artist is "Indian" rests on MusicBrainz's area being India/Pakistan, but many South Asian and diaspora artists have no area, a city ("Chennai", "Punjab"), or a UK/US/Canada one (Vinni, Sonia Panesar, Suphala). 348 imported artists have no area and 2,141 are only protected because they are credited next to an Indian artist | The cleanup never judges those, but the Indian share (14%) is understated. A curated list or a language field on artists would fix both |
+| N95 | Phase 12a | backend | Low | `catalog-signals.js` found the MusicBrainz fallback for YouTube channels nearly useless (20 of ~200 lookups; many 503 "busy"), and no sampled channel hid its subscribers, so the views fallback is untested on real data | Leave as is; revisit if the cleanup is run on the whole queue |
+| N96 | Phase 12a | backend | Low | Some obscure artists remain that the rules can't judge (city area, no area, credited with Indian artists: about 2,500 artists) | Review by hand in the admin Catalogue tab (Part B) if size matters |
 
 ## Resolved
 

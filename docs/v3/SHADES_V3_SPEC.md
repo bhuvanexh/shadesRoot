@@ -248,6 +248,25 @@ keyed by MusicBrainz ids, so an imported item and a live pick are the same item.
   36,582 songs, 10,455 albums and 2,963 artists; 19,321 (39%) from Indian artists, 30,726 from
   others. Storage 62 MB data + 42 MB indexes. Covers on 87% of albums and songs. About 7,500 artists
   were still waiting in the work list when it hit the target, so raising the target carries on.
+  **Second import (29 Nov 2026):** target raised to 150,000 for the rest of the global queue, plus 80 more
+  Indian starter artists: 150,029 items (101,404 songs, 41,758 albums, 6,867 artists); 20,450 (14%)
+  from Indian artists, because the supply of Indian artists ran out. 183 MB data + 119 MB indexes.
+  About 15,000 artists still waiting (mostly collaborators found along the way).
+- **Obscure-artist cleanup (one-off, `scripts/catalog-prune.js`):** the import imports the biggest
+  artists first, so few obscure ones were imported (a sample overstated this, being weighted toward
+  small artists). An artist and their items are removed only when **all** hold: area is a country
+  outside South Asia (a city area, no area, or a South Asian one is never judged); nobody picked
+  any of their items; not in the starter list, not an Indian artist and not credited next to
+  one; fewer than 5,000 ListenBrainz listeners; fewer than 10,000 YouTube subscribers (or no
+  channel found; channels hiding subscribers count if they have 5M+ views); fewer than 5,000
+  English Wikipedia views in the last 12 months (or no article). A failed lookup keeps the artist.
+  Placeholders ("Traditional", "Jane Doe", `[unknown]`…) are removed whatever else is true. `plan`
+  writes the decisions to a file, `apply` re-checks picks, saves a backup and deletes, `restore`
+  puts the backup back. Removed artists are marked `removed` and never imported again. First run:
+  22 artists and 470 items (0.3%), after four artists who look South Asian were kept by hand.
+  Signals come from `signals.js` (YouTube Data API v3 `channels.list`, Wikidata, Wikimedia page
+  views) and are not stored: YouTube asks stored API data to be refreshed or deleted. Spotify's
+  artist followers and popularity were removed from its API in Feb 2026, so Spotify can't be used.
 - **Rank:** `rankScore = (listeners + 100) × 10^boost`, boost 0–3 set by admins.
 
 **Search** (`GET /catalog/search`):
