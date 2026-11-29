@@ -193,18 +193,23 @@ Free text breaks matching, so items are picked from autocomplete and stored with
   cover that fails to load leaves a gap of the same size, so rows stay aligned (the Cover Art
   Archive sometimes 404s). `GET /people/picks?covers=1` adds cover URLs; only the person preview
   asks for them, so the long people list stays small.
-- **The picker (Phase 12b, owner)** is a text box first: type anything and press Enter. Suggestions
-  only help. Nothing typed: "Popular on Shades". Typing: our own index answers in milliseconds
-  (`source=local`), and live MusicBrainz results (`source=live`) join below, quietly, only when the
-  index finds fewer than 3; a live failure shows nothing. The **best suggestion** (most picked on
-  Shades, then most listened, as the server ranks them) is highlighted and is what **Enter takes**,
-  with a short press animation (none under reduced motion). Enter pressed before the results are in
-  waits for them (up to 3.5 s), so a quick typist gets the real item, not a typed duplicate. The
+- **The picker (Phase 12b, owner)** is a plain text box until you type: focusing it opens nothing
+  (ArrowDown on the empty box browses "Popular on Shades"). Typing: our own index answers in
+  milliseconds (`source=local`), and live MusicBrainz results (`source=live`) join, quietly, when
+  the index finds fewer than 3 **real answers**; a live failure shows nothing. Results are ordered
+  by how well they answer what was typed (the typed words in order in the title; or title plus
+  artist, either order; then scattered matches), keeping the server's order within a tier (most
+  picked on Shades, then most listened), so a real answer from the live search sits above loose
+  local matches. The **best real answer** is highlighted and is what **Enter takes**, with a short
+  press animation (none under reduced motion). A loose match is never taken: with no real answer,
+  Enter takes the typed text. Enter pressed before the answer is known waits for it (up to 3.5 s),
+  so a quick typist gets the real item, not a typed duplicate, and no row looks chosen meanwhile. The
   **last row always offers the text as typed** ("Use “…” as typed. Can't find it? Add it in your own
-  words."), and Enter saves it when nothing was found. Arrow keys move the highlight, Escape closes
-  the suggestions. Focusing the box scrolls the panel just enough for the whole dropdown to be on
-  screen (phone keyboard included), without scrolling the page. Films and books use the same
-  picker with their single combined search.
+  words."). Arrow keys move the highlight, Escape closes the suggestions. When suggestions open the
+  panel scrolls just enough for them to be fully on screen (phone keyboard included), without
+  scrolling the page. Films and books use the same picker with their single combined search.
+  MusicBrainz song and album queries require every typed word in the title or the artist's name, in
+  any order ("not you too drake" finds Drake's song; the earlier any-word form timed out).
 - Titles always come from the provider (search cache or lookup by id), never from the client.
 - Songs: many recordings of one song resolve to the same catalogue item (same cleaned title + main
   artist).

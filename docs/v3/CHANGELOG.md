@@ -16,7 +16,9 @@ Newest first. One section per phase.
   a small press animation. Matches from MusicBrainz join below only when we find fewer than three,
   and if that fails you won't see an error. The last row always lets you add exactly what you typed.
   The box scrolls itself into place so the whole list is visible, including with the phone keyboard
-  up.
+  up. It stays a plain text box until you start typing, and results are ordered by how well they
+  match what you typed, so a song like "Not You Too" no longer hides under loose matches; typing the
+  artist as well ("not you too drake") now finds it.
 - **Admin → Catalogue:** the index at a glance (counts, storage, each job and "Run now"), the typed
   items waiting for a match (merge, "none of these", undo), adding an artist, album or song by
   MusicBrainz link, and boosting items.
