@@ -2,6 +2,28 @@
 
 Newest first. One section per phase.
 
+## Phase 12, part D — Admin: add by name (2026-11-29)
+
+- **Add by name** (admin Catalogue tab, new section): pick a kind (song, album, artist, film, book,
+  director, author), type or paste up to 20 names, one per line. Each is searched in every source
+  (music: Apple's India catalogue, then MusicBrainz for what Apple lacks; films: TMDb; books: Open
+  Library); results already in the catalogue are marked with their Shades pick count. You review
+  each name (best match pre-selected, or "Skip this one"), then "Add n selected".
+- **What comes with an item:** an Apple artist joins the core list and brings their songs and
+  albums at a depth you choose (Standard 60/10 by default, Deep 120/20, Light 20/5; adding again at
+  a deeper level brings more); an Apple album brings its songs; a song is added alone; a film brings
+  its director and a book its author as items of their own. Something already in the catalogue is
+  only lifted.
+- **Priority:** everything added is lifted slightly in search (boost 1, ×10 in ranking; never
+  lowered if already higher; typed items never).
+- A search that fails shows why with "Try again"; a source that did not answer is noted; failed adds
+  can be retried without redoing the rest. Apple is searched from the server for this screen only,
+  one call at a time.
+- Backend: `GET /admin/catalog/lookup`, `POST /admin/catalog/add-by-name` (admin only, audited);
+  `core.addAppleItem` (depth choice), Apple admin search with a mock. The old link box moved to
+  "Paste a link & boost". No new dependencies, no migrations. Tests: 15 backend integration, 12
+  frontend; the auth smoke script covers it.
+
 ## Phase 12, part C — Button polish (2026-11-29)
 
 - **Shade panel:** the bottom bar is now compact icon buttons: ✓ Save, Share (or "Later →"

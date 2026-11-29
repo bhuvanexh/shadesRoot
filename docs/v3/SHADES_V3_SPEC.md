@@ -843,10 +843,21 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   "Opened" counts opens of a test link by anyone but its owner.
 - **Charts:** Delhi's shade images (11.3).
 - **Catalogue** (Phase 12): music index status and job runs, the "possible matches" list (merge,
-  dismiss, undo), add to index by MusicBrainz link, and boosts (5.5). Three sections: **Overview**
+  dismiss, undo), add by name, add to index by link, and boosts (5.5). Four sections: **Overview**
   (counts, storage, each job's last run and "Run now"; the import asks first), **Possible matches**
   (filters by state, kind and type; every merge says exactly what it will do and can be undone; the
-  tab shows a badge with what is waiting) and **Add & boost**.
+  tab shows a badge with what is waiting), **Add by name** and **Paste a link & boost**.
+  **Add by name** (Phase 12d, owner): pick a kind (song, album, artist, film, book, director,
+  author), type or paste up to 20 names one per line, and the server searches each (music: Apple's
+  India catalogue, then MusicBrainz for what Apple lacks; films: TMDb; books: Open Library), marking
+  results already in the catalogue. The admin **reviews** every name (best match pre-selected, or
+  skip) and presses "Add n selected". What belongs to an item comes with it: an Apple artist joins
+  the core list at a chosen depth (default Standard: 60 songs, 10 albums; or 120/20, or 20/5) with
+  their songs and albums, an Apple album brings its songs, a song is added alone, a film brings its
+  director and a book its author as items. Everything added is **lifted slightly in search**
+  (`boost` 1, ×10 in ranking; never lowered if it is already higher; typed items never). Adding
+  something already there only lifts it. Apple search from the server is used for this screen only,
+  one call at a time (people's searches still run in their browsers).
 - **Audit log** of every admin action: every admin request that changes something is recorded once
   it succeeds (who, the action, the target, a short summary with secrets hidden; no IP addresses),
   and so is `npm run admin:promote`. Kept forever. **[default]**
@@ -990,6 +1001,8 @@ and deployment/hosting (the owner decides later).
 | 11 | Events overhaul: dock, Plans panel, near me, organising groups, event page, plans on profiles | 10 |
 | 12a | Shades and the music catalogue, part A: music index importer, local search, nightly reconcile of typed items, freshness jobs, admin catalogue API | 11 |
 | 12b | Part B: share card without location, rarity line, covers in lists, picker UI, admin Catalogue tab, leftover UI fixes | 12a |
+| 12c | UI polish: shade panel buttons, popups, covers, detail card | 12b |
+| 12d | Admin add by name | 12c |
 
 Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
 
@@ -1015,4 +1028,5 @@ Update this table at the end of every phase.
 | 11 | Done (merged into `v3`) | 2026-11-29 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors; then the "Quiet here" pill, a richer person preview with a stranger-safety note, an account-page tidy-up, and the theme simplified to two pinned lightings (Day / Night, no more time-of-day auto-follow). Branch `v3-phase-11-events` |
 | 12a | Done (merged into `v3`) | 2026-11-29 | Music index (ListenBrainz importer with starter list, resumable; needs the owner's `LISTENBRAINZ_TOKEN`), local prefix search with a quiet MusicBrainz fallback and "Popular on Shades", stronger cleaning of typed items, nightly reconcile with strict auto-merge, review list and undo, typo duplicates, trending / weekly listeners / weekly new releases, admin catalogue API, migration 007. Backend only (+ docs). Branch `v3-phase-12a-music-index` |
 | 12b | Done (merged into `v3`) | 2026-11-29 | Music search now mixes our database, Apple's India catalogue (from the browser) and MusicBrainz, ranked for India; a daily India-chart job; Share cards without location (plain unlit NCR outline) with the new rarity line and cover tiles; covers in profile lists and the person preview; the picker as a text box (popular on Shades, instant local results, quiet live results, best match highlighted and taken by Enter, always a typed-text row, scrolls into view); the admin Catalogue tab; the obscure-artist cleanup tooling and its first runs. No migrations. Branch `v3-phase-12b-music-ui` |
-| 12c | Done, awaiting owner review | 2026-11-29 | Leftover UI fixes: the shade panel's action bar is short icon buttons (Save, Share, and a red Remove that confirms first; the panel's ✕ returns to the account page), tighter evenly spaced popups, consistent cover tiles everywhere (a stand-in glyph when there is no image; people stay name + subtitle; profile rows open a small detail card; the person preview's strip shows real covers only, from two up), and every button in the app gets a lit gradient (main action), a hairline border (quiet action) and a red `danger` style for anything that deletes. Frontend only. Branch `v3-phase-12c-button-polish` |
+| 12c | Done (merged into `v3`) | 2026-11-29 | Leftover UI fixes: the shade panel's action bar is short icon buttons (Save, Share, and a red Remove that confirms first; the panel's ✕ returns to the account page), tighter evenly spaced popups, consistent cover tiles everywhere (a stand-in glyph when there is no image; people stay name + subtitle; profile rows open a small detail card; the person preview's strip shows real covers only, from two up), and every button in the app gets a lit gradient (main action), a hairline border (quiet action) and a red `danger` style for anything that deletes. Frontend only. Branch `v3-phase-12c-button-polish` |
+| 12d | Done, awaiting owner review | 2026-11-29 | Admin **Add by name**: search a name in every source, review the matches, add with what belongs to it (an artist's songs and albums at a chosen depth, an album's songs, a film's director, a book's author), slightly boosted in search. Backend `GET /admin/catalog/lookup`, `POST /admin/catalog/add-by-name`; admin Catalogue tab. No migrations. Branches `v3-phase-12d-admin-add` |
