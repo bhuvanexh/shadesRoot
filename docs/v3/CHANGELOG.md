@@ -24,6 +24,10 @@ Newest first. One section per phase.
   Dance, God's Plan; new releases like ICEMAN show up the day they're out). What people on Shades
   picked and India's most-played chart rank highest. If Apple is busy, MusicBrainz quietly
   stands in. Songs picked from Apple link to Apple Music.
+- **A hand-picked core catalogue:** about 460 artists (Indian first, then pop, hip-hop, R&B, rock
+  and more) with their best songs and albums are kept in our own database, in the order India
+  actually plays them, including this year's releases (all of Drake's ICEMAN, for one). The big
+  ListenBrainz index was retired and archived; new releases by these artists are added weekly.
 - **Admin → Catalogue:** the index at a glance (counts, storage, each job and "Run now"), the typed
   items waiting for a match (merge, "none of these", undo), adding an artist, album or song by
   MusicBrainz link, and boosting items.

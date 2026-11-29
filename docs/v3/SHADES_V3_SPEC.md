@@ -196,7 +196,22 @@ Free text breaks matching, so items are picked from autocomplete and stored with
   asks for them, so the long people list stays small.
 - **Music sources, in order (Phase 12b, owner):**
   1. **Our own database**, every keystroke, instant: what Shades users picked, what's trending,
-     Apple's India chart (the "hot set", refreshed daily at 02:45) and the imported index.
+     Apple's India chart (refreshed daily at 02:45) and the **core set**: about 460 hand-listed
+     artists (`backend/src/constants/catalogCoreArtists.json`, Indian first, grouped by genre) with
+     their best songs and albums, about 30,000 songs and 4,400 albums, ~130 MB in all. Depth is
+     per group: focus groups (Indian hip-hop, Indian indie/pop/electronic, Pop, Hip-hop & rap,
+     R&B & soul, Rock & alternative) up to 120 songs and 20 albums per artist; standard groups 60
+     and 10; limited groups (Sufi/Pakistani, South Indian film, Indian classical) 20 and 5, except
+     a short `limitedButPopular` list at standard depth. Songs are taken in Apple's popularity
+     order for India (their own songs only, not features; no karaoke or slowed edits) plus every
+     song of the last 18 months; albums skip singles and repeat editions. Built by
+     `npm run catalog:core` (resumable, about 80 minutes at Apple's rate limit), kept current by a
+     weekly job (Sundays 05:30) that adds new singles and albums, and by admins pasting an Apple
+     Music link in the Catalogue tab. `appleIds` in the file pins an artist when automatic matching
+     picks the wrong Apple entry (Apple often has several; the importer takes the fullest exact-name
+     one and matches songs by Apple artist id, since credits vary: "Mohd. Rafi", "Sachet-Parampara").
+     The old 150,000-item ListenBrainz index was archived to a file outside the database
+     (`scripts/catalog-archive.js`; picked items were kept) and its importer is retired.
   2. **Apple's India catalogue**, from the person's browser, after a 400 ms pause and 3+ letters,
      unless our answer is already certain (the top local result is exactly what was typed, title or
      title + artist, *and* someone on Shades listed it or it's on the India chart). At most 12
