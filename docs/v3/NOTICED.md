@@ -94,13 +94,16 @@
 | N87 | Phase 12a | backend | Low | `npm run migrate:local` on an **empty** database fails at 002 ("ns does not exist: shades.users"), so a fresh local DB can't be migrated before any data exists | Make 002 (and others) skip collections that don't exist yet |
 | N88 | Phase 12a | backend | Low | Mongoose 9 warns on every `findOneAndUpdate(…, { new: true })` ("use `returnDocument: 'after'`"), across many modules; the logs fill up during jobs | One sweep replacing `new: true` with `returnDocument: 'after'` |
 | N89 | Phase 12a | backend | Low | Undoing a merge restores the typed item and its people, but not other typed items that had earlier been merged into it (they were re-pointed to the verified item) | Store re-pointed ids on the review row if chains of merges become common |
-| N90 | Phase 12a | frontend | Medium | Cover Art Archive warns of a thumbnail backlog: some 250 px covers 404 after the redirect | Part B: covers in lists must fall back to no tile on `onerror`, keeping rows aligned |
 | N91 | Phase 12a | backend | Low | The weekly new-release check adds new **albums/EPs** only, not their songs | Add the new album's top recordings once ListenBrainz has listeners for them (the next import or refresh) |
 | N92 | Phase 12a | backend | Low | MusicBrainz answered "busy" (503) a few times in the live check even at 1.5 s pacing (with other calls from the same IP). Reconcile retries those items the next night, but a busy night checks fewer | Pace background MusicBrainz calls at 2 s, or back off for a minute after two 503s in a row |
 | N93 | Phase 12a | backend | Low | `smoke-demo.js` wasn't run this phase (it needs a seeded API on a spare port); its one catalogue call (`/catalog/search?kind=artist&q=prateek`) is covered by the integration tests | Run it with the next seeded check |
 | N94 | Phase 12a | backend | Medium | Whether an imported artist is "Indian" rests on MusicBrainz's area being India/Pakistan, but many South Asian and diaspora artists have no area, a city ("Chennai", "Punjab"), or a UK/US/Canada one (Vinni, Sonia Panesar, Suphala). 348 imported artists have no area and 2,141 are only protected because they are credited next to an Indian artist | The cleanup never judges those, but the Indian share (14%) is understated. A curated list or a language field on artists would fix both |
 | N95 | Phase 12a | backend | Low | `catalog-signals.js` found the MusicBrainz fallback for YouTube channels nearly useless (20 of ~200 lookups; many 503 "busy"), and no sampled channel hid its subscribers, so the views fallback is untested on real data | Leave as is; revisit if the cleanup is run on the whole queue |
 | N96 | Phase 12a | backend | Low | Some obscure artists remain that the rules can't judge (city area, no area, credited with Indian artists: about 2,500 artists) | Review by hand in the admin Catalogue tab (Part B) if size matters |
+| N97 | Phase 12b | backend | Low | The first render of a card with covers waits for Cover Art Archive (about 3 s, two redirects); later renders use the in-memory copy (300 covers, lost on restart) and cards are cached a week | If it feels slow: pre-fetch covers when a shade is saved, or keep them in Redis |
+| N98 | Phase 12b | frontend | Low | The picker's Enter hint (`↵ Enter`) hides on devices with no hover (phones), and its scroll-into-view uses our own short animation, not browser smooth scrolling (Chrome cancelled overlapping smooth scrolls) | None; noted for anyone touching it |
+| N99 | Phase 12b | both | Low | A "Run now" on the import from the admin tab is bounded (25 artists) when there is no worker, so it can't replace the command-line import | Fine; the full import is `npm run catalog:import` |
+| N100 | Phase 12b | frontend | Low | The picker was checked in Chrome only (390×844 and 1440×900, mocked API), not on a real phone keyboard, Safari or Firefox | Owner's manual checks below cover a real device |
 
 ## Resolved
 
@@ -118,3 +121,4 @@
 | N18 | Account pages in v2 pastel; sign-in a card | Phase 3: all pages on the noir theme and opened as panels over the map |
 | N22 | Me page listed the 5 v1 shades | Phase 2: Music, Film, Books, Other |
 | N10 (part) | Unlimited guest creation | Phase 1: `POST /auth/guest` limited to 10 per IP per hour (backend `auth.routes.js`) |
+| N90 | Cover Art Archive 404s | Phase 12b: `Cover` tiles fall back to an empty gap of the same size, so rows stay aligned |

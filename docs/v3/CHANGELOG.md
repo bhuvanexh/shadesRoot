@@ -2,6 +2,27 @@
 
 Newest first. One section per phase.
 
+## Phase 12, part B — Music UI, cards and the admin Catalogue tab (2026-11-29)
+
+- **Share cards:** no location any more (no locality text, no lit area; the plain NCR outline
+  stays). Each row of albums, songs, films and books carries a small cover; artists, directors and
+  authors stay name-only. The line at the foot is now "Rarer than 84% of Delhi" (from 70%), else
+  "Only 4 people in Delhi have “Masaan” in their list" (your rarest pick, if 2 to 10 people have
+  it), else "Founding dot #23".
+- **Covers elsewhere:** profile lists show covers next to titles, and the person preview on the map
+  shows a strip of their covers. A cover that won't load leaves a tidy gap.
+- **A better "add" box:** it's a text box first. Click it and "Popular on Shades" appears; type and
+  matches appear almost at once, the best one highlighted. **Enter takes the highlighted one**, with
+  a small press animation. Matches from MusicBrainz join below only when we find fewer than three,
+  and if that fails you won't see an error. The last row always lets you add exactly what you typed.
+  The box scrolls itself into place so the whole list is visible, including with the phone keyboard
+  up.
+- **Admin → Catalogue:** the index at a glance (counts, storage, each job and "Run now"), the typed
+  items waiting for a match (merge, "none of these", undo), adding an artist, album or song by
+  MusicBrainz link, and boosting items.
+- **Index cleanup tooling:** the obscure-artist cleanup now also trims the long tail of albums for
+  mid-level and small global artists, resumes after a stop, and gives up on stuck requests.
+
 ## Phase 12, part A — The music index and the nightly reconcile (2026-11-28)
 
 Backend only; the visible parts (picker, covers in lists, admin Catalogue tab) come in part B.

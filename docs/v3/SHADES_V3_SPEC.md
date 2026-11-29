@@ -188,8 +188,23 @@ Free text breaks matching, so items are picked from autocomplete and stored with
   provider. The album/song pickers suggest adding the artist.
 - Images (Phase 12, owner): TMDb posters, Open Library covers and Cover Art Archive **album covers**
   (songs use their album's cover). **No images** for artists, directors or authors: name only.
-  Shown in the picker and the shade editor; profile lists and the person preview follow in Phase
-  12 part B. Never on the globe, map labels or pills. Share cards: open question for part B.
+  Shown in the picker and the shade editor, in profile lists, in the person preview (a strip of up
+  to five covers per shade) and on share cards (11.1). Never on the globe, map labels or pills. A
+  cover that fails to load leaves a gap of the same size, so rows stay aligned (the Cover Art
+  Archive sometimes 404s). `GET /people/picks?covers=1` adds cover URLs; only the person preview
+  asks for them, so the long people list stays small.
+- **The picker (Phase 12b, owner)** is a text box first: type anything and press Enter. Suggestions
+  only help. Nothing typed: "Popular on Shades". Typing: our own index answers in milliseconds
+  (`source=local`), and live MusicBrainz results (`source=live`) join below, quietly, only when the
+  index finds fewer than 3; a live failure shows nothing. The **best suggestion** (most picked on
+  Shades, then most listened, as the server ranks them) is highlighted and is what **Enter takes**,
+  with a short press animation (none under reduced motion). Enter pressed before the results are in
+  waits for them (up to 3.5 s), so a quick typist gets the real item, not a typed duplicate. The
+  **last row always offers the text as typed** ("Use “…” as typed. Can't find it? Add it in your own
+  words."), and Enter saves it when nothing was found. Arrow keys move the highlight, Escape closes
+  the suggestions. Focusing the box scrolls the panel just enough for the whole dropdown to be on
+  screen (phone keyboard included), without scrolling the page. Films and books use the same
+  picker with their single combined search.
 - Titles always come from the provider (search cache or lookup by id), never from the client.
 - Songs: many recordings of one song resolve to the same catalogue item (same cleaned title + main
   artist).
@@ -377,8 +392,13 @@ edits a shade.
 
 - For each user shade: mean `idf` of their items → percentile among users with that shade →
   "Rarer than 84% of Delhi".
-- Shown only once that shade has ≥ 30 users. Before that, show founding status instead ("Founding dot
-  #23", else "One of the first {n} dots in Delhi").
+- **The line on a card** (Phase 12b): a percentile of **70 or more** shows "Rarer than 84% of Delhi".
+  Otherwise, the person's rarest pick, if 2 to 10 people list it (the match clause's "only a few"
+  bound): "Only 4 people in Delhi have “Masaan” in their list". An item only the person themself
+  lists never gets a line (owner: it reads oddly). Otherwise "Founding dot #23", else "One of the
+  first {n} dots in Delhi".
+- The percentile exists only once that shade has ≥ 30 users; before that the rarest-pick and founding
+  lines apply.
 - Percentile = the share of *other* people with that shade whose mean idf is lower (ties share the
   lower value). Recomputed hourly by the `rarity-recompute` job and cached; development computes on
   demand with a 1-hour cache.
@@ -605,11 +625,16 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 ### 11.1 Shade card
 
 - 1080 × 1920 PNG (story size), one per shade plus an "all shades" variant.
-- **Typographic, with no album, film or book cover art.** It suits the neon-sign style and avoids
-  image-licensing problems. **[default]**
-- Contents: username, avatar, ranked top-5 lists, archetype name plus one line, rarity line (or
-  "Founding dot #23" / "One of the first {n} dots in Delhi"), a small glowing NCR outline with their
-  area lit (our own simplified SVG, not a map screenshot), and a short link to their profile.
+- **Typographic, with a small cover tile on each row that has one** (owner, Phase 12b): album and
+  song covers, film posters, book covers. Artists, directors and authors have no tile; in a list
+  where some rows have one, the others keep an empty gutter so titles line up. The server fetches
+  each cover (only coverartarchive.org, image.tmdb.org and covers.openlibrary.org over https; 4 s
+  each, 6 s for the card, 400 KB, JPEG/PNG/GIF only) and a missing one is simply left off; such a
+  card is cached for 10 minutes instead of a week, so the cover comes back soon.
+- Contents: username, avatar, ranked top-5 lists, archetype name plus one line, the status line
+  (6.3), a small **plain, unlit** NCR outline (our own simplified SVG, not a map screenshot), and a
+  short link to their profile. **No location of any kind** (owner, Phase 12b): no locality text and
+  no lit area.
 - **Archetypes:** a fixed list of ~30 in `backend/src/constants/archetypes.json` (id, shade, name, one
   line, signal tags; **DRAFT**, the owner rewrites it). Gemini (`gemini-3.5-flash-lite`, configurable)
   picks one id from the shade's list given the items and tags, as strict JSON constrained to the ids.
@@ -622,8 +647,9 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   Fonts are embedded (Rajdhani, Inter, JetBrains Mono, Noto Sans Devanagari; all OFL). Every text has a
   character budget and ends in "…", so long and Devanagari titles never overflow. The all-shades card
   shows each shade's top 3 and archetype name.
-- The NCR outline is drawn from our own 14-point launch hull (not OpenStreetMap data); the person's
-  *area* (res-6 group, ~3 km) glows, never their own cell.
+- The NCR outline is drawn from our own 14-point launch hull (not OpenStreetMap data), plain and
+  unlit. (Phase 12b: it used to light the person's res-6 area.) The public profile link preview's
+  footer says "Delhi NCR", not the person's locality.
 - **Who can get which card:** your own shade and all-shades cards need your account
   (`GET /cards/me/:shade.png`, they carry full lists); OG images are public with preview-level
   information (`/cards/og/u|i|e/…`); Interlinked result cards are public behind an unguessable id.
@@ -776,8 +802,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   "Opened" counts opens of a test link by anyone but its owner.
 - **Charts:** Delhi's shade images (11.3).
 - **Catalogue** (Phase 12): music index status and job runs, the "possible matches" list (merge,
-  dismiss, undo), add to index by MusicBrainz link, and boosts (5.5). API in part A; the tab
-  comes in part B.
+  dismiss, undo), add to index by MusicBrainz link, and boosts (5.5). Three sections: **Overview**
+  (counts, storage, each job's last run and "Run now"; the import asks first), **Possible matches**
+  (filters by state, kind and type; every merge says exactly what it will do and can be undone; the
+  tab shows a badge with what is waiting) and **Add & boost**.
 - **Audit log** of every admin action: every admin request that changes something is recorded once
   it succeeds (who, the action, the target, a short summary with secrets hidden; no IP addresses),
   and so is `npm run admin:promote`. Kept forever. **[default]**
@@ -945,3 +973,4 @@ Update this table at the end of every phase.
 | 10 | Done (merged into `v3`) | 2026-11-26 | Owner-supplied avatar images, demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style, "interlinked" toasts; then amber place names, faded "coming soon" with a hint, people lists that follow the shade (`/people/picks`), and the "☰ N here" list (In view / Near me). Branch `v3-phase-10-ux` |
 | 11 | Done (merged into `v3`) | 2026-11-29 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors; then the "Quiet here" pill, a richer person preview with a stranger-safety note, an account-page tidy-up, and the theme simplified to two pinned lightings (Day / Night, no more time-of-day auto-follow). Branch `v3-phase-11-events` |
 | 12a | Done (merged into `v3`) | 2026-11-29 | Music index (ListenBrainz importer with starter list, resumable; needs the owner's `LISTENBRAINZ_TOKEN`), local prefix search with a quiet MusicBrainz fallback and "Popular on Shades", stronger cleaning of typed items, nightly reconcile with strict auto-merge, review list and undo, typo duplicates, trending / weekly listeners / weekly new releases, admin catalogue API, migration 007. Backend only (+ docs). Branch `v3-phase-12a-music-index` |
+| 12b | Done, awaiting owner review | 2026-11-29 | Share cards without location (plain unlit NCR outline) with the new rarity line and cover tiles; covers in profile lists and the person preview; the picker as a text box (popular on Shades, instant local results, quiet live results, best match highlighted and taken by Enter, always a typed-text row, scrolls into view); the admin Catalogue tab; the obscure-artist cleanup tooling and its first runs. No migrations. Branch `v3-phase-12b-music-ui` |
