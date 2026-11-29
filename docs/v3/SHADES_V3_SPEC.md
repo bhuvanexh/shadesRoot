@@ -1008,6 +1008,7 @@ and deployment/hosting (the owner decides later).
 | 12b | Part B: share card without location, rarity line, covers in lists, picker UI, admin Catalogue tab, leftover UI fixes | 12a |
 | 12c | UI polish: shade panel buttons, popups, covers, detail card | 12b |
 | 12d | Admin add by name | 12c |
+| 12e | Hover and press feedback | 12d |
 
 Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
 
@@ -1035,3 +1036,4 @@ Update this table at the end of every phase.
 | 12b | Done (merged into `v3`) | 2026-11-29 | Music search now mixes our database, Apple's India catalogue (from the browser) and MusicBrainz, ranked for India; a daily India-chart job; Share cards without location (plain unlit NCR outline) with the new rarity line and cover tiles; covers in profile lists and the person preview; the picker as a text box (popular on Shades, instant local results, quiet live results, best match highlighted and taken by Enter, always a typed-text row, scrolls into view); the admin Catalogue tab; the obscure-artist cleanup tooling and its first runs. No migrations. Branch `v3-phase-12b-music-ui` |
 | 12c | Done (merged into `v3`) | 2026-11-29 | Leftover UI fixes: the shade panel's action bar is short icon buttons (Save, Share, and a red Remove that confirms first; the panel's ✕ returns to the account page), tighter evenly spaced popups, consistent cover tiles everywhere (a stand-in glyph when there is no image; people stay name + subtitle; profile rows open a small detail card; the person preview's strip shows real covers only, from two up), and every button in the app gets a lit gradient (main action), a hairline border (quiet action) and a red `danger` style for anything that deletes. Frontend only. Branch `v3-phase-12c-button-polish` |
 | 12d | Done (merged into `v3`) | 2026-11-29 | Admin **Add by name**: search a name in every source, review the matches, add with what belongs to it (an artist's songs and albums at a chosen depth, an album's songs, a film's director, a book's author), slightly boosted in search. Backend `GET /admin/catalog/lookup`, `POST /admin/catalog/add-by-name`; admin Catalogue tab. No migrations. Also faster covers: MusicBrainz albums and songs take Apple's cover when Apple has the same one (50 of the owner's 59 slow ones changed; old covers saved and restorable). Branch `v3-phase-12d-admin-add` |
+| 12e | Done (merged into `v3`) | 2026-11-29 | Hover, focus and press feedback for buttons and links (CSS only). Branch `v3-phase-12e-hover` |
