@@ -14,12 +14,15 @@ Newest first. One section per phase.
   from the theme tokens; reduced motion turns the lift and press off.
 - **Popups:** the title sits beside the ✕ (no empty row above it), with even spacing: 28 px
   around, 20 px between title, text and buttons.
-- **Covers, consistently:** every item in profile lists, the shade editor, the picker and the
-  person preview now has a tile. No cover (or a broken one) shows a stand-in in the shade's colour
-  with a glyph for the kind; artists, directors and authors get round initials. Fixed slots keep
-  titles aligned across square covers, posters and circles. Profile rows show the subtitle (artist,
-  year) under the title. The preview's strip shows one tile per pick in the order of the names
-  (up to five, then "+n"), instead of only the picks that happened to have covers.
+- **Covers, consistently:** every album, song, film and book in profile lists, the shade editor,
+  the picker and the person preview now has a tile. No cover (or a broken one) shows a stand-in in
+  the shade's colour with a glyph for the kind. Artists, directors and authors have no images (no
+  source gives us photos of people, and you chose name-only), so their rows are the name with its
+  subtitle underneath (genre, "known for", best-known work). Fixed slots and 48 px rows keep titles
+  aligned across squares, posters and name-only lists. Profile rows show the subtitle (artist,
+  year) under the title. The preview's strip shows a tile per work in the order of the names (up
+  to five, then "+n") instead of only the picks that happened to have covers; item names there are
+  smaller (13 px) and the shade labels are vertically centred.
 - Frontend only; no new dependencies, no migrations.
 
 ## Phase 12, part B — Music UI, cards and the admin Catalogue tab (2026-11-29)

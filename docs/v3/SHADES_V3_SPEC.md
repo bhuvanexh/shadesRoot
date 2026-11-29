@@ -188,15 +188,19 @@ Free text breaks matching, so items are picked from autocomplete and stored with
   first (5.5); film and book search list items Shades users already picked first, then the
   provider. The album/song pickers suggest adding the artist.
 - Images (Phase 12, owner): TMDb posters, Open Library covers and Cover Art Archive **album covers**
-  (songs use their album's cover). **No images** for artists, directors or authors: they get a
-  round tile with their initials (Phase 12c). Shown in the picker and the shade editor, in profile
-  lists (title with its subtitle beside each tile), in the person preview (one tile per pick in the
-  same order as the names, up to five, then "+n") and on share cards (11.1). Never on the globe,
-  map labels or pills. **Every item gets a tile** (Phase 12c, owner: covers stay, the UI must be
-  consistent): an item with no cover, or one that fails to load (the Cover Art Archive sometimes
+  (songs use their album's cover). **No images** for artists, directors or authors, and no made-up
+  stand-ins (Phase 12c, owner): their rows are the name with its subtitle underneath (genre for
+  Apple artists, area for MusicBrainz ones, "known for" for directors, best-known work for
+  authors). Shown in the picker and the shade editor, in profile lists (title with its subtitle
+  beside each tile), in the person preview (a tile per album, song, film and book in the order of
+  the names, up to five, then "+n"; item names at 13 px, shade labels centred) and on share cards
+  (11.1). Never on the globe,
+  map labels or pills. **Every album, song, film and book gets a tile** (Phase 12c, owner: covers
+  stay, the UI must be consistent): one with no cover, or one that fails to load (the Cover Art Archive sometimes
   404s), shows a stand-in in the shade's accent with the kind's glyph (disc, note, clapper, book).
-  Albums and songs are square, films and books 2:3 posters, people circles; each sits in a fixed
-  slot so titles line up across lists. `GET /people/picks?covers=1` adds cover URLs; only the person preview
+  Albums and songs are square, films and books 2:3 posters; each sits in a fixed slot so titles
+  line up across lists, and every row is at least 48 px, so a list of names lines up with a list of
+  covers beside it. `GET /people/picks?covers=1` adds cover URLs; only the person preview
   asks for them, so the long people list stays small.
 - **Music sources, in order (Phase 12b, owner):**
   1. **Our own database**, every keystroke, instant: what Shades users picked, what's trending,
@@ -1008,4 +1012,4 @@ Update this table at the end of every phase.
 | 11 | Done (merged into `v3`) | 2026-11-29 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors; then the "Quiet here" pill, a richer person preview with a stranger-safety note, an account-page tidy-up, and the theme simplified to two pinned lightings (Day / Night, no more time-of-day auto-follow). Branch `v3-phase-11-events` |
 | 12a | Done (merged into `v3`) | 2026-11-29 | Music index (ListenBrainz importer with starter list, resumable; needs the owner's `LISTENBRAINZ_TOKEN`), local prefix search with a quiet MusicBrainz fallback and "Popular on Shades", stronger cleaning of typed items, nightly reconcile with strict auto-merge, review list and undo, typo duplicates, trending / weekly listeners / weekly new releases, admin catalogue API, migration 007. Backend only (+ docs). Branch `v3-phase-12a-music-index` |
 | 12b | Done (merged into `v3`) | 2026-11-29 | Music search now mixes our database, Apple's India catalogue (from the browser) and MusicBrainz, ranked for India; a daily India-chart job; Share cards without location (plain unlit NCR outline) with the new rarity line and cover tiles; covers in profile lists and the person preview; the picker as a text box (popular on Shades, instant local results, quiet live results, best match highlighted and taken by Enter, always a typed-text row, scrolls into view); the admin Catalogue tab; the obscure-artist cleanup tooling and its first runs. No migrations. Branch `v3-phase-12b-music-ui` |
-| 12c | Done, awaiting owner review | 2026-11-29 | Leftover UI fixes: the shade panel's action bar is short icon buttons (Save, Share, and a red Remove that confirms first; the panel's ✕ returns to the account page), tighter evenly spaced popups, consistent cover tiles everywhere (a stand-in glyph or initials when there is no image), and every button in the app gets a lit gradient (main action), a hairline border (quiet action) and a red `danger` style for anything that deletes. Frontend only. Branch `v3-phase-12c-button-polish` |
+| 12c | Done, awaiting owner review | 2026-11-29 | Leftover UI fixes: the shade panel's action bar is short icon buttons (Save, Share, and a red Remove that confirms first; the panel's ✕ returns to the account page), tighter evenly spaced popups, consistent cover tiles everywhere (a stand-in glyph when there is no image; people stay name + subtitle), and every button in the app gets a lit gradient (main action), a hairline border (quiet action) and a red `danger` style for anything that deletes. Frontend only. Branch `v3-phase-12c-button-polish` |
