@@ -19,6 +19,13 @@ Newest first. One section per phase.
 - A search that fails shows why with "Try again"; a source that did not answer is noted; failed adds
   can be retried without redoing the rest. Apple is searched from the server for this screen only,
   one call at a time.
+- **Faster covers:** Apple's covers load in about 60 ms, Cover Art Archive's (MusicBrainz) in about
+  3 s. An album or song picked from MusicBrainz kept its slow cover even when Apple has the same
+  one (the core import skipped it because someone had picked it). It now takes Apple's cover: by a
+  one-off pass that asks Apple by name (`npm run catalog:covers plan | apply --dir <folder> |
+  restore --file <file>`; local database only, old covers saved and restorable), and automatically
+  when a MusicBrainz item is picked, when an import skips a picked item, and when an admin adds one
+  that already exists. Only the cover changes.
 - Backend: `GET /admin/catalog/lookup`, `POST /admin/catalog/add-by-name` (admin only, audited);
   `core.addAppleItem` (depth choice), Apple admin search with a mock. The old link box moved to
   "Paste a link & boost". No new dependencies, no migrations. Tests: 15 backend integration, 12

@@ -201,6 +201,11 @@ Free text breaks matching, so items are picked from autocomplete and stored with
   map labels or pills. **Every album, song, film and book gets a tile** (Phase 12c, owner: covers
   stay, the UI must be consistent): one with no cover, or one that fails to load (the Cover Art Archive sometimes
   404s), shows a stand-in in the shade's accent with the kind's glyph (disc, note, clapper, book).
+  **Cover speed** (Phase 12d): Apple's covers load in about 60 ms, Cover Art Archive's in about 3 s
+  (two redirects to archive.org). A MusicBrainz album or song takes **Apple's cover when Apple has
+  the same one** (same cleaned title and main artist): when it is picked (if an Apple copy is
+  stored), when an import skips it because someone already picked it, when an admin adds it, and in
+  a one-off pass (`npm run catalog:covers`). Only the cover changes.
   Albums and songs are square, films and books 2:3 posters; each sits in a fixed slot so titles
   line up across lists, and every row is at least 48 px, so a list of names lines up with a list of
   covers beside it. `GET /people/picks?covers=1` adds cover URLs; only the person preview

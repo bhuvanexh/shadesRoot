@@ -112,6 +112,7 @@
 | N106 | Phase 12d | backend | Low | An artist added from MusicBrainz (not Apple) is added by name only: the retired importer does not bring their songs and albums. The screen lists Apple first, so an artist Apple knows gets the full catalogue | Prefer Apple results for artists; a MusicBrainz-only artist can be paired by pasting an Apple link later |
 | N107 | Phase 12d | backend | Low | The boost lifts everything an Apple artist import brings (up to ~200 items) to level 1, so a very busy admin could make many artists rank a notch above others of the same match strength | Review in the Boost section; levels run 0–3 |
 | N108 | Phase 12d | frontend | Low | The add-by-name screen was checked in Chrome only (390×844 and 1440×900, mocked API), not against the live providers | Owner's manual checks below |
+| N109 | Phase 12d | backend | Low | MusicBrainz albums and songs Apple does not have (obscure or old releases) keep a Cover Art Archive cover, about 3 s to load; the plan found 9 of 59 in the owner's database | Copy such covers to our own storage if it ever matters (option 2 in the discussion) |
 
 ## Resolved
 
@@ -129,4 +130,4 @@
 | N18 | Account pages in v2 pastel; sign-in a card | Phase 3: all pages on the noir theme and opened as panels over the map |
 | N22 | Me page listed the 5 v1 shades | Phase 2: Music, Film, Books, Other |
 | N10 (part) | Unlimited guest creation | Phase 1: `POST /auth/guest` limited to 10 per IP per hour (backend `auth.routes.js`) |
-| N90 | Cover Art Archive 404s | Phase 12b: `Cover` tiles fall back to an empty gap of the same size, so rows stay aligned |
+| N90 | Cover Art Archive 404s | Phase 12b: `Cover` tiles fall back to an empty gap of the same size, so rows stay aligned. Phase 12d: its slowness (~3 s) is fixed for items Apple also has (covers swapped to Apple's) |
