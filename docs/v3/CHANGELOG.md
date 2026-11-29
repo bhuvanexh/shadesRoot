@@ -2,6 +2,18 @@
 
 Newest first. One section per phase.
 
+## Phase 12, part C — Button polish (2026-11-29)
+
+- **Shade panel:** the bottom bar is now compact icon buttons: ✓ Save, Share, ✕ Cancel (or "Later →"
+  while onboarding) and a red trash "Remove" (icon only on phones, with its label for screen
+  readers). The "Add at least one item" hint sits under the bar instead of squeezing it.
+- **All buttons:** the main action has a soft top-lit gradient and glow in the theme's accent, the
+  quiet one a hairline border that warms on hover, and both lift slightly on hover and press in.
+  New `DangerButton` (tinted red, or `solid` for a final confirm); the delete-confirm dialog and
+  "Delete my account" use it instead of the pink accent. `.btn-sm` is the compact size. Colours come
+  from the theme tokens; reduced motion turns the lift and press off.
+- Frontend only; no new dependencies, no migrations.
+
 ## Phase 12, part B — Music UI, cards and the admin Catalogue tab (2026-11-29)
 
 - **Share cards:** no location any more (no locality text, no lit area; the plain NCR outline
