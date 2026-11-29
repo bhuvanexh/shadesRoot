@@ -2,6 +2,17 @@
 
 Newest first. One section per phase.
 
+## Phase 12, part E — Hover and press feedback (2026-11-29)
+
+- New `frontend/src/theme/interactions.css`, loaded last. Buttons and links that had no hover state
+  now ease in a response: solid actions (profile CTA, "Bump", event primary) rise 1px and glow;
+  outlined and quiet ones take an accent border and a faint fill; tabs brighten; round icon
+  buttons get a ring and the icon grows slightly; map controls brighten and glow; text links
+  brighten. The shared `.btn-*` buttons get a stronger glow, and the quiet and red ones a lift.
+- Every rule is wrapped in `:where()`, so a control's own hover or selected style always wins.
+  Hover effects apply only on mouse devices, press feedback (a small dip) on all, keyboard focus gets
+  an accent ring, and reduced motion removes the movement and keeps the colour change.
+
 ## Phase 12, part D — Admin: add by name (2026-11-29)
 
 - **Add by name** (admin Catalogue tab, new section): pick a kind (song, album, artist, film, book,
