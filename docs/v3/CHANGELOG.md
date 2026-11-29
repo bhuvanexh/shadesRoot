@@ -19,6 +19,11 @@ Newest first. One section per phase.
   up. It stays a plain text box until you start typing, and results are ordered by how well they
   match what you typed, so a song like "Not You Too" no longer hides under loose matches; typing the
   artist as well ("not you too drake") now finds it.
+- **Music search, ranked for India:** typing now also searches Apple's catalogue for India from
+  your browser, so the songs people here actually play come first ("drake" → Hotline Bling, One
+  Dance, God's Plan; new releases like ICEMAN show up the day they're out). What people on Shades
+  picked and India's most-played chart rank highest. If Apple is busy, MusicBrainz quietly
+  stands in. Songs picked from Apple link to Apple Music.
 - **Admin → Catalogue:** the index at a glance (counts, storage, each job and "Run now"), the typed
   items waiting for a match (merge, "none of these", undo), adding an artist, album or song by
   MusicBrainz link, and boosting items.

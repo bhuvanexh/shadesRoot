@@ -104,6 +104,9 @@
 | N98 | Phase 12b | frontend | Low | The picker's Enter hint (`↵ Enter`) hides on devices with no hover (phones), and its scroll-into-view uses our own short animation, not browser smooth scrolling (Chrome cancelled overlapping smooth scrolls) | None; noted for anyone touching it |
 | N99 | Phase 12b | both | Low | A "Run now" on the import from the admin tab is bounded (25 artists) when there is no worker, so it can't replace the command-line import | Fine; the full import is `npm run catalog:import` |
 | N100 | Phase 12b | frontend | Low | The picker was checked in Chrome only (390×844 and 1440×900, mocked API), not on a real phone keyboard, Safari or Firefox | Owner's manual checks below cover a real device |
+| N101 | Phase 12b | both | Medium | Apple's iTunes Search terms describe it as for promoting its store; a taste app is a grey area. We link back ("Listen on Apple Music", "Includes results from Apple Music"). If Apple blocks us, search falls back to our index + MusicBrainz | Revisit if Apple objects, or if the Apple Music API ($99/yr) becomes affordable |
+| N102 | Phase 12b | frontend | Low | Indian mobile carriers put many phones behind one public IP, so strangers may share Apple's ~20/minute allowance; at scale more searches would fall back to MusicBrainz | Measure the fallback rate after launch |
+| N103 | Phase 12b | backend | Low | The 150k-item ListenBrainz index is still in the database (about 300 MB) although Apple now covers search; the planned "curated core set" (Indian + major artists' best 20–30 songs) was not built | Trim the index (the cleanup tooling exists) and build the core set if search without Apple feels thin |
 
 ## Resolved
 

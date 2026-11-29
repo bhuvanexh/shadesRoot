@@ -174,6 +174,7 @@ Free text breaks matching, so items are picked from autocomplete and stored with
 | film, director | **TMDb** | Free for non-commercial use with the TMDB logo + "This product uses the TMDB API but is not endorsed or certified by TMDB."; posters may be shown; ML/AI uses reserved |
 | book, author | **Open Library** | Free; 3 requests/s with a contact User-Agent; covers may be shown |
 | popularity for artist, album, song (Phase 12, checked 28 Nov 2026) | **ListenBrainz** (same MusicBrainz ids) | One call per second; User-Agent with contact. **The per-artist top-albums / top-songs lists need a user token** (`LISTENBRAINZ_TOKEN`, refused without one since late Nov 2026); sitewide charts (top 1,000 per range) and batch listener counts (1,000 ids per call) work without |
+| music search and ranking for India (Phase 12b, checked 29 Nov 2026) | **Apple's catalogue (iTunes Search API, India storefront)** + Apple's free "most played in India" chart feed | No key; about 20 calls a minute **per IP**, so searches run in each person's browser (it allows cross-origin calls) and our server only looks up picked ids (up to 100 per call) and reads the chart once a day. Apple's terms describe the API as for promoting its store: items picked from Apple link back with "Listen on Apple Music", and results carry "Includes results from Apple Music". Grey area for a social app (DECISIONS); nothing breaks if Apple refuses: MusicBrainz stands in |
 | album covers (Phase 12) | **Cover Art Archive** | No rate limit stated; 250 px thumbnails built from ListenBrainz's cover ids, or `/release-group/{mbid}/front-250` checked once. Some thumbnails 404 while the archive works through a backlog |
 
 - **Spotify is not used** (DECISIONS, Phase 2): its Developer Policy forbids analysing Spotify content
@@ -193,23 +194,32 @@ Free text breaks matching, so items are picked from autocomplete and stored with
   cover that fails to load leaves a gap of the same size, so rows stay aligned (the Cover Art
   Archive sometimes 404s). `GET /people/picks?covers=1` adds cover URLs; only the person preview
   asks for them, so the long people list stays small.
-- **The picker (Phase 12b, owner)** is a plain text box until you type: focusing it opens nothing
-  (ArrowDown on the empty box browses "Popular on Shades"). Typing: our own index answers in
-  milliseconds (`source=local`), and live MusicBrainz results (`source=live`) join, quietly, when
-  the index finds fewer than 3 **real answers**; a live failure shows nothing. Results are ordered
-  by how well they answer what was typed (the typed words in order in the title; or title plus
-  artist, either order; then scattered matches), keeping the server's order within a tier (most
-  picked on Shades, then most listened), so a real answer from the live search sits above loose
-  local matches. The **best real answer** is highlighted and is what **Enter takes**, with a short
-  press animation (none under reduced motion). A loose match is never taken: with no real answer,
-  Enter takes the typed text. Enter pressed before the answer is known waits for it (up to 3.5 s),
-  so a quick typist gets the real item, not a typed duplicate, and no row looks chosen meanwhile. The
-  **last row always offers the text as typed** ("Use “…” as typed. Can't find it? Add it in your own
-  words."). Arrow keys move the highlight, Escape closes the suggestions. When suggestions open the
-  panel scrolls just enough for them to be fully on screen (phone keyboard included), without
-  scrolling the page. Films and books use the same picker with their single combined search.
-  MusicBrainz song and album queries require every typed word in the title or the artist's name, in
-  any order ("not you too drake" finds Drake's song; the earlier any-word form timed out).
+- **Music sources, in order (Phase 12b, owner):**
+  1. **Our own database**, every keystroke, instant: what Shades users picked, what's trending,
+     Apple's India chart (the "hot set", refreshed daily at 02:45) and the imported index.
+  2. **Apple's India catalogue**, from the person's browser, after a 400 ms pause and 3+ letters,
+     unless our answer is already certain (the top local result is exactly what was typed, title or
+     title + artist, *and* someone on Shades listed it or it's on the India chart). At most 12
+     calls a minute per person, one at a time, answers remembered for the session; a refusal or
+     failure makes it rest for a minute.
+  3. **MusicBrainz through our server**, only when Apple can't answer (refused, resting, failed or
+     found nothing) and our index has fewer than 3 real answers.
+  4. The typed text, always offered last.
+- **Ranking:** how well a result answers the typed words (exact title, or title and artist,
+  first; exact artist name — "drake" is Drake, not Nick Drake — above partial; scattered words
+  last), then how many people on Shades list it, then Apple's India chart, then Apple's order
+  (popularity in India), then our index's order, then MusicBrainz's. The same song from two
+  sources is one row.
+- **The picker** is a plain text box until you type (ArrowDown on the empty box browses "Popular on
+  Shades"). Once the order is final the best real answer is highlighted and is what **Enter
+  takes**, with a short press animation (none under reduced motion); until then no row looks
+  chosen and an early Enter waits (up to 3.5 s, then takes the best row there is). A loose match is
+  never taken by Enter: with no real answer, Enter takes the typed text. Arrow keys move, Escape
+  closes the suggestions, and the panel scrolls so open suggestions are fully on screen.
+- **Picks from Apple** (`provider: 'itunes'`, Apple's id): the server looks the id up at Apple
+  itself (titles and covers never come from the browser) and, when the catalogue already has the
+  same song, album or artist from another source (same cleaned title and main artist name), uses
+  that item, so two people picking one song always match.
 - Titles always come from the provider (search cache or lookup by id), never from the client.
 - Songs: many recordings of one song resolve to the same catalogue item (same cleaned title + main
   artist).
@@ -978,4 +988,4 @@ Update this table at the end of every phase.
 | 10 | Done (merged into `v3`) | 2026-11-26 | Owner-supplied avatar images, demo events kept current on `dev:local`, clearer film/book icons, wider dot hit area and tappable usernames, compact Mapbox attribution, multi-select event types, desktop panel backdrop, motion pass, placeholder style, "interlinked" toasts; then amber place names, faded "coming soon" with a hint, people lists that follow the shade (`/people/picks`), and the "☰ N here" list (In view / Near me). Branch `v3-phase-10-ux` |
 | 11 | Done (merged into `v3`) | 2026-11-29 | Events overhaul: calm bottom dock, Plans panel with every filter, near me that frames you and lists by distance, same-place signs, full event page with share and calendar, organising groups (admin + suggested with submissions), plans on profiles, kinds instead of shade chips, intro on first switch to People for link visitors; then the "Quiet here" pill, a richer person preview with a stranger-safety note, an account-page tidy-up, and the theme simplified to two pinned lightings (Day / Night, no more time-of-day auto-follow). Branch `v3-phase-11-events` |
 | 12a | Done (merged into `v3`) | 2026-11-29 | Music index (ListenBrainz importer with starter list, resumable; needs the owner's `LISTENBRAINZ_TOKEN`), local prefix search with a quiet MusicBrainz fallback and "Popular on Shades", stronger cleaning of typed items, nightly reconcile with strict auto-merge, review list and undo, typo duplicates, trending / weekly listeners / weekly new releases, admin catalogue API, migration 007. Backend only (+ docs). Branch `v3-phase-12a-music-index` |
-| 12b | Done, awaiting owner review | 2026-11-29 | Share cards without location (plain unlit NCR outline) with the new rarity line and cover tiles; covers in profile lists and the person preview; the picker as a text box (popular on Shades, instant local results, quiet live results, best match highlighted and taken by Enter, always a typed-text row, scrolls into view); the admin Catalogue tab; the obscure-artist cleanup tooling and its first runs. No migrations. Branch `v3-phase-12b-music-ui` |
+| 12b | Done, awaiting owner review | 2026-11-29 | Music search now mixes our database, Apple's India catalogue (from the browser) and MusicBrainz, ranked for India; a daily India-chart job; Share cards without location (plain unlit NCR outline) with the new rarity line and cover tiles; covers in profile lists and the person preview; the picker as a text box (popular on Shades, instant local results, quiet live results, best match highlighted and taken by Enter, always a typed-text row, scrolls into view); the admin Catalogue tab; the obscure-artist cleanup tooling and its first runs. No migrations. Branch `v3-phase-12b-music-ui` |
