@@ -20,9 +20,15 @@ Newest first. One section per phase.
   source gives us photos of people, and you chose name-only), so their rows are the name with its
   subtitle underneath (genre, "known for", best-known work). Fixed slots and 48 px rows keep titles
   aligned across squares, posters and name-only lists. Profile rows show the subtitle (artist,
-  year) under the title. The preview's strip shows a tile per work in the order of the names (up
-  to five, then "+n") instead of only the picks that happened to have covers; item names there are
-  smaller (13 px) and the shade labels are vertically centred.
+  year) under the title. In the map preview, item names are smaller (13 px) and the shade
+  labels are vertically centred; the cover strip shows **real covers only**, and only when at
+  least two picks have one (up to five, then "+n"), so a person whose picks mostly lack covers gets
+  no strip of made-up tiles.
+- **Detail card:** on profile lists (yours and other people's) every row is tappable and opens a
+  small card beside it: full title, subtitle, a bigger cover (albums, songs, films, books),
+  "Listen on Apple Music" for Apple items, and a note for items typed in their own words. It
+  closes on Escape (without closing the panel), a press outside, scrolling, resizing or its cross,
+  and focus returns to the row. The old small Apple link on each row moved into the card.
 - Frontend only; no new dependencies, no migrations.
 
 ## Phase 12, part B — Music UI, cards and the admin Catalogue tab (2026-11-29)
