@@ -4,7 +4,7 @@ Newest first. One section per phase.
 
 ## Phase 12, part C — Button polish (2026-11-29)
 
-- **Shade panel:** the bottom bar is now compact icon buttons: ✓ Save, Share, ✕ Cancel (or "Later →"
+- **Shade panel:** the bottom bar is now compact icon buttons: ✓ Save, Share (or "Later →"
   while onboarding) and a red trash "Remove" (icon only on phones, with its label for screen
   readers). The "Add at least one item" hint sits under the bar instead of squeezing it.
 - **All buttons:** the main action has a soft top-lit gradient and glow in the theme's accent, the
