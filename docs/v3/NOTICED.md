@@ -113,6 +113,10 @@
 | N107 | Phase 12d | backend | Low | The boost lifts everything an Apple artist import brings (up to ~200 items) to level 1, so a very busy admin could make many artists rank a notch above others of the same match strength | Review in the Boost section; levels run 0–3 |
 | N108 | Phase 12d | frontend | Low | The add-by-name screen was checked in Chrome only (390×844 and 1440×900, mocked API), not against the live providers | Owner's manual checks below |
 | N109 | Phase 12d | backend | Low | MusicBrainz albums and songs Apple does not have (obscure or old releases) keep a Cover Art Archive cover, about 3 s to load; the plan found 9 of 59 in the owner's database | Copy such covers to our own storage if it ever matters (option 2 in the discussion) |
+| N110 | Phase 13 | backend | Low | `catalogCore.integration.test.js` "adds new releases weekly" fails on a clean tree (also before Phase 13); likely depends on today's date | Fix the test's clock in a small follow-up |
+| N111 | Phase 13 | deploy | Medium | No Google sign-in or admin on the sslip.io address; real emails wait for Resend on the domain | Buy the domain, then DEPLOY_STEPS B6 |
+| N112 | Phase 13 | deploy | Low | The full stack was tested on the laptop (x86, Caddy on port 8443 since Windows blocks 80); not yet on the Arm server | Owner runs B2 on the server; first build there is the real check |
+| N113 | Phase 13 | deploy | Low | Nothing watches the server's memory (2 GB plus 4 GB swap) or disk | UptimeRobot for uptime now; add a simple disk/memory alert if it ever gets tight |
 
 ## Resolved
 

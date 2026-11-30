@@ -2,6 +2,21 @@
 
 Newest first. One section per phase.
 
+## Phase 13 — Deploy (2026-11-30)
+
+- **Production setup** in the root repo's `deploy/`: a two-stage `Dockerfile` (builds the website,
+  then a small Node image with the API serving it), `compose.prod.yml` (Caddy, API, worker, MongoDB 7
+  with a small cache, Redis with no eviction), `Caddyfile` (automatic HTTPS) and
+  `Caddyfile.cloudflare` (origin certificate, Cloudflare's real visitor IP), `.env.prod.example`.
+- **Scripts:** `deploy.sh` (pull, build, migrate, wait for health, roll back to the previous image if
+  unhealthy), `backup.sh` (nightly database copy to S3), `catalog-import.sh` (load the laptop's music,
+  film and book index and clear its test picks), `admin.sh` (promote, logs, database shell, restore).
+- **Backend:** real visitor IPs behind the proxy (rate limits work per person again); outside-API
+  pacing shared between API and worker through Redis; production refuses mock sign-in or catalogue;
+  `promote-admin` works in production with `--confirm-production`; the migration runner exits when
+  done (it waited forever on the open Redis connection); access logs in the standard format.
+- `docs/v3/DEPLOY_STEPS.md` Part B now has the exact commands, first on the IP address, then the domain.
+
 ## Phase 12, part E — Hover and press feedback (2026-11-29)
 
 - New `frontend/src/theme/interactions.css`, loaded last. Buttons and links that had no hover state

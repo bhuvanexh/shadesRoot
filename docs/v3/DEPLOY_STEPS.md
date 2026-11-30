@@ -1,7 +1,7 @@
 # Deploying Shades on AWS — your checklist
 
-A step-by-step list for the owner. **Part A** you can do now. **Part B** needs the Phase 13 deploy files
-(Dockerfile, compose, `deploy.sh`, backups), which the agent builds next. Tick the boxes as you go.
+A step-by-step list for the owner. **Part A** you can do now. **Part B** deploys it with the Phase 13
+files in `deploy/`. Tick the boxes as you go.
 
 AWS consoles change their wording now and then; the flow stays the same. **Region everywhere: Asia
 Pacific (Mumbai) `ap-south-1`** (top-right region picker in the console).
@@ -207,53 +207,108 @@ them into the server's `.env` in B2.
 
 ---
 
-## Part B — after Phase 13 is built (the agent will update this section with final commands)
+## Part B — deploy (Phase 13)
 
-### B1. Get the deploy files
+**First on the Elastic IP, domain later.** Until you buy the domain, the site runs at
+**`https://3-111-10-201.sslip.io`**: sslip.io is a free public name that points at the IP inside it, so
+Caddy can get a real HTTPS certificate for it (browsers need HTTPS for "near me" location). What doesn't
+work there yet: **Google sign-in** (Google refuses sslip.io addresses), so only guest sign-in works, and
+**admin** waits for the domain (admin needs a Google-signed-in user). Emails are logged, not sent, until
+Resend has your domain. Everything else (globes, events, profiles, guest dots, chat) works.
+
+All server commands run over SSH as `ubuntu` (`ssh -i shades-prod.pem ubuntu@3.111.10.201`).
+
+### B0. Before you start
+- [ ] SSH works (A3). The security group `shades-web` allows **22, 80 and 443** from anywhere.
+- [ ] You pushed all three repos to GitHub (root and backend on branch `v3`, frontend on `v3`), and the
+  server has them in `/srv/shades`, `/srv/shades/backend`, `/srv/shades/frontend` (A5), each on `v3`:
+  ```bash
+  cd /srv/shades && git checkout v3 && (cd backend && git checkout v3) && (cd frontend && git checkout v3)
+  ```
+- [ ] The AWS command-line tool (for backups) and the role from A6:
+  ```bash
+  sudo snap install aws-cli --classic
+  aws s3 ls s3://shades-backups-bhuvanesh-2026   # no error = the server can reach the bucket
+  ```
+
+### B1. Production settings
 ```bash
-cd /srv/shades && git pull && (cd backend && git pull) && (cd frontend && git pull)
+cd /srv/shades
+cp deploy/.env.prod.example deploy/.env.prod
+chmod 600 deploy/.env.prod
+openssl rand -hex 48   # run twice: one value for JWT_SECRET, one for EMAIL_TOKEN_SECRET
+nano deploy/.env.prod
 ```
+Fill in: `JWT_SECRET`, `EMAIL_TOKEN_SECRET` (fresh, never your local ones), `VITE_MAPBOX_TOKEN`,
+`TMDB_ACCESS_TOKEN`, `CATALOG_CONTACT`, `LISTENBRAINZ_TOKEN`, `YT_API_KEY`, `GEMINI_API_KEY`,
+`MAPTILER_API_KEY`. The address lines are already set for `3-111-10-201.sslip.io`, and the bucket name is
+filled in. Leave the Google lines empty for now. Save with Ctrl+O, Enter, Ctrl+X.
 
-### B2. Fill in the production settings
-- Copy `deploy/.env.prod.example` to `deploy/.env.prod` and fill it in: the keys from A8, your domain,
-  the bucket name, and two fresh secrets made on the server with `openssl rand -hex 48` (one for
-  `JWT_SECRET`, one for `EMAIL_TOKEN_SECRET`). Never reuse your local ones.
-- Put the Cloudflare origin certificate files from A7 into `deploy/certs/origin.pem` and
-  `deploy/certs/origin.key` (`chmod 600` the key).
+In the Mapbox dashboard, add `https://3-111-10-201.sslip.io/*` to the token's URL restrictions (or the
+map stays blank).
 
-### B3. First start
+### B2. First start
 ```bash
 cd /srv/shades && ./deploy/deploy.sh
 ```
-It builds the image, starts MongoDB, Redis, the API, the worker and Caddy, runs the migrations, and
-waits until `https://example.in/api/v1/health` answers.
+The first build takes about 10 minutes on this server. It builds the website and API image, starts
+MongoDB and Redis, runs the migrations, starts the API, the worker and Caddy, and waits until they're
+healthy. Then open **https://3-111-10-201.sslip.io** (the first HTTPS certificate can take a minute).
 
-### B4. Music index
-Copy your local music index to the server with the transfer script (run from your laptop; it uses the
-SSH key from A3), instead of re-importing from scratch for days.
+If something fails: `./deploy/admin.sh logs api` (or `worker`, `caddy`) and send the agent the output.
 
-### B5. Make yourself admin, then the starting data
-1. Sign in on the live site with your Google account (creates your user).
-2. On the server: `./deploy/admin.sh promote <your-username>`.
-3. In `/admin`: create the real **event types** and **organising groups** (production starts empty:
-   no demo people, events or types). Optionally add the first events.
+### B3. Music index (from your laptop, once)
+Copies your local music, film and book index so search works on day one. On the laptop, in PowerShell,
+with the local Docker database running:
+```powershell
+docker exec backend-mongo-1 mongodump --nsInclude "shades.catalogitems" --nsInclude "shades.catalogcoreartists" --nsInclude "shades.catalogimportartists" --gzip --archive=/tmp/catalog.archive.gz
+docker cp backend-mongo-1:/tmp/catalog.archive.gz "$HOME\Downloads\catalog.archive.gz"
+scp -i "$HOME\Downloads\shades-prod.pem" "$HOME\Downloads\catalog.archive.gz" ubuntu@3.111.10.201:~/
+```
+Then on the server:
+```bash
+cd /srv/shades && ./deploy/catalog-import.sh ~/catalog.archive.gz && rm ~/catalog.archive.gz
+```
+It replaces only the catalogue (no users, shades or events come across) and clears what local testing
+left in it: typed "add as text" items and the pick and trending counts.
 
-### B6. Launch checks (phone and laptop)
-- [ ] Site loads over HTTPS on `example.in` and `www.example.in`
-- [ ] Google sign-in and guest sign-in work; claiming a dot works
-- [ ] People globe and Events globe load; near me, Plans panel, an event page, a group page
-- [ ] /b/ chat delivers live; a fist bump shows a live notification
-- [ ] An email arrives (e.g. an event submission notice to admins)
-- [ ] Sharing a profile, event or test link in WhatsApp shows a preview card
-- [ ] Share card downloads
-- [ ] `/admin` works
+### B4. Backups
+```bash
+cd /srv/shades && ./deploy/backup.sh          # one now, to check it works
+crontab -e                                     # add the line below, save
+30 3 * * * /srv/shades/deploy/backup.sh >> /home/ubuntu/backup.log 2>&1
+```
+Nightly at 3:30 IST to `s3://shades-backups-bhuvanesh-2026/mongo/`; the bucket deletes copies after 14
+days. To restore one (replaces the live data, asks first):
+`./deploy/admin.sh restore shades-YYYY-MM-DD-HHMM.archive.gz`.
+
+### B5. Checks on the IP address (phone and laptop)
+- [ ] `https://3-111-10-201.sslip.io` loads with a padlock; `http://` redirects to `https://`
+- [ ] Guest sign-in works; claiming a dot works; "near me" asks for location
+- [ ] People globe and Events globe load; Plans panel, a profile, a group page
+- [ ] Music, film and book search find things
+- [ ] /b/ chat delivers live between two browsers; a fist bump shows a live notification
+- [ ] Sharing a profile link in WhatsApp shows a preview card
+- [ ] `https://3-111-10-201.sslip.io/api/v1/health` answers `ok`
+
+### B6. When you have the domain
+1. A7 (Cloudflare, origin certificate) and A8 (Google sign-in, Mapbox, Resend for the domain).
+2. Put the certificate files on the server: `deploy/certs/origin.pem` and `deploy/certs/origin.key`
+   (`chmod 600 deploy/certs/origin.key`).
+3. In `deploy/.env.prod`: `SITE_ADDRESS=shadesofdelhi.com, www.shadesofdelhi.com`,
+   `CADDYFILE=Caddyfile.cloudflare`; `CORS_ORIGIN`, `APP_PUBLIC_URL`, `API_PUBLIC_URL` to
+   `https://shadesofdelhi.com`; `VITE_API_URL=https://shadesofdelhi.com/api/v1`; `GOOGLE_CLIENT_ID` and
+   `VITE_GOOGLE_CLIENT_ID`; `EMAIL_TRANSPORT=resend`, `RESEND_API_KEY`, `EMAIL_FROM`.
+4. `./deploy/deploy.sh --no-pull` (the website is rebuilt with the new address).
+5. Sign in with Google on the live site, then make yourself admin:
+   `./deploy/admin.sh promote <your-username>`. In `/admin`, check the eight starting **event types** (Music, Comedy, …;
+   created on first start) and create the real **organising groups** (no demo people or events).
+6. Run the B5 checks again on the domain, plus: Google sign-in, an email arrives, `/admin` works.
 
 ### B7. Keep it running
-- [ ] UptimeRobot: HTTP monitor on `https://example.in/api/v1/health` every 5 minutes, email alerts.
-- [ ] After the first night, check the S3 bucket has a backup file; do one test restore with the agent.
-- [ ] Updates: push to GitHub as usual, then on the server run `./deploy/deploy.sh` (it rolls back by
-  itself if the new version doesn't come up healthy).
-- [ ] Check *Billing → Credits* monthly.
-- [ ] **Calendar reminder at month 5:** the free plan ends at 6 months (or when credits run out). Before
-  then, either upgrade the account to paid (~₹1,500/month for this setup) or move to another server
-  (about an hour with our scripts).
+- [ ] Updates: push to GitHub as usual, then on the server `cd /srv/shades && ./deploy/deploy.sh`. If the
+  new version doesn't come up healthy, it switches back to the previous one by itself.
+- [ ] UptimeRobot (free): HTTP monitor on `/api/v1/health` every 5 minutes, email alerts.
+- [ ] After the first night, check the bucket has a backup; do one test restore with the agent.
+- [ ] Check *Billing → Credits* monthly; the spend limit stops new launches if credits run out.
+- [ ] Disk: `df -h /` now and then (Docker images; `deploy.sh` prunes old ones).
