@@ -1,0 +1,110 @@
+# Shades in production (Phase 13). Run through deploy/deploy.sh, which passes
+# `--env-file deploy/.env.prod` so the ${…} values below are filled in.
+#
+#   caddy   HTTPS front door (ports 80/443), the only thing reachable from the internet
+#   api     website + API + live chat (Socket.io)
+#   worker  scheduled jobs (rarity, catalogue upkeep, emails)
+#   mongo   the database (data on the server's disk, volume `mongo-data`)
+#   redis   job queue, caches and rate limits (append-only file, volume `redis-data`)
+
+name: shades
+
+x-app: &app
+  image: shades-app:current
+  restart: unless-stopped
+  env_file: .env.prod
+  environment:
+    NODE_ENV: production
+    MONGO_URI: mongodb://mongo:27017/shades
+    REDIS_URL: redis://redis:6379
+    REDIS_REQUIRED: 'true'
+  depends_on:
+    mongo:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '5' }
+
+services:
+  api:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_MAPBOX_TOKEN: ${VITE_MAPBOX_TOKEN}
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+        VITE_ANALYTICS_PROVIDER: ${VITE_ANALYTICS_PROVIDER:-}
+        VITE_ANALYTICS_SRC: ${VITE_ANALYTICS_SRC:-}
+        VITE_ANALYTICS_SITE_ID: ${VITE_ANALYTICS_SITE_ID:-}
+
+  worker:
+    <<: *app
+    command: ['node', 'worker-loader.js']
+    # The worker serves no HTTP, so the image's health check doesn't apply.
+    healthcheck:
+      disable: true
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    # A 2 GB server: keep MongoDB's cache small so the API and worker have room.
+    command: ['--wiredTigerCacheSizeGB', '0.5']
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # BullMQ needs "noeviction": jobs must never be dropped to free memory.
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory', '256mb', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      # Caddyfile = automatic HTTPS (sslip.io or a domain without Cloudflare).
+      # Caddyfile.cloudflare = behind Cloudflare with its origin certificate (deploy/certs/).
+      - ./${CADDYFILE:-Caddyfile}:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+volumes:
+  mongo-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

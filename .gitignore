@@ -37,3 +37,7 @@ desktop.ini
 .idea/
 .vscode/
 *.swp
+
+# Deploy secrets (Phase 13)
+deploy/.env.prod
+deploy/certs/

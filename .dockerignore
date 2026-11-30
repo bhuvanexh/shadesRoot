@@ -1,0 +1,17 @@
+# Docker build context for deploy/Dockerfile is this root folder. Keep the context small and
+# never send secrets or local builds into the image.
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/dist
+**/coverage
+**/.git
+**/.cache
+**/*.log
+docs
+deploy/.env.prod
+deploy/certs
+backend/test
+frontend/avatars-src
+frontend/intro-src

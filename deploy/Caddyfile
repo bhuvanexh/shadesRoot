@@ -1,0 +1,10 @@
+# HTTPS with automatic certificates (Let's Encrypt), for sslip.io (e.g. 3-111-10-201.sslip.io) or a
+# domain pointed straight at the server. Needs ports 80 and 443 open to the internet.
+# Caddy sets X-Forwarded-For to the visitor's address itself (it ignores one sent by the visitor),
+# and the API trusts this proxy, so per-visitor rate limits work.
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	# The API also serves the website, link previews and the live-chat WebSocket.
+	reverse_proxy api:5000
+}
