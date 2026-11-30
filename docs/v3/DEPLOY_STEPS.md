@@ -308,6 +308,11 @@ days. To restore one (replaces the live data, asks first):
 ### B7. Keep it running
 - [ ] Updates: push to GitHub as usual, then on the server `cd /srv/shades && ./deploy/deploy.sh`. If the
   new version doesn't come up healthy, it switches back to the previous one by itself.
+- [ ] Visitor stats (Umami): create a free account at cloud.umami.is, add `shadesofdelhi.com`, and put
+  the script URL and website id in `deploy/.env.prod` (`VITE_ANALYTICS_PROVIDER=umami`,
+  `VITE_ANALYTICS_SRC=https://cloud.umami.is/script.js`, `VITE_ANALYTICS_SITE_ID`). In Umami enable
+  the website's Share URL and paste it into `VITE_ANALYTICS_DASHBOARD_URL`. Run `./deploy/deploy.sh`
+  (the website is rebuilt). The privacy policy should mention cookie-free visit counts.
 - [ ] UptimeRobot (free): HTTP monitor on `/api/v1/health` every 5 minutes, email alerts.
 - [ ] After the first night, check the bucket has a backup; do one test restore with the agent.
 - [ ] Check *Billing → Credits* monthly; the spend limit stops new launches if credits run out.

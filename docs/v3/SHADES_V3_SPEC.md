@@ -868,7 +868,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   and so is `npm run admin:promote`. Kept forever. **[default]**
 - Product analytics through **Umami** (the owner's pick), behind `VITE_ANALYTICS_*` (off when unset).
   Events never include personal data: only allow-listed event names and values, no ids, usernames,
-  text or URLs with identifiers; no pageviews; off with Do Not Track or Global Privacy Control.
+  text or URLs with identifiers; page views (Phase 13g, owner request: visitor counts) carry only the
+  scrubbed path and no referrer, and admin pages are not counted; off with Do Not Track or Global
+  Privacy Control. Umami adds country and city from the visitor's IP on its own server and stores no
+  IP. The admin Launch board links to Umami's share page (`VITE_ANALYTICS_DASHBOARD_URL`).
   Events: intro_completed, shade_picked, account_created (guest | google), shade_filled,
   dot_claimed, profile_opened, gate_shown, fist_bump_sent, fist_bump_accepted, test_created,
   test_opened, test_completed, card_shared, event_opened, submission_sent, chat_message_sent.

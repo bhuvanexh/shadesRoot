@@ -2,6 +2,13 @@
 
 Newest first. One section per phase.
 
+## Phase 13, part G — Visitor counts (2026-11-30)
+
+- Page views are sent to Umami (one per route change, scrubbed path only, no referrer, not for
+  `/admin`); `/g/:slug` joins the scrubbed paths. Umami shows visitors, devices, countries and cities.
+- The admin Launch board shows a link to the Umami share page when `VITE_ANALYTICS_DASHBOARD_URL` is
+  set (new build setting in the Dockerfile, compose and `.env.prod.example`).
+
 ## Phase 13 — Deploy (2026-11-30)
 
 - **Production setup** in the root repo's `deploy/`: a two-stage `Dockerfile` (builds the website,
