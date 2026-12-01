@@ -801,10 +801,13 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   (metro and railway stations, malls, cinemas, theatres and auditoriums, music venues and clubs, bars,
   museums, galleries, stadiums, parks, landmarks, markets, campuses; from Overture Maps and Wikipedia,
   "© OpenStreetMap contributors, Overture Maps Foundation") plus what admins add and approved
-  submissions save. No geocoder. **Not listed?** The person adds the venue: name, **full address**
-  (required) and one of our areas, plus a **Google Maps link** or a dropped pin for the exact spot.
-  Without either the event sits at the area's centre and is marked **approximate**; admins see a
-  warning and set the pin before approving. Events store `address`, `areaKey` and `approximate`;
+  submissions save. No geocoder. **Not listed?** (Phase 15) The person types the venue: **name, full
+  address and area, all required** (the area is free text). Two extras are optional, under a collapsed
+  section: one of our areas (`areaKey`; puts the event near its centre) and the exact spot (a **Google
+  Maps link** or a dropped pin). With neither, the event has **no map position** (`location` absent)
+  and is marked **approximate**. **Approving needs an exact spot**: the admin sets it in the review
+  editor (our places, a link or a pin) and the server refuses otherwise (`LOCATION_REQUIRED`).
+  Events store `address`, `areaKey` and `approximate`;
   "Take me there" opens Google Maps with the name and address when the point is approximate. Places
   must be inside Delhi NCR. Renaming or moving a place updates its upcoming events.
 - **Places library (admin):** search and filter by kind, rename, change kind, fix a spot with a Google
@@ -1053,4 +1056,5 @@ Update this table at the end of every phase.
 | 12d | Done (merged into `v3`) | 2026-11-29 | Admin **Add by name**: search a name in every source, review the matches, add with what belongs to it (an artist's songs and albums at a chosen depth, an album's songs, a film's director, a book's author), slightly boosted in search. Backend `GET /admin/catalog/lookup`, `POST /admin/catalog/add-by-name`; admin Catalogue tab. No migrations. Also faster covers: MusicBrainz albums and songs take Apple's cover when Apple has the same one (50 of the owner's 59 slow ones changed; old covers saved and restorable). Branch `v3-phase-12d-admin-add` |
 | 12e | Done (merged into `v3`) | 2026-11-29 | Hover, focus and press feedback for buttons and links (CSS only). Branch `v3-phase-12e-hover` |
 | 13 | Done (merged into `v3`) | 2026-11-30 | Production setup in root `deploy/`: one image (website + API), Compose with Caddy (automatic HTTPS; Cloudflare variant), worker, MongoDB and Redis on the server; `deploy.sh` (pull, build, migrate, health-wait, roll back), nightly S3 backups, catalogue import, admin helper. Backend: real client IP behind the proxy, shared outside-API pacing across API and worker, production refuses mock providers. First live on `3-111-10-201.sslip.io`. Branch `v3-phase-13-deploy` |
+| 15 | In review (branch `v3-phase-15-address-first`) | 2026-12-01 | Events need a typed venue name, full address and area; our area list and the exact spot (link or pin) are optional and collapsed; approving needs an exact spot, set by the admin; unplaced submissions have no map position; the area search no longer gets stuck on an empty cached list (`/areas` revalidates). No migrations. Branch `v3-phase-15-address-first` |
 | 14 | Done (merged into `v3`) | 2026-12-01 | Our own Delhi NCR areas (1,534) and places (1,207) from Overture Maps and Wikipedia (`tools/places/`), seeded on every deploy; area picker for people's dots; venue search from our list; unlisted venues with name, full address, area and a Google Maps link or pin (approximate without); admin places library; MapTiler removed. Also 13h–13i: all upcoming plans by default, globe button and favicon. Branch `v3-phase-14-places` |

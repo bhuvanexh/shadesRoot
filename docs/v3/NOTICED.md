@@ -119,6 +119,8 @@
 | N114 | Phase 14 | data | Low | A few famous places aren't in Overture at all (Triveni Kala Sangam, FICCI and Stein auditoriums, Thyagaraj Stadium, PM Museum); a few have a second copy at a wrong spot (e.g. National Rail Museum under Gandhi Nagar) | Owner: add or hide them in admin Places |
 | N115 | Phase 14 | data | Low | Bars (202) and music/club venues (46) were chosen without a fame signal; some unknown ones are in and some known ones missing | Owner review in admin Places; a later rebuild can use the edits |
 | N116 | Phase 14 | admin | Low | Areas can't be renamed, hidden or added from the admin panel yet (only places can) | Add an Areas tab if the list needs fixing |
+| N117 | Phase 15 | map | Low | The pin map has no street or place names at pin zoom (our own minimal style), so dropping a pin is guesswork; the form now steers to a Google Maps link and keeps the pin optional | If wanted: a labels layer shown only while pinning (needs a vector source with street names; check the one-map and style-rebuild rules and the tile budget first) |
+| N118 | Phase 15 | admin | Low | A submission with no map spot has to be placed by hand; the admin sees the address but has no one-click "search Google Maps for this address" | Add an "Open in Google Maps" link on the review editor if it gets tedious |
 | N113 | Phase 13 | deploy | Low | Nothing watches the server's memory (2 GB plus 4 GB swap) or disk | UptimeRobot for uptime now; add a simple disk/memory alert if it ever gets tight |
 
 ## Resolved

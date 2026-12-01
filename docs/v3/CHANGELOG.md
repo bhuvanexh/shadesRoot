@@ -2,6 +2,21 @@
 
 Newest first. One section per phase.
 
+## Phase 15 — Address first for events, optional pin, area search fix (2026-12-01)
+
+- **Events:** every event needs a venue name, a **full address** and an **area** (free text). Our area
+  list and an exact spot (a Google Maps link or a pin) are optional extras under "Optional: match our
+  area list and the exact spot". Without them the event has no map position yet.
+- **Admin:** the review editor warns when a submission has no exact spot and **Approve waits** until
+  you set one (search our places, paste a Google Maps link or drop the pin). The server enforces it
+  (`LOCATION_REQUIRED`), also when publishing an admin event. Duplicate warnings skip unplaced events.
+- **Pin map:** optional and collapsed; a note says a Google Maps link is the surest way (the map has
+  no street names).
+- **Fix:** the area search in Settings (and sign-up and the venue form) said "No area by that name"
+  in browsers that had cached the empty list from before prod was seeded. `/areas` now revalidates
+  (ETag) instead of a 1-hour `max-age`, and an empty list is treated as an error and retried.
+- **Data model:** `Event.location` is optional (absent only on an unplaced draft). No migration.
+
 ## Phase 14 — Our own Delhi NCR areas and places (2026-12-01)
 
 - **Data:** 1,534 areas (city > area > sub-area, e.g. "Sector 14, Dwarka") and 1,207 places (246 metro
