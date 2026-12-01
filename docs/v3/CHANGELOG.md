@@ -2,6 +2,15 @@
 
 Newest first. One section per phase.
 
+## Phase 17 — Bulk event import (2026-12-01)
+
+- `npm run events:import -- <file.json> --as <admin username> [--apply] [--allow-remote]`: creates events
+  from a JSON file through the admin create service (same checks, venue saving and spot rule), marked
+  `origin: import`. A dry run unless `--apply`; re-running skips events with the same title, start and
+  venue. Rows with coordinates publish; rows without are saved as drafts; price defaults to "not sure";
+  missing event types are created; the group must already exist. First file: `import/all-things-fun.json`.
+  Code: `backend/src/services/events/importEvents.js`, `backend/scripts/import-events.js`.
+
 ## Phase 16 — Submit panel polish, one search, catalogue, dots (2026-12-01)
 
 - **Submit panel:** sections ("The event", "When", "Where", "More details") with clear headings; Date on its
