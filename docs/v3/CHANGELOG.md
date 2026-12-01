@@ -2,6 +2,25 @@
 
 Newest first. One section per phase.
 
+## Phase 16 — Submit panel polish, one search, catalogue, dots (2026-12-01)
+
+- **Submit panel:** sections ("The event", "When", "Where", "More details") with clear headings; Date on its
+  own row, Starts and Ends side by side (no overlap in the 420 px panel); field labels smaller and dimmer.
+- **One search:** the optional section is a single box that finds our places and our areas together
+  (areas are tagged "Area"; picking one sets the area and puts the event near its centre). The Google
+  Maps link sits with the fields (optional). The pin button is admin-only.
+- **Backdrop:** on desktop the Submit panel dims and blurs the globe, like the other page panels.
+- **Event card:** the address is behind a Show/Hide address button; the line under the title is the
+  venue's own name (the area only when there is none).
+- **Dots:** when your dot first lights (shade filled and location set) the globe's people data is re-read
+  at once; other people's dots still refresh every 2 minutes (server cache 60 s).
+- **Catalogue:** the globe's "Plans" button and panel title read "Catalogue" (routes unchanged).
+- **Areas data:** 66 repeated area names get distinct labels ("JJ Colony, near Ravi Nagar"; the same name in
+  two cities gets the city); 15 well-known places added (Akshardham, Delhi Cantt, Burari, Basant Lok, Khan
+  Market, Red Fort, India Gate, Munirka, JNU, Sundar Nagar, Cyber Hub, Golf Course Road, MG Road,
+  Botanical Garden, Hauz Khas Village). `tools/places/apply-fixes.cjs` redoes this after a rebuild.
+  Run `npm run places:seed` (the deploy does) to load it; admin-edited areas are left alone.
+
 ## Phase 15 — Address first for events, optional pin, area search fix (2026-12-01)
 
 - **Events:** every event needs a venue name, a **full address** and an **area** (free text). Our area
