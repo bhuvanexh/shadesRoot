@@ -194,7 +194,7 @@ Collect these into a private note (not in git). `example.in` below means your do
 - [ ] **ListenBrainz** — your token (Profile → User token).
 - [ ] **YouTube Data API key** — Google Cloud → Credentials → API key, restricted to *YouTube Data API v3*.
 - [ ] **Gemini** — API key from Google AI Studio.
-- [ ] **MapTiler** (venue search) — create a key that works server-side (the local one is rejected,
+- [ ] ~~**MapTiler**~~ — no longer needed (Phase 14: our own areas and places list). Was: create a key that works server-side (the local one is rejected,
   NOTICED N59).
 - [ ] **Contact email for MusicBrainz/Open Library** (`CATALOG_CONTACT`) — any address you read; they
   ask apps to identify themselves.
@@ -240,8 +240,8 @@ openssl rand -hex 48   # run twice: one value for JWT_SECRET, one for EMAIL_TOKE
 nano deploy/.env.prod
 ```
 Fill in: `JWT_SECRET`, `EMAIL_TOKEN_SECRET` (fresh, never your local ones), `VITE_MAPBOX_TOKEN`,
-`TMDB_ACCESS_TOKEN`, `CATALOG_CONTACT`, `LISTENBRAINZ_TOKEN`, `YT_API_KEY`, `GEMINI_API_KEY`,
-`MAPTILER_API_KEY`. The address lines are already set for `3-111-10-201.sslip.io`, and the bucket name is
+`TMDB_ACCESS_TOKEN`, `CATALOG_CONTACT`, `LISTENBRAINZ_TOKEN`, `YT_API_KEY`, `GEMINI_API_KEY`.
+The address lines are already set for `3-111-10-201.sslip.io`, and the bucket name is
 filled in. Leave the Google lines empty for now. Save with Ctrl+O, Enter, Ctrl+X.
 
 In the Mapbox dashboard, add `https://3-111-10-201.sslip.io/*` to the token's URL restrictions (or the

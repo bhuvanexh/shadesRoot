@@ -128,12 +128,15 @@ music, film and books together is what separates Shades from single-medium apps.
 
 ### 4.5 Location (privacy-critical)
 
-- Input: browser GPS or a search box (existing geocoding proxy).
+- Input: browser GPS, or an area picked from **our own Delhi NCR areas list** (Phase 14: ~1,500
+  areas and sectors, city > area > sub-area, searched on the device; no map search).
 - **Snapping happens on the device.** The client converts the point to an H3 resolution-7 cell with
   `h3-js` (lazy-loaded) and sends **only the cell id**. Raw coordinates are never sent to the server,
   stored or logged. Copy for users: *"Your dot sits within about a kilometre of you, never your exact
   spot."*
-- The server reverse-geocodes the **cell centre** to a locality name for display.
+- The server names the cell from our areas: the area picked (when the cell is within 3 km of it),
+  else the nearest top-level area within 4 km of the cell centre. A sub-area is named by its parent
+  (a sub-area can be one housing society). A GPS fix is named by the nearest area on the device.
 - On the map, each person's dot sits at a **deterministic point inside their cell**, derived from a
   hash of their user id: stable between visits, different per person.
 - The cell must be inside the NCR boundary. Outside it: "Shades is Delhi NCR only for now". They can
@@ -141,9 +144,9 @@ music, film and books together is what separates Shades from single-medium apps.
   launch cities in §1; not the administrative NCR region).
 - **Location is optional.** Sign-up offers "Skip for now", with a warning that the dot won't be placed on
   the globe until a location is added. Settings can add, change or remove it.
-- Locality name: MapTiler's neighbourhood for the cell centre, else the nearest curated NCR locality
-  (≤ 6 km), else the city, else "Delhi NCR".
-- API: `PUT /users/me/location` accepts `{ h3Cell }` only; any other key (e.g. lat/lng) is rejected.
+- Locality name: our area (above), else the nearest curated NCR locality (≤ 6 km), else "Delhi NCR".
+- API: `PUT /users/me/location` accepts `{ h3Cell, areaKey? }` only; any other key (e.g. lat/lng) is
+  rejected. `GET /areas` (public, cached an hour) gives the list.
 
 ---
 
@@ -794,12 +797,20 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   (links, I'm in, link previews). A bare weekly id opens its next date.
 - **I'm in** and "who's going" are per occurrence (stored in `eventgoings`), so weekly lists reset
   each date. **Save** keeps the whole event; saved lists show its next date.
-- **Venues:** picked from venue search (saved venues first, then MapTiler places inside NCR, with
-  "© MapTiler © OpenStreetMap contributors") or a dropped pin with a typed name; never typed
-  coordinates. Admin events save new places to the **saved venues** library by default. Events keep a
-  copy of the venue for the map; renaming a saved venue updates its upcoming events. Places must be
-  inside Delhi NCR. Without a MapTiler key, development uses a small mock list; production answers 503
-  and saved venues still work.
+- **Venues (Phase 14):** searched in **our own places list** only: ~1,200 seeded Delhi NCR places
+  (metro and railway stations, malls, cinemas, theatres and auditoriums, music venues and clubs, bars,
+  museums, galleries, stadiums, parks, landmarks, markets, campuses; from Overture Maps and Wikipedia,
+  "© OpenStreetMap contributors, Overture Maps Foundation") plus what admins add and approved
+  submissions save. No geocoder. **Not listed?** The person adds the venue: name, **full address**
+  (required) and one of our areas, plus a **Google Maps link** or a dropped pin for the exact spot.
+  Without either the event sits at the area's centre and is marked **approximate**; admins see a
+  warning and set the pin before approving. Events store `address`, `areaKey` and `approximate`;
+  "Take me there" opens Google Maps with the name and address when the point is approximate. Places
+  must be inside Delhi NCR. Renaming or moving a place updates its upcoming events.
+- **Places library (admin):** search and filter by kind, rename, change kind, fix a spot with a Google
+  Maps link, hide or show, delete (seeded places are hidden instead), and add a place from a link. The
+  seed (`npm run places:seed`, run by `deploy.sh`) upserts by key, never deletes, and skips anything
+  an admin edited or hid.
 - **Submissions** (Google users, ≤ 5 per IST day, counting every submission): title, type, date/time,
   venue (search + pin), price, source link (required), note to the admin. One-off events only, ending
   in the future and starting at most six months ahead; the profanity filter covers the title,
@@ -1012,6 +1023,7 @@ and deployment/hosting (the owner decides later).
 | 12c | UI polish: shade panel buttons, popups, covers, detail card | 12b |
 | 12d | Admin add by name | 12c |
 | 12e | Hover and press feedback | 12d |
+| 14 | Our own Delhi NCR areas and places (no map search), event addresses | 13 |
 
 Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
 
@@ -1041,3 +1053,4 @@ Update this table at the end of every phase.
 | 12d | Done (merged into `v3`) | 2026-11-29 | Admin **Add by name**: search a name in every source, review the matches, add with what belongs to it (an artist's songs and albums at a chosen depth, an album's songs, a film's director, a book's author), slightly boosted in search. Backend `GET /admin/catalog/lookup`, `POST /admin/catalog/add-by-name`; admin Catalogue tab. No migrations. Also faster covers: MusicBrainz albums and songs take Apple's cover when Apple has the same one (50 of the owner's 59 slow ones changed; old covers saved and restorable). Branch `v3-phase-12d-admin-add` |
 | 12e | Done (merged into `v3`) | 2026-11-29 | Hover, focus and press feedback for buttons and links (CSS only). Branch `v3-phase-12e-hover` |
 | 13 | Done (merged into `v3`) | 2026-11-30 | Production setup in root `deploy/`: one image (website + API), Compose with Caddy (automatic HTTPS; Cloudflare variant), worker, MongoDB and Redis on the server; `deploy.sh` (pull, build, migrate, health-wait, roll back), nightly S3 backups, catalogue import, admin helper. Backend: real client IP behind the proxy, shared outside-API pacing across API and worker, production refuses mock providers. First live on `3-111-10-201.sslip.io`. Branch `v3-phase-13-deploy` |
+| 14 | Done (merged into `v3`) | 2026-12-01 | Our own Delhi NCR areas (1,534) and places (1,207) from Overture Maps and Wikipedia (`tools/places/`), seeded on every deploy; area picker for people's dots; venue search from our list; unlisted venues with name, full address, area and a Google Maps link or pin (approximate without); admin places library; MapTiler removed. Also 13h–13i: all upcoming plans by default, globe button and favicon. Branch `v3-phase-14-places` |

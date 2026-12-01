@@ -2,6 +2,32 @@
 
 Newest first. One section per phase.
 
+## Phase 14 — Our own Delhi NCR areas and places (2026-12-01)
+
+- **Data:** 1,534 areas (city > area > sub-area, e.g. "Sector 14, Dwarka") and 1,207 places (246 metro
+  and 18 railway stations, malls, cinemas, theatres, music venues and clubs, bars, museums, galleries,
+  stadiums, parks, landmarks, markets, campuses) built from Overture Maps and Wikipedia with
+  `tools/places/`, shipped in `backend/src/seed/data/`, loaded by `npm run places:seed` (deploy.sh runs
+  it after the migrations; it never overwrites admin edits).
+- **People:** "Use my location" or pick your area from our list (searched on the device). The dot is
+  named from our areas; only the cell and the area's key reach the server.
+- **Events:** the venue picker searches our places. "Can't find it? Add the venue": name, full address
+  and area, plus a Google Maps link or a pin for the exact spot; without one the event sits at the area,
+  marked approximate (admins see a warning). The address shows on the event card and page, and
+  directions use it when the pin is approximate.
+- **Admin:** the Venues tab is now **Places**: search, filter by kind, rename, fix a spot with a Google
+  Maps link, hide/show, delete, add a place from a link.
+- **Removed:** MapTiler geocoding (`/geo` endpoints, `MAPTILER_API_KEY`, `GEOCODING_PROVIDER`).
+
+## Phase 13, part I — Globe button and favicon (2026-12-01)
+
+- The 🌍/📍 icons are back, a little larger. Zoomed in past the NCR view, the first tap returns to it;
+  from the NCR view it goes to the world; from the world back to Delhi. New favicon.
+
+## Phase 13, part H — All upcoming plans by default (2026-11-30)
+
+- Events open on "All upcoming" (today and the next 89 days); "No events found." for the dice.
+
 ## Phase 13, part G — Visitor counts (2026-11-30)
 
 - Page views are sent to Umami (one per route change, scrubbed path only, no referrer, not for

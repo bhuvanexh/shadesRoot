@@ -116,6 +116,9 @@
 | N110 | Phase 13 | backend | Low | `catalogCore.integration.test.js` "adds new releases weekly" fails on a clean tree (also before Phase 13); likely depends on today's date | Fix the test's clock in a small follow-up |
 | N111 | Phase 13 | deploy | Medium | No Google sign-in or admin on the sslip.io address; real emails wait for Resend on the domain | Buy the domain, then DEPLOY_STEPS B6 |
 | N112 | Phase 13 | deploy | Low | The full stack was tested on the laptop (x86, Caddy on port 8443 since Windows blocks 80); not yet on the Arm server | Owner runs B2 on the server; first build there is the real check |
+| N114 | Phase 14 | data | Low | A few famous places aren't in Overture at all (Triveni Kala Sangam, FICCI and Stein auditoriums, Thyagaraj Stadium, PM Museum); a few have a second copy at a wrong spot (e.g. National Rail Museum under Gandhi Nagar) | Owner: add or hide them in admin Places |
+| N115 | Phase 14 | data | Low | Bars (202) and music/club venues (46) were chosen without a fame signal; some unknown ones are in and some known ones missing | Owner review in admin Places; a later rebuild can use the edits |
+| N116 | Phase 14 | admin | Low | Areas can't be renamed, hidden or added from the admin panel yet (only places can) | Add an Areas tab if the list needs fixing |
 | N113 | Phase 13 | deploy | Low | Nothing watches the server's memory (2 GB plus 4 GB swap) or disk | UptimeRobot for uptime now; add a simple disk/memory alert if it ever gets tight |
 
 ## Resolved
