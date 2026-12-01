@@ -18,6 +18,10 @@ Newest first. One section per phase.
 - **Admin add/edit (15b):** the spot comes first (a place from our list, a Google Maps link or a pin);
   the address is only required when there is no spot, and the area is optional. Public submissions
   are unchanged (name, full address and area required).
+- **Address first (15e):** the submit form and the admin editor show venue name, full address and area
+  straight away; the places search, area list, Google Maps link and pin map are one collapsed "Optional"
+  section (the admin's map too). A listed place fills the fields; its address can still be typed.
+  The API now accepts `venueId` with `place`. Search input style fixed (double border).
 - **Guests (15d):** guests can submit events for review (the owner's change; supersedes the 15c idea of
   sending them to Google first). Server: submissions and venue lookups need an account, not a Google
   one. They hear back in the app (no email) and the page says so. "Add an event" is also on the

@@ -801,13 +801,13 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   (metro and railway stations, malls, cinemas, theatres and auditoriums, music venues and clubs, bars,
   museums, galleries, stadiums, parks, landmarks, markets, campuses; from Overture Maps and Wikipedia,
   "© OpenStreetMap contributors, Overture Maps Foundation") plus what admins add and approved
-  submissions save. No geocoder. **Not listed?** (Phase 15) The person types the venue: **name, full
-  address and area, all required** (the area is free text). Two extras are optional, under a collapsed
-  section: one of our areas (`areaKey`; puts the event near its centre) and the exact spot (a **Google
-  Maps link** or a dropped pin). With neither, the event has **no map position** (`location` absent)
+  submissions save. No geocoder. **Address first** (Phase 15): the form always shows the venue **name,
+  full address and area** (all required, free text). Under a **collapsed "Optional" section** sit our
+  places search (picking one fills the fields and the spot), one of our areas (`areaKey`; puts the
+  event near its centre) and the exact spot (a **Google Maps link** or a dropped pin). With neither, the event has **no map position** (`location` absent)
   and is marked **approximate**. **Approving needs an exact spot**: the admin sets it in the review
   editor (our places, a link or a pin) and the server refuses otherwise (`LOCATION_REQUIRED`).
-  **Admins** (Add an event, review editor) pick a place or set the spot first; the address is only required when there is no spot (area optional). Events store `address`, `areaKey` and `approximate`;
+  **Admins** (Add an event, review editor) see the same form, with the map in the optional section; the address is only required when there is no place or spot (area optional). Events store `address`, `areaKey` and `approximate`;
   "Take me there" opens Google Maps with the name and address when the point is approximate. Places
   must be inside Delhi NCR. Renaming or moving a place updates its upcoming events.
 - **Places library (admin):** search and filter by kind, rename, change kind, fix a spot with a Google
