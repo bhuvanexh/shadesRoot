@@ -802,9 +802,9 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   museums, galleries, stadiums, parks, landmarks, markets, campuses; from Overture Maps and Wikipedia,
   "© OpenStreetMap contributors, Overture Maps Foundation") plus what admins add and approved
   submissions save. No geocoder. **Address first** (Phase 15): the form always shows the venue **name,
-  full address and area** (all required, free text). Under a **collapsed "Optional" section** sit our
-  places search (picking one fills the fields and the spot), one of our areas (`areaKey`; puts the
-  event near its centre) and the exact spot (a **Google Maps link** or a dropped pin). With neither, the event has **no map position** (`location` absent)
+  full address and area** (all required, free text). Under a **collapsed "Optional" section** sits one search of our
+  places and areas (a place fills the fields and the spot; an area sets `areaKey` and puts the
+  event near its centre). The **Google Maps link** (optional) sits with the fields; dropping a pin is admin-only. With neither, the event has **no map position** (`location` absent)
   and is marked **approximate**. **Approving needs an exact spot**: the admin sets it in the review
   editor (our places, a link or a pin) and the server refuses otherwise (`LOCATION_REQUIRED`).
   **Admins** (Add an event, review editor) see the same form, with the map in the optional section; the address is only required when there is no place or spot (area optional). Events store `address`, `areaKey` and `approximate`;
@@ -1058,3 +1058,4 @@ Update this table at the end of every phase.
 | 13 | Done (merged into `v3`) | 2026-11-30 | Production setup in root `deploy/`: one image (website + API), Compose with Caddy (automatic HTTPS; Cloudflare variant), worker, MongoDB and Redis on the server; `deploy.sh` (pull, build, migrate, health-wait, roll back), nightly S3 backups, catalogue import, admin helper. Backend: real client IP behind the proxy, shared outside-API pacing across API and worker, production refuses mock providers. First live on `3-111-10-201.sslip.io`. Branch `v3-phase-13-deploy` |
 | 14 | Done (merged into `v3`) | 2026-12-01 | Our own Delhi NCR areas (1,534) and places (1,207) from Overture Maps and Wikipedia (`tools/places/`), seeded on every deploy; area picker for people's dots; venue search from our list; unlisted venues with name, full address, area and a Google Maps link or pin (approximate without); admin places library; MapTiler removed. Also 13h–13i: all upcoming plans by default, globe button and favicon. Branch `v3-phase-14-places` |
 | 15 | Done (merged into `v3`) | 2026-12-01 | Events need a typed venue name, full address and area; our area list and the exact spot (link or pin) are optional and collapsed; approving needs an exact spot, set by the admin; unplaced submissions have no map position; the area search no longer gets stuck on an empty cached list (`/areas` revalidates). No migrations. Branch `v3-phase-15-address-first` |
+| 16 | Built, awaiting approval | 2026-12-01 | Submit panel sections and date row; one merged places-and-areas search (Google Maps link beside the fields, pin admin-only, desktop backdrop); address toggle and venue name on the event card; own dot refreshes at once; globe "Plans" renamed "Catalogue"; area labels made distinct and well-known places added (reseed). Branch `v3-phase-16-submit-polish` |
