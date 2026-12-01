@@ -15,6 +15,9 @@ Newest first. One section per phase.
 - **Fix:** the area search in Settings (and sign-up and the venue form) said "No area by that name"
   in browsers that had cached the empty list from before prod was seeded. `/areas` now revalidates
   (ETag) instead of a 1-hour `max-age`, and an empty list is treated as an error and retried.
+- **Admin add/edit (15b):** the spot comes first (a place from our list, a Google Maps link or a pin);
+  the address is only required when there is no spot, and the area is optional. Public submissions
+  are unchanged (name, full address and area required).
 - **Data model:** `Event.location` is optional (absent only on an unplaced draft). No migration.
 
 ## Phase 14 — Our own Delhi NCR areas and places (2026-12-01)

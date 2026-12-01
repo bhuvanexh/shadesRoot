@@ -807,7 +807,7 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   Maps link** or a dropped pin). With neither, the event has **no map position** (`location` absent)
   and is marked **approximate**. **Approving needs an exact spot**: the admin sets it in the review
   editor (our places, a link or a pin) and the server refuses otherwise (`LOCATION_REQUIRED`).
-  Events store `address`, `areaKey` and `approximate`;
+  **Admins** (Add an event, review editor) pick a place or set the spot first; the address is only required when there is no spot (area optional). Events store `address`, `areaKey` and `approximate`;
   "Take me there" opens Google Maps with the name and address when the point is approximate. Places
   must be inside Delhi NCR. Renaming or moving a place updates its upcoming events.
 - **Places library (admin):** search and filter by kind, rename, change kind, fix a spot with a Google
