@@ -40,6 +40,9 @@ log "Starting the database and Redis"
 log "Running database migrations"
 "${COMPOSE[@]}" run --rm --no-deps api npm run migrate -- --allow-remote
 
+log "Loading the Delhi NCR areas and places (skips anything an admin edited)"
+"${COMPOSE[@]}" run --rm --no-deps api npm run places:seed -- --allow-remote
+
 log "Starting the API, worker and HTTPS"
 if ! "${COMPOSE[@]}" up -d --wait --wait-timeout 180; then
   echo "The new version did not become healthy."
