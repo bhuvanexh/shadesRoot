@@ -41,3 +41,6 @@ desktop.ini
 # Deploy secrets (Phase 13)
 deploy/.env.prod
 deploy/certs/
+
+# Places dataset tool downloads (Phase 14)
+tools/places/*.parquet
