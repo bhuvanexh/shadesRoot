@@ -18,6 +18,8 @@ Newest first. One section per phase.
 - **Admin add/edit (15b):** the spot comes first (a place from our list, a Google Maps link or a pin);
   the address is only required when there is no spot, and the area is optional. Public submissions
   are unchanged (name, full address and area required).
+- **Guests (15c):** "Add an event" is shown to everyone; a guest who taps it sees the "Save your dot with
+  Google" card right on the page (the dot is kept, the form opens after), a signed-out visitor sees Sign in.
 - **Data model:** `Event.location` is optional (absent only on an unplaced draft). No migration.
 
 ## Phase 14 — Our own Delhi NCR areas and places (2026-12-01)
