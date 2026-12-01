@@ -83,8 +83,8 @@ music, film and books together is what separates Shades from single-medium apps.
 | Role | How you get it | What you can do |
 |---|---|---|
 | **Visitor** | No account | Intro, globe in both modes, area labels, dot previews, event cards, read Base chat |
-| **Guest** | One tap, no email | Visitor + profile, shades, appear on the globe, open full profiles (after filling a shade), post in Base, take/create Interlinked tests, save events, "I'm in" |
-| **Google user** | Google sign-in | Guest + **send and receive fist bumps**, submit events, email notifications, founding badge |
+| **Guest** | One tap, no email | Visitor + profile, shades, appear on the globe, open full profiles (after filling a shade), post in Base, take/create Interlinked tests, save events, "I'm in", **submit events for review** (Phase 15; they hear back in the app only) |
+| **Google user** | Google sign-in | Guest + **send and receive fist bumps**, email notifications (incl. event review results), founding badge |
 | **Admin** | Google user given the admin role by a CLI script | Admin console |
 
 ### 4.2 Guest accounts
@@ -807,14 +807,14 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   Maps link** or a dropped pin). With neither, the event has **no map position** (`location` absent)
   and is marked **approximate**. **Approving needs an exact spot**: the admin sets it in the review
   editor (our places, a link or a pin) and the server refuses otherwise (`LOCATION_REQUIRED`).
-  Events store `address`, `areaKey` and `approximate`;
+  **Admins** (Add an event, review editor) pick a place or set the spot first; the address is only required when there is no spot (area optional). Events store `address`, `areaKey` and `approximate`;
   "Take me there" opens Google Maps with the name and address when the point is approximate. Places
   must be inside Delhi NCR. Renaming or moving a place updates its upcoming events.
 - **Places library (admin):** search and filter by kind, rename, change kind, fix a spot with a Google
   Maps link, hide or show, delete (seeded places are hidden instead), and add a place from a link. The
   seed (`npm run places:seed`, run by `deploy.sh`) upserts by key, never deletes, and skips anything
   an admin edited or hid.
-- **Submissions** (Google users, ≤ 5 per IST day, counting every submission): title, type, date/time,
+- **Submissions** (any signed-in account, guests included since Phase 15; ≤ 5 per IST day, counting every submission): title, type, date/time,
   venue (search + pin), price, source link (required), note to the admin. One-off events only, ending
   in the future and starting at most six months ahead; the profanity filter covers the title,
   details, note and venue name. They become drafts; the admins are notified (in the app and by email);

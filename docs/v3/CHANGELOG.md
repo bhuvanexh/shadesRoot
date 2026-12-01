@@ -15,6 +15,13 @@ Newest first. One section per phase.
 - **Fix:** the area search in Settings (and sign-up and the venue form) said "No area by that name"
   in browsers that had cached the empty list from before prod was seeded. `/areas` now revalidates
   (ETag) instead of a 1-hour `max-age`, and an empty list is treated as an error and retried.
+- **Admin add/edit (15b):** the spot comes first (a place from our list, a Google Maps link or a pin);
+  the address is only required when there is no spot, and the area is optional. Public submissions
+  are unchanged (name, full address and area required).
+- **Guests (15d):** guests can submit events for review (the owner's change; supersedes the 15c idea of
+  sending them to Google first). Server: submissions and venue lookups need an account, not a Google
+  one. They hear back in the app (no email) and the page says so. "Add an event" is also on the
+  profile page.
 - **Data model:** `Event.location` is optional (absent only on an unplaced draft). No migration.
 
 ## Phase 14 — Our own Delhi NCR areas and places (2026-12-01)
