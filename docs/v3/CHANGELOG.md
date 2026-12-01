@@ -18,6 +18,7 @@ Newest first. One section per phase.
 - **Admin add/edit (15b):** the spot comes first (a place from our list, a Google Maps link or a pin);
   the address is only required when there is no spot, and the area is optional. Public submissions
   are unchanged (name, full address and area required).
+- **Any group link (15f):** the group's chat link in the admin form accepts any http(s) link (WhatsApp, Telegram…); other schemes are refused as the link is an href. The public button reads "Join them".
 - **Address first (15e):** the submit form and the admin editor show venue name, full address and area
   straight away; the places search, area list, Google Maps link and pin map are one collapsed "Optional"
   section (the admin's map too). A listed place fills the fields; its address can still be typed.
