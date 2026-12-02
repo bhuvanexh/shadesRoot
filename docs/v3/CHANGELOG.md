@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 21 — Event page crash fix (2026-12-02)
+
+- **Fix:** the event page crashed ("Minified React error #310") because the "who's going" note timer added in Phase 20 was a hook placed after the page's early returns, so the first render (still loading) ran fewer hooks than the next. Moved it above them. Confirmed in a browser: the committed version never rendered the page, the fix does.
+- **Guard:** `react-hooks/rules-of-hooks` is now an error in the frontend lint (it was a warning, which is why it slipped through).
+
 ## Phase 20 — A repeating event shows its next two dates (2026-12-02)
 
 - A daily or weekly event is now two plans in the globe and catalogue lists (the next two dates), not
