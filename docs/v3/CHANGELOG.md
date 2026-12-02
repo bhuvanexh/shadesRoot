@@ -9,6 +9,13 @@ Newest first. One section per phase.
   the type counts, the groups list and a group page's upcoming and past lists. The event page still
   lists the upcoming dates. An explicit from/to range is returned in full. `capSeries` in
   `events.query.js`; `SERIES_CAP = 2`.
+- **Cluster tap (People globe):** tapping a merged label ("Delhi NCR", a region) now zooms to frame
+  the people inside and always at least about one zoom step closer, landing where the smaller labels
+  show; if that would not be a real step (it would not split), it goes on into the dot cloud. Before, it
+  flew to a fixed zoom that could leave the same cluster in place. Clusters carry a `bounds` box.
+- **Who's going on the globe:** a small solid panel listing each person's picture and @username (each a
+  link to their profile) instead of bare text. With nobody going it says so and goes away by itself
+  after 1.5 seconds; the event page's empty note does the same.
 - Test fix: the Phase 15f change to the group chat link had left one groups test expecting a wa.me link
   to be refused; it now checks a javascript: link.
 
