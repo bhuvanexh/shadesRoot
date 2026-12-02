@@ -13,6 +13,7 @@ Newest first. One section per phase.
   the people inside and always at least about one zoom step closer, landing where the smaller labels
   show; if that would not be a real step (it would not split), it goes on into the dot cloud. Before, it
   flew to a fixed zoom that could leave the same cluster in place. Clusters carry a `bounds` box.
+- **Chat date dividers:** a line with "Today", "Yesterday" or the date (IST; the year too for another year) appears between messages from different days in /b/ and in 1:1 chats, and above the oldest loaded message. `frontend/src/events/chatDays.js`.
 - **Who's going on the globe:** a small solid panel listing each person's picture and @username (each a
   link to their profile) instead of bare text. With nobody going it says so and goes away by itself
   after 1.5 seconds; the event page's empty note does the same.
