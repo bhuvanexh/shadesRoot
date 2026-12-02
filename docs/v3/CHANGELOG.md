@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 26 — Catalogue: Groups tab, popular order (2026-12-02)
+
+- **Groups tab:** the Catalogue now has three tabs, All plans, Near me and **Groups** (`/plans/groups`, the same panel, content fades). It lists every live group, with or without plans: "Hosting now" (plans coming up) first, then "No plans right now". Each row: emoji, name, a two-line description, "N upcoming · M going · next Sun, 6 Dec" and the kinds of plan the group hosts. A search box and **kind chips** (Books, Music, Move…, derived from the groups' events, past and upcoming) filter it. Rows ease in one after another; reduced motion is respected. Backend: `GET /groups` now returns every live group (cap 200) with `types`.
+- **Popular order:** plans (and "Groups that keep hosting") with people going come first, most going first; **everything else is in a random order** that stays put while the panel is open (a new shuffle each visit). `frontend/src/events/popular.js`.
+
 ## Phase 25 — Lodhi Reads import (2026-12-02)
 
 - `import/lodhi-reads.json`: one weekly series, "Sunday Reading at Lodhi Garden", Sundays 10:30 AM to 1:30 PM from 6 Dec 2026, no end date, free, type Books, group "Lodhi Reads" (create it in the admin panel first). The shipped-files test covers it.
