@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 25 — Lodhi Reads import (2026-12-02)
+
+- `import/lodhi-reads.json`: one weekly series, "Sunday Reading at Lodhi Garden", Sundays 10:30 AM to 1:30 PM from 6 Dec 2026, no end date, free, type Books, group "Lodhi Reads" (create it in the admin panel first). The shipped-files test covers it.
+- **Data fix:** "Lodhi Garden" in the places file was at 28.5923, 77.2341 (near Nizamuddin); moved to the owner's pin (28.5933, 77.2197) and its area changed from Nizamuddin to Lodhi Estate. Takes effect with the next places seed (the deploy runs it).
+
 ## Phase 24 — Onboarding hint, find my dot (2026-12-02)
 
 - **Onboarding ("Fill one shade"):** the "Later" button is gone; in its place a line: "Just put in any one of your favourite movies, songs or books." The panel's close button still leaves.

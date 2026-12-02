@@ -1,0 +1,19 @@
+[
+  {
+    "title": "Sunday Reading at Lodhi Garden",
+    "description": "A weekly quiet read in the park, hosted by Lodhi Reads. Bring a mat and a book and settle in at Lodhi Garden for a few hours of focused reading: no interruptions, just birdsong, winter sun and other readers around you. Many people call it a cure for reading slumps. When the reading wraps up there's a book-picture and a group picture, and some people stay to chat or explore the gardens. Come alone or bring a friend; everyone is welcome.",
+    "date": "2026-12-06",
+    "start": "10:30",
+    "end": "13:30",
+    "venueName": "Lodhi Garden",
+    "address": "Lodhi Garden, Lodhi Road, New Delhi 110003",
+    "area": "Lodhi Garden",
+    "lat": 28.593284306911478,
+    "lng": 77.21966867116413,
+    "price": "free",
+    "type": "Books",
+    "sourceUrl": "https://www.instagram.com/lodhireads/",
+    "group": "Lodhi Reads",
+    "repeats": "weekly"
+  }
+]
