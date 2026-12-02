@@ -2,6 +2,16 @@
 
 Newest first. One section per phase.
 
+## Phase 28 — "I'm in" shows where to join officially; milder word filter (2026-12-02)
+
+- **"I'm in" box:** tapping I'm in (event card and event page) opens a box: "You're in. Now make it official. Shades is a catalogue: we list what's on, we don't run it. To officially join, use the links below." It shows the plan's details (when, where, price) and the ways to join: the event's own link (post or tickets), the group's chat (WhatsApp or any link), Instagram and website, a link to the group's page and "Take me there". Visitors get the same box with "Log in to mark I'm in". Removing yourself from a plan shows no box. Only http(s) links are ever shown. Backend: the group summary on an event now carries the group's `links`.
+- **Word filter:** the mild words hell, damn, crap, bloody, poop, butt, sex, sexy and ass are allowed too (with god from Phase 27). Swearing, slurs and compounds such as "asshole" are still blocked.
+
+## Phase 27 — Chat fixes (2026-12-02)
+
+- **Composer:** the message box is one field with the text on top and a row under it holding the character count (left) and the send button (right). Long text scrolls inside the box and can no longer run under them (the Phase 10 bottom padding did not help once the text scrolled).
+- **Filter:** "god bless you" was blocked ("keep it friendly") because the profanity word list contains "god". "god" and "gods" are removed from the list for every text field. Test in `profanity.test.js`.
+
 ## Phase 26 — Catalogue: Groups tab, popular order (2026-12-02)
 
 - **Groups tab:** the Catalogue now has three tabs, All plans, Near me and **Groups** (`/plans/groups`, the same panel, content fades). It lists every live group, with or without plans: "Hosting now" (plans coming up) first, then "No plans right now". Each row: emoji, name, a two-line description, "N upcoming · M going · next Sun, 6 Dec" and the kinds of plan the group hosts. A search box and **kind chips** (Books, Music, Move…, derived from the groups' events, past and upcoming) filter it. Rows ease in one after another; reduced motion is respected. Backend: `GET /groups` now returns every live group (cap 200) with `types`.
