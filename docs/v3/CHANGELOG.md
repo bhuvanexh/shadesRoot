@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 19 — Outside click closes "Who's going"; bigger, brighter people dots (2026-12-02)
+
+- The "Who's going" list now closes with the event card (a click on the globe, Escape, or opening another event).
+- People dots are about 1.5x bigger and brighter, and their glow is larger and stronger where it is drawn (zoomed in; still not at the city-wide zoom, for the frame rate). Values are in `frontend/src/map/people/layers.js`.
+
 ## Phase 18 — Price details text, repeating imports (2026-12-02)
 
 - **Price details:** an optional free-text note (max 80 characters, profanity-filtered) beside Free / Paid /
