@@ -815,9 +815,19 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   seed (`npm run places:seed`, run by `deploy.sh`) upserts by key, never deletes, and skips anything
   an admin edited or hid.
 - **Submissions** (any signed-in account, guests included since Phase 15; ≤ 5 per IST day, counting every submission): title, type, date/time,
-  venue (search + pin), price, source link (required), note to the admin. One-off events only, ending
+  venue (search + pin), price (Free / Paid / Not sure, an amount in ₹, and an optional **price
+  details** note of up to 80 characters for ranges or passes, e.g. "Monthly pass ₹399"; Phase 18),
+  source link (required), note to the admin. One-off events only, ending
   in the future and starting at most six months ahead; the profanity filter covers the title,
-  details, note and venue name. They become drafts; the admins are notified (in the app and by email);
+  details, note, price details and venue name. On the event card the price details replace the amount;
+  text over 24 characters is trimmed and opens in full in a small popover on tap. The Free / Paid
+  filter uses the kind only.
+- **Bulk import** (Phase 17–18): `npm run events:import -- <file.json> --as <admin> [--apply]
+  [--allow-remote]` creates events from a JSON file through the admin create path (same checks),
+  marked `origin: import`; a dry run unless `--apply`. Rows with coordinates publish, others become
+  drafts; `repeats` takes once, daily, weekly or weekdays with an optional `until`; price text that
+  isn't a number becomes the price details; missing types are created; the group must exist; an event
+  with the same title, start, venue name and area is skipped. They become drafts; the admins are notified (in the app and by email);
   the submitter is notified of the decision (approved, or rejected with the reason) and can see their
   submissions and statuses in the form.
 - **Duplicate warning** at approval: same shade, start within ±90 min, venue within 300 m, similar title
