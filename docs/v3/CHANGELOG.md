@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 27 — Chat fixes (2026-12-02)
+
+- **Composer:** the message box is one field with the text on top and a row under it holding the character count (left) and the send button (right). Long text scrolls inside the box and can no longer run under them (the Phase 10 bottom padding did not help once the text scrolled).
+- **Filter:** "god bless you" was blocked ("keep it friendly") because the profanity word list contains "god". "god" and "gods" are removed from the list for every text field. Test in `profanity.test.js`.
+
 ## Phase 26 — Catalogue: Groups tab, popular order (2026-12-02)
 
 - **Groups tab:** the Catalogue now has three tabs, All plans, Near me and **Groups** (`/plans/groups`, the same panel, content fades). It lists every live group, with or without plans: "Hosting now" (plans coming up) first, then "No plans right now". Each row: emoji, name, a two-line description, "N upcoming · M going · next Sun, 6 Dec" and the kinds of plan the group hosts. A search box and **kind chips** (Books, Music, Move…, derived from the groups' events, past and upcoming) filter it. Rows ease in one after another; reduced motion is respected. Backend: `GET /groups` now returns every live group (cap 200) with `types`.

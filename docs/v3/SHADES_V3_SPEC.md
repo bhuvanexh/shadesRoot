@@ -1085,3 +1085,4 @@ Update this table at the end of every phase.
 | 24 | Done (merged into `v3`) | 2026-12-02 | Onboarding: no Later, a hint to add one favourite; People mode: Find my dot. Branch `v3-phase-24-onboarding-mydot` (built on 23) |
 | 25 | Done (merged into `v3`) | 2026-12-02 | Lodhi Reads weekly event import file; Lodhi Garden place moved to its real spot. Branch `v3-phase-25-lodhi-reads` |
 | 26 | Done (merged into `v3`) | 2026-12-02 | Catalogue Groups tab (all groups, kind chips, search) and popular order (going first, then random). Branch `v3-phase-26-groups-panel` |
+| 27 | Built, awaiting approval | 2026-12-02 | Chat composer layout fix; "god" allowed by the profanity filter. Branch `v3-phase-27-chat-fixes` |
