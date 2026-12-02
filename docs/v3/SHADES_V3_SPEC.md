@@ -82,7 +82,7 @@ music, film and books together is what separates Shades from single-medium apps.
 
 | Role | How you get it | What you can do |
 |---|---|---|
-| **Visitor** | No account | Intro, globe in both modes, area labels, dot previews, event cards, read Base chat |
+| **Visitor** | No account | Intro, the **Events** globe, event cards and pages (no attendee count or list: "Log in to see all attendees"), shared profile links, read Base chat. **Not the People globe** (Phase 23): choosing People shows the sign-in sheet |
 | **Guest** | One tap, no email | Visitor + profile, shades, appear on the globe, open full profiles (after filling a shade), post in Base, take/create Interlinked tests, save events, "I'm in", **submit events for review** (Phase 15; they hear back in the app only) |
 | **Google user** | Google sign-in | Guest + **send and receive fist bumps**, email notifications (incl. event review results), founding badge |
 | **Admin** | Google user given the admin role by a CLI script | Admin console |
@@ -950,8 +950,14 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 
 - Shown on the first visit as an overlay **on top of the globe**, so the map loads behind it and the
   intro doubles as a loading screen. Remembered afterwards; "Replay intro" in settings.
-- Steps: animated hero → "Pick your shade" (multi-select Music / Film / Books / Other, plus **Skip**) →
-  fades into the globe with the chips preselected.
+- Steps: animated hero → **"Where do you want to start?"** with two options (Phase 23, owner):
+  **Events** ("No login needed, until you wanna join one") and **People** ("Pro tip: you can use a guest
+  account"), plus **Skip** (= Events) → fades into the globe. Events opens the Events globe. People opens
+  the People globe for a signed-in person; for a visitor it opens the sign-in sheet with a "Find your
+  people" banner (Google or guest), and after signing in they land on the People globe. The same sheet
+  opens when a visitor taps the PEOPLE toggle or opens `?mode=people`. The People API (`/people/dots`,
+  `/areas`, `/picks`) needs an account on the server too; `/people/stats` stays public. The old shade
+  pick is gone (the shade chips start on All); the intro's seen-flag is v5, so everyone sees it once more.
 - **Art direction and final copy belong to the owner.** Build it with placeholder visuals and copy that
   are easy to swap (all strings and asset paths in one config).
 - Current version (Phase 10, owner's direction): neon-noir over a full-screen still (a film still as a
@@ -1075,3 +1081,5 @@ Update this table at the end of every phase.
 | 20 | Done (merged into `v3`) | 2026-12-02 | A repeating event shows its next two dates in the globe, catalogue and group lists; cluster taps frame their people; Who's going panel with pictures and links; date dividers in chat. Branch `v3-phase-20-series-cap-cluster-zoom` |
 | 21 | Done (merged into `v3`) | 2026-12-02 | Event page crash fix (hook order); hook-order lint is an error. Branch `v3-phase-21-eventpage-hook-fix` |
 | 22 | Done (merged into `v3`) | 2026-12-02 | Dice loader: the open plan closes, a "Picking a plan" loader shows, then the next plan opens. Branch `v3-phase-22-dice-loader` (built on 21) |
+| 23 | Done (merged into `v3`) | 2026-12-02 | Intro asks Events or People; People needs an account (sign-in sheet with a banner, enforced on the server); visitors see "Log in to see all attendees". Branch `v3-phase-23-intro-modes` |
+| 24 | Done (merged into `v3`) | 2026-12-02 | Onboarding: no Later, a hint to add one favourite; People mode: Find my dot. Branch `v3-phase-24-onboarding-mydot` (built on 23) |

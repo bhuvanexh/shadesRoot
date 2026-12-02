@@ -2,6 +2,19 @@
 
 Newest first. One section per phase.
 
+## Phase 24 — Onboarding hint, find my dot (2026-12-02)
+
+- **Onboarding ("Fill one shade"):** the "Later" button is gone; in its place a line: "Just put in any one of your favourite movies, songs or books." The panel's close button still leaves.
+- **Find my dot:** in People mode a crosshair button (under the "N here" list button, shown only to someone who has a dot) flies to and zooms into your own dot. It goes to the dot's place on the globe, never your exact location.
+
+## Phase 23 — Intro: Events or People; People needs an account (2026-12-02)
+
+- **Intro:** after the animation, "where do u wanna start ?" with two neon cards replacing the shade pick: **EVENTS** and **PEOPLE** (display font, HUD corner brackets, a number and a katakana tag, an arrow on hover), each with an italic hint underneath ("no login needed, until you wanna join one" / "pro tip: you can use a guest account"). Skip goes to Events. The intro's seen-flag is bumped to v5 so everyone sees it once more. Analytics `intro_completed` now carries `mode` (events | people) instead of `picks`; `shade_picked` is no longer sent from the intro.
+- **People needs an account:** a visitor who chooses People in the intro, taps the PEOPLE toggle or opens `?mode=people` gets the sign-in sheet with a "Find your people" banner (`introConfig.peopleBanner`); a visitor's map always reads as Events. After sign-in they land on the People globe. **Server:** `GET /people/dots`, `/areas`, `/picks` now return 401 without an account (`/people/stats` stays public); tests and the auth smoke script updated.
+- **The People gate looks like People:** while the "Find your people" sheet is open the toggle already reads PEOPLE and the globe behind is veiled hard (a heavy backdrop on phones and desktop). Closing the sheet without signing in, or tapping EVENTS, puts the toggle back on Events and clears the sheet's `?reason=` and `?next=` from the address.
+- **Attendees:** visitors see "Log in to see all attendees" on the event card and the event page (no count, no faces).
+- Amends the AGENT_RULES invariant on browsing (see DECISIONS).
+
 ## Phase 22 — Dice loader (2026-12-02)
 
 - The dice on the events globe: the open plan closes at once, the dock shows a spinner and "Picking a plan for you…" while the globe flies, the dice keeps turning (and is disabled), and the new plan opens on arrival. It never picks the plan that was just open (unless it is the only one). A 6 second safety stops the loader if the flight never ends. Reduced motion shows the text without spinning.
