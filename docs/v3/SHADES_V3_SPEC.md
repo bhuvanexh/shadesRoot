@@ -1083,4 +1083,4 @@ Update this table at the end of every phase.
 | 22 | Done (merged into `v3`) | 2026-12-02 | Dice loader: the open plan closes, a "Picking a plan" loader shows, then the next plan opens. Branch `v3-phase-22-dice-loader` (built on 21) |
 | 23 | Done (merged into `v3`) | 2026-12-02 | Intro asks Events or People; People needs an account (sign-in sheet with a banner, enforced on the server); visitors see "Log in to see all attendees". Branch `v3-phase-23-intro-modes` |
 | 24 | Done (merged into `v3`) | 2026-12-02 | Onboarding: no Later, a hint to add one favourite; People mode: Find my dot. Branch `v3-phase-24-onboarding-mydot` (built on 23) |
-| 25 | Built, awaiting approval | 2026-12-02 | Lodhi Reads weekly event import file; Lodhi Garden place moved to its real spot. Branch `v3-phase-25-lodhi-reads` |
+| 25 | Done (merged into `v3`) | 2026-12-02 | Lodhi Reads weekly event import file; Lodhi Garden place moved to its real spot. Branch `v3-phase-25-lodhi-reads` |
