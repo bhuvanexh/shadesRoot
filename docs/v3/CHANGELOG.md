@@ -2,6 +2,10 @@
 
 Newest first. One section per phase.
 
+## Phase 30 — A repeating event shows one date (2026-12-02)
+
+- The cap from Phase 20 is now **one**: a daily or weekly event is one plan in the globe, catalogue, type counts and group lists (its next date), not two. `SERIES_CAP = 1` in `events.query.js`. The event page still lists the coming dates, and an explicit from/to range is returned in full.
+
 ## Phase 29 — Misfits Korea event import (2026-12-02)
 
 - `import/misfits-korea.json`: "Gurgaon, Korea Is Calling" at One8 Commune, Golf Course Road, Sunday 6 Dec 2026, 5 to 9 PM, ₹499, type Social, group "Misfits | Gurgaon" (create it in the admin panel first). The shipped-files test covers it.
