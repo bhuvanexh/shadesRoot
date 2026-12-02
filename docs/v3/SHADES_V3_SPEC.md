@@ -1073,3 +1073,5 @@ Update this table at the end of every phase.
 | 18 | Done (merged into `v3`) | 2026-12-02 | Price details text note (card popover), repeating events and price text in the import, the Takeover and board gaming files. Branch `v3-phase-18-price-note` |
 | 19 | Done (merged into `v3`) | 2026-12-02 | "Who's going" closes with its card; bigger, brighter people dots. Branch `v3-phase-19-outside-click-dots` (built on 18) |
 | 20 | Done (merged into `v3`) | 2026-12-02 | A repeating event shows its next two dates in the globe, catalogue and group lists; cluster taps frame their people; Who's going panel with pictures and links; date dividers in chat. Branch `v3-phase-20-series-cap-cluster-zoom` |
+| 21 | Done (merged into `v3`) | 2026-12-02 | Event page crash fix (hook order); hook-order lint is an error. Branch `v3-phase-21-eventpage-hook-fix` |
+| 22 | Done (merged into `v3`) | 2026-12-02 | Dice loader: the open plan closes, a "Picking a plan" loader shows, then the next plan opens. Branch `v3-phase-22-dice-loader` (built on 21) |
