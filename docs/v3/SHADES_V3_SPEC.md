@@ -1086,3 +1086,4 @@ Update this table at the end of every phase.
 | 25 | Done (merged into `v3`) | 2026-12-02 | Lodhi Reads weekly event import file; Lodhi Garden place moved to its real spot. Branch `v3-phase-25-lodhi-reads` |
 | 26 | Done (merged into `v3`) | 2026-12-02 | Catalogue Groups tab (all groups, kind chips, search) and popular order (going first, then random). Branch `v3-phase-26-groups-panel` |
 | 27 | Built, awaiting approval | 2026-12-02 | Chat composer layout fix; "god" allowed by the profanity filter. Branch `v3-phase-27-chat-fixes` |
+| 28 | Built, awaiting approval | 2026-12-02 | "I'm in" join box (official links); mild words allowed by the filter. Branch `v3-phase-28-join-box` (built on 27) |

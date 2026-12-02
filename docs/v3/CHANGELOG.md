@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 28 — "I'm in" shows where to join officially; milder word filter (2026-12-02)
+
+- **"I'm in" box:** tapping I'm in (event card and event page) opens a box: "You're in. Now make it official. Shades is a catalogue: we list what's on, we don't run it. To officially join, use the links below." It shows the plan's details (when, where, price) and the ways to join: the event's own link (post or tickets), the group's chat (WhatsApp or any link), Instagram and website, a link to the group's page and "Take me there". Visitors get the same box with "Log in to mark I'm in". Removing yourself from a plan shows no box. Only http(s) links are ever shown. Backend: the group summary on an event now carries the group's `links`.
+- **Word filter:** the mild words hell, damn, crap, bloody, poop, butt, sex, sexy and ass are allowed too (with god from Phase 27). Swearing, slurs and compounds such as "asshole" are still blocked.
+
 ## Phase 27 — Chat fixes (2026-12-02)
 
 - **Composer:** the message box is one field with the text on top and a row under it holding the character count (left) and the send button (right). Long text scrolls inside the box and can no longer run under them (the Phase 10 bottom padding did not help once the text scrolled).
