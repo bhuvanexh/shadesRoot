@@ -1,0 +1,36 @@
+[
+  {
+    "title": "The Great Detour",
+    "description": "16 challenges. One palace. Your team against everyone else's. A team-based race across Travancore Palace in collaboration with Royal Enfield Social Mission. Explore exhibitions, discover Himalayan and Northeastern cultures, spot the unexpected, snap it and tick it off. Get goodies, win prizes and compete for bragging rights. No need to know anyone beforehand.",
+    "date": "2026-12-05",
+    "start": "12:00",
+    "end": "14:30",
+    "venueName": "Travancore Palace",
+    "address": "Travancore Palace, Connaught Place, New Delhi",
+    "area": "Connaught Place",
+    "lat": 28.61966807759168,
+    "lng": 77.2282753730151,
+    "price": null,
+    "type": "Social",
+    "sourceUrl": "https://www.instagram.com/p/DgaZaQoAkb0",
+    "group": "Takeover",
+    "repeats": "once"
+  },
+  {
+    "title": "The Great Detour",
+    "description": "16 challenges. One palace. Your team against everyone else's. A team-based race across Travancore Palace in collaboration with Royal Enfield Social Mission. Explore exhibitions, discover Himalayan and Northeastern cultures, spot the unexpected, snap it and tick it off. Get goodies, win prizes and compete for bragging rights. No need to know anyone beforehand.",
+    "date": "2026-12-06",
+    "start": "16:00",
+    "end": "18:30",
+    "venueName": "Travancore Palace",
+    "address": "Travancore Palace, Connaught Place, New Delhi",
+    "area": "Connaught Place",
+    "lat": 28.61966807759168,
+    "lng": 77.2282753730151,
+    "price": null,
+    "type": "Social",
+    "sourceUrl": "https://www.instagram.com/p/DgaZaQoAkb0",
+    "group": "Takeover",
+    "repeats": "once"
+  }
+]

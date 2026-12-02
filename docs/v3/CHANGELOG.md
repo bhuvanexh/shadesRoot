@@ -2,6 +2,18 @@
 
 Newest first. One section per phase.
 
+## Phase 18 — Price details text, repeating imports (2026-12-02)
+
+- **Price details:** an optional free-text note (max 80 characters, profanity-filtered) beside Free / Paid /
+  Not sure and the amount, for ranges and passes ("Monthly pass ₹399"). The Free and Paid filters still use
+  the kind. On the event card a note longer than 24 characters is trimmed with "…" and opens in a small
+  popover on tap; the event page shows it in full. Entered on the Submit form and in the admin editor.
+  New field `price.note`; no migration.
+- **Import:** `repeats` accepts "daily", "weekly" or weekdays ("mon,wed,fri") with an optional `until`;
+  `price` text that isn't a number becomes the note (`priceNote` adds one); the duplicate check now
+  includes the area (two branches of one chain no longer count as one event). New files:
+  `import/takeover.json`, `import/board-gaming.json` (5 daily game nights, 8 to 11:30 PM, from 5 Dec).
+
 ## Phase 17 — Bulk event import (2026-12-01)
 
 - `npm run events:import -- <file.json> --as <admin username> [--apply] [--allow-remote]`: creates events
