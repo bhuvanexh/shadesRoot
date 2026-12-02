@@ -2,6 +2,10 @@
 
 Newest first. One section per phase.
 
+## Phase 29 — Misfits Korea event import (2026-12-02)
+
+- `import/misfits-korea.json`: "Gurgaon, Korea Is Calling" at One8 Commune, Golf Course Road, Sunday 6 Dec 2026, 5 to 9 PM, ₹499, type Social, group "Misfits | Gurgaon" (create it in the admin panel first). The shipped-files test covers it.
+
 ## Phase 28 — "I'm in" shows where to join officially; milder word filter (2026-12-02)
 
 - **"I'm in" box:** tapping I'm in (event card and event page) opens a box: "You're in. Now make it official. Shades is a catalogue: we list what's on, we don't run it. To officially join, use the links below." It shows the plan's details (when, where, price) and the ways to join: the event's own link (post or tickets), the group's chat (WhatsApp or any link), Instagram and website, a link to the group's page and "Take me there". Visitors get the same box with "Log in to mark I'm in". Removing yourself from a plan shows no box. Only http(s) links are ever shown. Backend: the group summary on an event now carries the group's `links`.

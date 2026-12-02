@@ -1087,3 +1087,4 @@ Update this table at the end of every phase.
 | 26 | Done (merged into `v3`) | 2026-12-02 | Catalogue Groups tab (all groups, kind chips, search) and popular order (going first, then random). Branch `v3-phase-26-groups-panel` |
 | 27 | Done (merged into `v3`) | 2026-12-02 | Chat composer layout fix; "god" allowed by the profanity filter. Branch `v3-phase-27-chat-fixes` |
 | 28 | Done (merged into `v3`) | 2026-12-02 | "I'm in" join box (official links); mild words allowed by the filter. Branch `v3-phase-28-join-box` (built on 27) |
+| 29 | Done (merged into `v3`) | 2026-12-02 | Misfits Korea event import file. Branch `v3-phase-29-misfits-event` |
