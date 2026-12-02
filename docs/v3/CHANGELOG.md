@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 24 — Onboarding hint, find my dot (2026-12-02)
+
+- **Onboarding ("Fill one shade"):** the "Later" button is gone; in its place a line: "Just put in any one of your favourite movies, songs or books." The panel's close button still leaves.
+- **Find my dot:** in People mode a crosshair button (under the "N here" list button, shown only to someone who has a dot) flies to and zooms into your own dot. It goes to the dot's place on the globe, never your exact location.
+
 ## Phase 23 — Intro: Events or People; People needs an account (2026-12-02)
 
 - **Intro:** after the animation, "where do u wanna start ?" with two neon cards replacing the shade pick: **EVENTS** and **PEOPLE** (display font, HUD corner brackets, a number and a katakana tag, an arrow on hover), each with an italic hint underneath ("no login needed, until you wanna join one" / "pro tip: you can use a guest account"). Skip goes to Events. The intro's seen-flag is bumped to v5 so everyone sees it once more. Analytics `intro_completed` now carries `mode` (events | people) instead of `picks`; `shade_picked` is no longer sent from the intro.
