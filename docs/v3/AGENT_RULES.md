@@ -54,7 +54,9 @@
 - The performance budgets in spec §17 for anything that touches the map.
 - **One Mapbox map instance** for the app. Markers and labels are never rendered through React
   re-renders. Theme changes repaint layers in place and never rebuild the map style.
-- Browsing (globe, events, profile previews) never requires an account.
+- Browsing the Events globe, event pages and shared profile previews never requires an account. The
+  People globe needs an account (a guest account is enough; owner decision, Phase 23), enforced on the
+  server as well as in the UI.
 - **Nothing fake in production.** Demo data is development-only and guarded in code.
 - All dates and times are computed in IST (`Asia/Kolkata`).
 - Every free-text field a user can write passes the profanity filter.
