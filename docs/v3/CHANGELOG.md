@@ -2,6 +2,12 @@
 
 Newest first. One section per phase.
 
+## Phase 33 — Group drafts from Instagram (2026-12-03)
+
+- **Admin → Groups → Draft a group:** paste an Instagram handle or profile link. The AI reads the bio and 12 posts (pinned ones first, with up to 4 images) and drafts the group: name, description, emoji, colour, WhatsApp/Telegram and website links (only if written), plus kind, regular sessions and areas for reference. Check it in the usual group form, then **Create group**, **Save draft** or **Reject**; creating asks to scan its posts for events.
+- **Groups you might add:** accounts tagged in posts we read at least twice, with who tagged them, **Draft this group** and **Ignore**.
+- The profile picture shows in admin only. Needs Instagram connected (Admin → AI).
+
 ## Phase 32 — Instagram watching (2026-12-03)
 
 - **Admin → AI → Instagram:** connect with the Meta App ID, App Secret and a Graph API Explorer token (swapped for a lasting Page token, stored encrypted). Test, Check all now, Connect again, Disconnect. Each group with a handle shows when it was last checked, its newest post, drafts found and any error, with **Scan now** and **Pause**.
