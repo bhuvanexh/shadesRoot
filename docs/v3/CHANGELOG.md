@@ -2,6 +2,15 @@
 
 Newest first. One section per phase.
 
+## Phase 31 — AI event drafts and AI providers (2026-12-03)
+
+- **Admin → Drafts:** paste an organiser's post (caption, post link, Instagram handle, group, up to 6 screenshots, shrunk in the browser and not kept). The AI reads it and every event it finds becomes a draft: **Ready**, **Incomplete** (teasers, missing date/time/venue), **Possible duplicates**, then **Published** or **Rejected** (with a reason). Nothing is published without you.
+- **Reviewing:** the source panel shows the post, what the AI read, how to join, teaser details, missing and unsure fields, warnings and possible duplicates (reference only). Below it, the usual event editor, prefilled, with a **one-tap suggested spot** (our places → OpenStreetMap → area centre), **Save draft**, **Publish**, **Reject…**, **Restore**, and **Re-run** with a chosen provider.
+- **Our own checks** on what the AI says: IST dates; past, before-the-post and far-off dates flagged; a 00:00 start treated as no time; repeats (daily, weekly, weekdays) with a passed first date moved to the next one; type, price and word filter; the AI's address never used for the map; GCR / CP / HKV / GK spelled out.
+- **Admin → AI:** add Gemini, Groq, OpenRouter or any OpenAI-compatible provider by pasting its key (stored encrypted, shown as the last 4 characters), set models, order, on/off and a daily cap, Test it (lists its models), and see calls, tokens and failures for 7 days. If one provider fails the next one reads the post; the server's `GEMINI_API_KEY` runs last.
+- Events published from drafts are marked origin **AI drafts** (filter in Admin → Events, which can also filter imports).
+- New env: `SECRETS_KEY` (required to save keys), `AI_DRAFTS_ENABLED`, `AI_GEMINI_MODEL`, `AI_MAX_IMAGES`, `AI_PROVIDER_MOCK` (refused in production), `NOMINATIM_URL`, `NOMINATIM_MOCK`.
+
 ## Phase 30 — A repeating event shows one date (2026-12-02)
 
 - The cap from Phase 20 is now **one**: a daily or weekly event is one plan in the globe, catalogue, type counts and group lists (its next date), not two. `SERIES_CAP = 1` in `events.query.js`. The event page still lists the coming dates, and an explicit from/to range is returned in full.

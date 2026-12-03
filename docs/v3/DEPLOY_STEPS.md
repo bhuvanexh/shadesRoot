@@ -317,3 +317,14 @@ days. To restore one (replaces the live data, asks first):
 - [ ] After the first night, check the bucket has a backup; do one test restore with the agent.
 - [ ] Check *Billing → Credits* monthly; the spend limit stops new launches if credits run out.
 - [ ] Disk: `df -h /` now and then (Docker images; `deploy.sh` prunes old ones).
+
+### B8. AI event drafts (Phase 31)
+1. On the server: `openssl rand -hex 32`, and put the value in `deploy/.env.prod` as `SECRETS_KEY=`.
+   Keep it: if it changes, every AI key saved in the panel has to be pasted again.
+2. `./deploy/deploy.sh`.
+3. In `/admin?tab=ai`, add providers in the order you want them tried (for example Gemini, then Groq,
+   then OpenRouter): paste each key and press **Test**. Test lists the models that key can use, so
+   pick from it with Edit if the default model name has changed. The `GEMINI_API_KEY` already in
+   `.env.prod` runs last either way.
+4. In `/admin?tab=drafts`, press **New draft from a post**, paste a caption (and the post's link and
+   screenshots), and check the draft before publishing.
