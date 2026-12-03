@@ -801,7 +801,8 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   (metro and railway stations, malls, cinemas, theatres and auditoriums, music venues and clubs, bars,
   museums, galleries, stadiums, parks, landmarks, markets, campuses; from Overture Maps and Wikipedia,
   "© OpenStreetMap contributors, Overture Maps Foundation") plus what admins add and approved
-  submissions save. No geocoder. **Address first** (Phase 15): the form always shows the venue **name,
+  submissions save. No geocoder in any form people fill in (admin AI drafts suggest a spot from
+  OpenStreetMap Nominatim, §13.1). **Address first** (Phase 15): the form always shows the venue **name,
   full address and area** (all required, free text). Under a **collapsed "Optional" section** sits one search of our
   places and areas (a place fills the fields and the spot; an area sets `areaKey` and puts the
   event near its centre). The **Google Maps link** (optional) sits with the fields; dropping a pin is admin-only. With neither, the event has **no map position** (`location` absent)
@@ -842,8 +843,50 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   `exceptions`, `queue`, `approve` with optional edits, `reject` with a reason, `duplicates`, types);
   venues `GET /venues/search`, `GET /venues/reverse` (Google users and admins) and the admin library
   `GET|POST|PATCH|DELETE /venues`.
-- Later and optional: **paste-a-link import**. Paste an Instagram URL or caption → Gemini extracts the
-  fields → a draft for review.
+### 13.1 AI event drafts (Phase 31; Instagram watching Phase 32; group drafts Phase 33)
+
+Events are found in organisers' posts by AI and wait as **drafts** for the admin. **Nothing is ever
+published without the admin** (owner, Phase 31).
+
+- **Source.** Phase 31: the admin pastes a post in Admin → Drafts (caption, post link, Instagram
+  handle, group, up to 6 screenshots shrunk in the browser; screenshots go to the AI and are not
+  kept). Phase 32: active groups' Instagram accounts are checked through Meta's Instagram Graph API
+  (Business Discovery) at 09:00, 14:00 and 20:00 IST; a new group's account is scanned on the admin's
+  say-so (pinned posts and the last 4–5 posts). Every post read is logged (`SocialPost`), so a post
+  is never drafted twice.
+- **Reading.** The AI gets the caption and up to 4 images (`AI_MAX_IMAGES`; ~1,100 tokens each) and
+  answers in a fixed JSON shape: post kind (announcement, teaser, recap, not an event) and one entry
+  per event (a weekly line-up gives several). It must use only what the post says.
+- **Our own checks** (`services/drafts/normalize.js`): IST dates; a date before the post or more than
+  4 months out is flagged; a 00:00 start is treated as no time; repeats map onto daily / weekly /
+  weekdays, and a series whose first date has passed starts from its next date; our event type is
+  matched; price text is read as for imports; words the filter refuses are flagged. The AI's
+  address is kept for reference only.
+- **Where.** The venue is matched against our places, then OpenStreetMap Nominatim (admin drafts
+  only; ≤ 1 request a second, attribution shown), then the area's centre; area short forms (GCR,
+  CP, HKV, GK) are spelled out first. It is a **suggestion with a confidence**: a confident match
+  with our own place starts selected, anything else needs one tap ("Use this spot"), and publishing
+  still needs an exact spot.
+- **Duplicates.** Same IST date and a similar title, or the same venue (name or within 300 m), and
+  starts within 3 hours, against listed events and other open drafts.
+- **Draft.** Editable fields (title, description, type, group, date, start, end, repeat, venue name,
+  address, area, price, link) plus **metadata for reference only**: what the AI read, how to join,
+  teaser details, missing and unsure fields, warnings, evidence, the suggested spot, duplicates,
+  provider and model. Status: **ready** (name, date, start time and venue read, not past) or
+  **incomplete** (teasers land here); then **published** or **rejected** (with a reason: not an
+  event, duplicate, already over, read wrongly, other). A group's own handle attaches the group.
+- **Publishing** goes through the admin create path (all its checks), origin `ai`.
+- **AI providers** (Admin → AI): Gemini, Groq, OpenRouter or any OpenAI-compatible API, tried in the
+  admin's order; when one fails (limit, outage, bad key, unreadable answer) the next reads the post,
+  and `GEMINI_API_KEY` from the server's environment runs last. Keys are pasted in the panel,
+  encrypted with `SECRETS_KEY` (AES-256-GCM) and only ever shown as their last 4 characters. Each
+  provider has a text model, a vision model, an optional daily cap, a Test button and usage per day.
+  Free tiers are allowed to use what they read (owner, Phase 31).
+- API (admin only): `GET /admin/drafts?tab=`, `GET /admin/drafts/counts`, `GET /admin/drafts/posts`,
+  `POST /admin/drafts/from-post`, `POST /admin/drafts/posts/:id/rerun`, `GET|PATCH /admin/drafts/:id`,
+  `POST /admin/drafts/:id/reject|restore|publish`; `GET /admin/ai/status`, `GET|POST /admin/ai/providers`,
+  `PATCH|DELETE /admin/ai/providers/:id`, `POST /admin/ai/providers/:id/test`,
+  `POST /admin/ai/providers/order`, `GET /admin/ai/usage`.
 
 ---
 
@@ -853,6 +896,11 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   library (no typing coordinates); recurrence; publish and cancel. The pin map is a small map on
   `/admin` only (the one page outside the map shell, so still one map on screen). Tabs live in the URL
   (`/admin?tab=queue`).
+- **Drafts** (Phase 31, §13.1): events the AI found in posts, by Ready / Incomplete / Possible
+  duplicates / Published / Rejected, with a badge for open drafts; paste a post; each draft shows its
+  source and what the AI read (reference only) above the event editor, with a one-tap suggested
+  spot, Save draft, Publish, Reject with a reason and Re-run with a chosen provider.
+- **AI** (Phase 31): providers and their keys, order, on/off, daily cap, Test, usage for 7 days.
 - **Venues:** the saved venues library: search, rename (updates upcoming events), delete when unused.
 - **Queue:** submissions with duplicate warnings; approve, edit, or reject with a reason.
 - **Event types:** name, emoji, colour, shade (kept for the charts), archive.
@@ -1089,3 +1137,4 @@ Update this table at the end of every phase.
 | 28 | Done (merged into `v3`) | 2026-12-02 | "I'm in" join box (official links); mild words allowed by the filter. Branch `v3-phase-28-join-box` (built on 27) |
 | 29 | Done (merged into `v3`) | 2026-12-02 | Misfits Korea event import file. Branch `v3-phase-29-misfits-event` |
 | 30 | Done (merged into `v3`) | 2026-12-02 | A repeating event shows its next date only (cap 1). Branch `v3-phase-30-series-one` |
+| 31 | Done (merged into `v3`) | 2026-12-03 | AI event drafts from pasted posts (Drafts inbox, our own checks, place suggestions, duplicates) and AI providers in the admin panel (keys encrypted, fallback order, usage). Branch `v3-phase-31-ai-drafts` |
