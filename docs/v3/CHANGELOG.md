@@ -2,6 +2,15 @@
 
 Newest first. One section per phase.
 
+## Phase 34 — Leaner Instagram reads (2026-12-03)
+
+- Pinned posts are no longer guessed (Meta's API doesn't mark them, and the guess didn't work). Scans read a group's last 5 posts.
+- "Draft a group" reads the latest 6 posts (was 12), with one image from each up to 4.
+- Reminder: a check of an account with no new posts uses no AI tokens; only posts never read before go to the AI.
+- **Line-up posts:** a carousel with more slides than `AI_MAX_IMAGES` whose caption reads like a weekly line-up ("this week", "schedule", "swipe", several days or dates) gets up to 12 slides read (`AI_LINEUP_MAX_IMAGES`). Other posts keep 4.
+- **When AI fails:** a post every provider failed on is read again at the next checks (3 tries), or when you paste it again; a check stops as soon as every provider fails, and the remaining groups wait for the next run instead of failing one by one.
+- **Reject from the list:** each draft in the inbox has Reject… (reason and note) without opening it.
+
 ## Phase 33 — Group drafts from Instagram (2026-12-03)
 
 - **Admin → Groups → Draft a group:** paste an Instagram handle or profile link. The AI reads the bio and 12 posts (pinned ones first, with up to 4 images) and drafts the group: name, description, emoji, colour, WhatsApp/Telegram and website links (only if written), plus kind, regular sessions and areas for reference. Check it in the usual group form, then **Create group**, **Save draft** or **Reject**; creating asks to scan its posts for events.

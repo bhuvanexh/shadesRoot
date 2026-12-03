@@ -858,13 +858,17 @@ published without the admin** (owner, Phase 31).
   a handle, unless paused, is checked at **09:00, 14:00 and 20:00 IST**: its newest 10 posts, ignoring
   posts older than 21 days. A **scan** (offered after creating a group with a handle, "Scan now" on
   any group, and once for every never-checked group when Instagram is first connected) reads its
-  pinned posts and its last 5. Meta documents no pinned flag, so pinned posts are guessed: a post
-  listed at the top that is older than one below it. Every post read is logged (`SocialPost`,
+  last 5 posts (Meta's API doesn't mark pinned posts; Phase 34). Every post read is logged (`SocialPost`,
   `ig:<shortcode>`), so a post is never read twice by either route. Business and creator accounts
   only; personal and private accounts and Stories need the paste flow. Each group shows its last
   check, newest post, drafts found and last error. One-off drafts whose date has passed are rejected
-  as "past" every day at 04:15 IST. Expired image links are fetched again when a draft is opened.
-- **Reading.** The AI gets the caption and up to 4 images (`AI_MAX_IMAGES`; ~1,100 tokens each) and
+  as "past" every day at 04:15 IST. **When AI fails** (Phase 34): each post goes through the
+  provider chain, so one key running out moves the read to the next provider; a post every provider
+  failed on is read again at the next checks (3 tries in all, or by pasting it again), and a check
+  stops as soon as every provider fails, leaving the remaining groups unread for the next run. Expired image links are fetched again when a draft is opened.
+- **Reading.** The AI gets the caption and up to 4 images (`AI_MAX_IMAGES`; ~1,100 tokens each);
+  a **line-up** carousel (more slides than that, and a caption with "this week", "schedule",
+  "swipe", two or more weekdays or two or more dates) gets up to 12 (`AI_LINEUP_MAX_IMAGES`, Phase 34). It
   answers in a fixed JSON shape: post kind (announcement, teaser, recap, not an event) and one entry
   per event (a weekly line-up gives several). It must use only what the post says.
 - **Our own checks** (`services/drafts/normalize.js`): IST dates; a date before the post or more than
@@ -903,8 +907,8 @@ published without the admin** (owner, Phase 31).
   `PATCH /admin/group-drafts/:id`, `POST /admin/group-drafts/:id/create|reject`,
   `GET /admin/group-drafts/suggestions`, `POST /admin/group-drafts/suggestions/:handle/ignore`.
 - **Group drafts (Phase 33).** In Admin → Groups the admin pastes an Instagram handle or profile link;
-  the account's profile (name, bio, website, followers, picture) and 12 posts (pinned first) with up
-  to 4 of their images are read, and the AI drafts the group: name, description (≤ 600), emoji,
+  the account's profile (name, bio, website, followers, picture) and its latest 6 posts, with one
+  image from each up to 4 (`AI_MAX_IMAGES`), are read (Phase 34), and the AI drafts the group: name, description (≤ 600), emoji,
   colour, kind, a WhatsApp or Telegram link and website only if written, plus regular sessions and
   areas for reference. Our checks: links validated as in the group form, emoji and colour fall back,
   word filter, a warning when the account looks like a brand or media page rather than an organiser.
@@ -1170,3 +1174,4 @@ Update this table at the end of every phase.
 | 31 | Done (merged into `v3`) | 2026-12-03 | AI event drafts from pasted posts (Drafts inbox, our own checks, place suggestions, duplicates) and AI providers in the admin panel (keys encrypted, fallback order, usage). Branch `v3-phase-31-ai-drafts` |
 | 32 | Done (merged into `v3`) | 2026-12-03 | Instagram connection in the admin panel, groups checked at 09:00/14:00/20:00 IST, group scans (pinned + last 5), post links fetch caption and images, past drafts expire. Branch `v3-phase-32-instagram-watch` |
 | 33 | Done (merged into `v3`) | 2026-12-03 | Group drafts from an Instagram account (pinned posts first) and "Groups you might add" (accounts tagged twice or more). Branch `v3-phase-33-group-drafts` |
+| 34 | Done (merged into `v3`) | 2026-12-03 | No pinned-post guess (Meta doesn't mark them); a group draft reads 6 posts, one image each up to 4. Branch `v3-phase-34-lean-reads`. Also: up to 12 slides for line-up posts, failed reads retried (3 tries), a check stops when every AI provider fails, Reject from the drafts list. |
