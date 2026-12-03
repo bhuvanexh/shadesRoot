@@ -899,7 +899,20 @@ published without the admin** (owner, Phase 31).
   `POST /admin/ai/providers/order`, `GET /admin/ai/usage`; `GET /admin/instagram/status`,
   `PUT|DELETE /admin/instagram/connection`, `POST /admin/instagram/test`, `POST /admin/instagram/check-all`,
   `POST /admin/instagram/groups/:id/scan`, `POST /admin/drafts/posts/:id/refresh-media`; group
-  `watch.enabled` through `PATCH /groups/admin/:id`.
+  `watch.enabled` through `PATCH /groups/admin/:id`; `GET|POST /admin/group-drafts`,
+  `PATCH /admin/group-drafts/:id`, `POST /admin/group-drafts/:id/create|reject`,
+  `GET /admin/group-drafts/suggestions`, `POST /admin/group-drafts/suggestions/:handle/ignore`.
+- **Group drafts (Phase 33).** In Admin → Groups the admin pastes an Instagram handle or profile link;
+  the account's profile (name, bio, website, followers, picture) and 12 posts (pinned first) with up
+  to 4 of their images are read, and the AI drafts the group: name, description (≤ 600), emoji,
+  colour, kind, a WhatsApp or Telegram link and website only if written, plus regular sessions and
+  areas for reference. Our checks: links validated as in the group form, emoji and colour fall back,
+  word filter, a warning when the account looks like a brand or media page rather than an organiser.
+  The profile picture is shown in admin only. **Create** goes through the normal group path, then
+  offers a scan of its posts. One open draft per handle; an existing group's handle is refused.
+- **Groups you might add (Phase 33).** Every post read counts the accounts it tags (@handle, minus
+  the poster and existing groups; a post counts once). Accounts tagged **at least twice** are listed
+  with who tagged them, **Draft this group** and **Ignore**.
 
 ---
 
@@ -916,6 +929,8 @@ published without the admin** (owner, Phase 31).
 - **AI** (Phase 31): providers and their keys, order, on/off, daily cap, Test, usage for 7 days;
   **Instagram** (Phase 32): connect, test, check all now, disconnect, and each watched group's last
   check with Scan now and Pause.
+- **Groups** (Phase 33): "Draft a group" from Instagram above the list, its drafts, and "Groups you
+  might add".
 - **Venues:** the saved venues library: search, rename (updates upcoming events), delete when unused.
 - **Queue:** submissions with duplicate warnings; approve, edit, or reject with a reason.
 - **Event types:** name, emoji, colour, shade (kept for the charts), archive.
@@ -1154,3 +1169,4 @@ Update this table at the end of every phase.
 | 30 | Done (merged into `v3`) | 2026-12-02 | A repeating event shows its next date only (cap 1). Branch `v3-phase-30-series-one` |
 | 31 | Done (merged into `v3`) | 2026-12-03 | AI event drafts from pasted posts (Drafts inbox, our own checks, place suggestions, duplicates) and AI providers in the admin panel (keys encrypted, fallback order, usage). Branch `v3-phase-31-ai-drafts` |
 | 32 | Done (merged into `v3`) | 2026-12-03 | Instagram connection in the admin panel, groups checked at 09:00/14:00/20:00 IST, group scans (pinned + last 5), post links fetch caption and images, past drafts expire. Branch `v3-phase-32-instagram-watch` |
+| 33 | Done (merged into `v3`) | 2026-12-03 | Group drafts from an Instagram account (pinned posts first) and "Groups you might add" (accounts tagged twice or more). Branch `v3-phase-33-group-drafts` |
