@@ -2,6 +2,15 @@
 
 Newest first. One section per phase.
 
+## Phase 32 — Instagram watching (2026-12-03)
+
+- **Admin → AI → Instagram:** connect with the Meta App ID, App Secret and a Graph API Explorer token (swapped for a lasting Page token, stored encrypted). Test, Check all now, Connect again, Disconnect. Each group with a handle shows when it was last checked, its newest post, drafts found and any error, with **Scan now** and **Pause**.
+- **Automatic checks** at 09:00, 14:00 and 20:00 IST: each active, unpaused group's newest 10 posts (under 21 days old). A post is never read twice, whether it came in automatically or was pasted.
+- **Scans** read a group's pinned posts and its last 5: offered when you create a group with a handle, from Scan now, and for every never-checked group when Instagram is first connected.
+- **A post link alone is enough** in New draft from a post: the caption and images come from Instagram. If it can't be fetched (personal or private account, or too old), you're told and what you pasted is read instead.
+- A post read before opens its draft. Expired post images are fetched again. One-off drafts whose date passed are rejected as "Already over" each morning.
+- New env: `INSTAGRAM_WATCH_ENABLED`, `META_GRAPH_VERSION`.
+
 ## Phase 31 — AI event drafts and AI providers (2026-12-03)
 
 - **Admin → Drafts:** paste an organiser's post (caption, post link, Instagram handle, group, up to 6 screenshots, shrunk in the browser and not kept). The AI reads it and every event it finds becomes a draft: **Ready**, **Incomplete** (teasers, missing date/time/venue), **Possible duplicates**, then **Published** or **Rejected** (with a reason). Nothing is published without you.
