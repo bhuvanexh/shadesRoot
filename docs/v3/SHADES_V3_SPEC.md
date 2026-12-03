@@ -1153,4 +1153,4 @@ Update this table at the end of every phase.
 | 29 | Done (merged into `v3`) | 2026-12-02 | Misfits Korea event import file. Branch `v3-phase-29-misfits-event` |
 | 30 | Done (merged into `v3`) | 2026-12-02 | A repeating event shows its next date only (cap 1). Branch `v3-phase-30-series-one` |
 | 31 | Done (merged into `v3`) | 2026-12-03 | AI event drafts from pasted posts (Drafts inbox, our own checks, place suggestions, duplicates) and AI providers in the admin panel (keys encrypted, fallback order, usage). Branch `v3-phase-31-ai-drafts` |
-| 32 | Done, awaiting owner review | 2026-12-03 | Instagram connection in the admin panel, groups checked at 09:00/14:00/20:00 IST, group scans (pinned + last 5), post links fetch caption and images, past drafts expire. Branch `v3-phase-32-instagram-watch` |
+| 32 | Done (merged into `v3`) | 2026-12-03 | Instagram connection in the admin panel, groups checked at 09:00/14:00/20:00 IST, group scans (pinned + last 5), post links fetch caption and images, past drafts expire. Branch `v3-phase-32-instagram-watch` |
