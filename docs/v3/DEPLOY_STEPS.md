@@ -328,3 +328,13 @@ days. To restore one (replaces the live data, asks first):
    `.env.prod` runs last either way.
 4. In `/admin?tab=drafts`, press **New draft from a post**, paste a caption (and the post's link and
    screenshots), and check the draft before publishing.
+
+### B9. Instagram watching (Phase 32)
+1. In developers.facebook.com, open your app → App settings → Basic: copy the **App ID** and the
+   **App Secret** (press Show).
+2. In Graph API Explorer, pick the app, press **Generate Access Token**, tick your Page and Instagram
+   account, keep the four permissions (plus `business_management` if your Page belongs to a business
+   portfolio). Copy the token.
+3. In `/admin?tab=ai`, in the **Instagram** card, paste the three and press **Connect Instagram**.
+   It shows "Connected as @…" and starts scanning your groups; drafts appear in a few minutes.
+4. After that the server checks every group at 09:00, 14:00 and 20:00 IST by itself.

@@ -848,12 +848,22 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 Events are found in organisers' posts by AI and wait as **drafts** for the admin. **Nothing is ever
 published without the admin** (owner, Phase 31).
 
-- **Source.** Phase 31: the admin pastes a post in Admin → Drafts (caption, post link, Instagram
-  handle, group, up to 6 screenshots shrunk in the browser; screenshots go to the AI and are not
-  kept). Phase 32: active groups' Instagram accounts are checked through Meta's Instagram Graph API
-  (Business Discovery) at 09:00, 14:00 and 20:00 IST; a new group's account is scanned on the admin's
-  say-so (pinned posts and the last 4–5 posts). Every post read is logged (`SocialPost`), so a post
-  is never drafted twice.
+- **Source.** The admin pastes a post in Admin → Drafts (post link, Instagram handle, group,
+  caption, up to 6 screenshots shrunk in the browser and not kept). With Instagram connected
+  (Phase 32) the link alone is enough: the caption and images come from Meta's Instagram Graph API
+  (Business Discovery reads the account's last 50 posts and picks the one with that link).
+- **Instagram watching (Phase 32).** The admin connects Instagram in Admin → AI with the Meta App ID,
+  App Secret and a Graph API Explorer token; the server swaps it for a long-lived token and keeps
+  the Page token (which doesn't expire), all encrypted with `SECRETS_KEY`. Every active group with
+  a handle, unless paused, is checked at **09:00, 14:00 and 20:00 IST**: its newest 10 posts, ignoring
+  posts older than 21 days. A **scan** (offered after creating a group with a handle, "Scan now" on
+  any group, and once for every never-checked group when Instagram is first connected) reads its
+  pinned posts and its last 5. Meta documents no pinned flag, so pinned posts are guessed: a post
+  listed at the top that is older than one below it. Every post read is logged (`SocialPost`,
+  `ig:<shortcode>`), so a post is never read twice by either route. Business and creator accounts
+  only; personal and private accounts and Stories need the paste flow. Each group shows its last
+  check, newest post, drafts found and last error. One-off drafts whose date has passed are rejected
+  as "past" every day at 04:15 IST. Expired image links are fetched again when a draft is opened.
 - **Reading.** The AI gets the caption and up to 4 images (`AI_MAX_IMAGES`; ~1,100 tokens each) and
   answers in a fixed JSON shape: post kind (announcement, teaser, recap, not an event) and one entry
   per event (a weekly line-up gives several). It must use only what the post says.
@@ -886,7 +896,10 @@ published without the admin** (owner, Phase 31).
   `POST /admin/drafts/from-post`, `POST /admin/drafts/posts/:id/rerun`, `GET|PATCH /admin/drafts/:id`,
   `POST /admin/drafts/:id/reject|restore|publish`; `GET /admin/ai/status`, `GET|POST /admin/ai/providers`,
   `PATCH|DELETE /admin/ai/providers/:id`, `POST /admin/ai/providers/:id/test`,
-  `POST /admin/ai/providers/order`, `GET /admin/ai/usage`.
+  `POST /admin/ai/providers/order`, `GET /admin/ai/usage`; `GET /admin/instagram/status`,
+  `PUT|DELETE /admin/instagram/connection`, `POST /admin/instagram/test`, `POST /admin/instagram/check-all`,
+  `POST /admin/instagram/groups/:id/scan`, `POST /admin/drafts/posts/:id/refresh-media`; group
+  `watch.enabled` through `PATCH /groups/admin/:id`.
 
 ---
 
@@ -900,7 +913,9 @@ published without the admin** (owner, Phase 31).
   duplicates / Published / Rejected, with a badge for open drafts; paste a post; each draft shows its
   source and what the AI read (reference only) above the event editor, with a one-tap suggested
   spot, Save draft, Publish, Reject with a reason and Re-run with a chosen provider.
-- **AI** (Phase 31): providers and their keys, order, on/off, daily cap, Test, usage for 7 days.
+- **AI** (Phase 31): providers and their keys, order, on/off, daily cap, Test, usage for 7 days;
+  **Instagram** (Phase 32): connect, test, check all now, disconnect, and each watched group's last
+  check with Scan now and Pause.
 - **Venues:** the saved venues library: search, rename (updates upcoming events), delete when unused.
 - **Queue:** submissions with duplicate warnings; approve, edit, or reject with a reason.
 - **Event types:** name, emoji, colour, shade (kept for the charts), archive.
@@ -1138,3 +1153,4 @@ Update this table at the end of every phase.
 | 29 | Done (merged into `v3`) | 2026-12-02 | Misfits Korea event import file. Branch `v3-phase-29-misfits-event` |
 | 30 | Done (merged into `v3`) | 2026-12-02 | A repeating event shows its next date only (cap 1). Branch `v3-phase-30-series-one` |
 | 31 | Done (merged into `v3`) | 2026-12-03 | AI event drafts from pasted posts (Drafts inbox, our own checks, place suggestions, duplicates) and AI providers in the admin panel (keys encrypted, fallback order, usage). Branch `v3-phase-31-ai-drafts` |
+| 32 | Done (merged into `v3`) | 2026-12-03 | Instagram connection in the admin panel, groups checked at 09:00/14:00/20:00 IST, group scans (pinned + last 5), post links fetch caption and images, past drafts expire. Branch `v3-phase-32-instagram-watch` |
