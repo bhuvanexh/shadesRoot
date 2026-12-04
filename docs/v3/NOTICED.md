@@ -133,6 +133,11 @@
 | N120 | Phase 16 | globe | Low | Other people's new dots and new events show up only on the 2-minute refresh | Add a socket "dots changed" nudge with a 30 s client throttle if it matters |
 | N118 | Phase 15 | admin | Low | A submission with no map spot has to be placed by hand; the admin sees the address but has no one-click "search Google Maps for this address" | Add an "Open in Google Maps" link on the review editor if it gets tedious |
 | N113 | Phase 13 | deploy | Low | Nothing watches the server's memory (2 GB plus 4 GB swap) or disk | UptimeRobot for uptime now; add a simple disk/memory alert if it ever gets tight |
+| N131 | Phase 36 | dev | Low | With `CATALOG_PROVIDER_MOCK=true` the browser still searches Apple's real catalogue, so an Apple pick fails to save locally ("That item wasn't found", 400): the mocked server can't look the id up. Production is unaffected | Mock Apple search in the browser when the API reports mock providers, or note it in the dev docs |
+| N132 | Phase 36 | frontend | Low | The clock HUD reads "AFTER DARK" at 2 pm: it shows the lighting (Night), not the time of day | Phase 38 look pass |
+| N133 | Phase 36 | product | Low | The welcome box's "others" count only people on the globe, so someone with the same pick but no area isn't counted (by design; the HUD count works the same way) | None unless the owner wants everyone counted |
+| N134 | Phase 36 | frontend | Low | The first-run tips are once per device (localStorage); a person who signs in on a new phone sees them again | Store "tips seen" on the account if it bothers anyone |
+| N135 | Phase 36 | backend | Low | `scripts/smoke-auth.js` had been failing at start-up since Phase 32 (its queue stub lacked `instagramWatchQueue`); fixed now, but nothing runs the smoke scripts automatically | Run both smoke scripts in a pre-merge check |
 
 ## Resolved
 

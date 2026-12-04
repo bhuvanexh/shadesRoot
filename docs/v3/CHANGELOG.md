@@ -2,6 +2,18 @@
 
 Newest first. One section per phase.
 
+## Phase 36 — Onboarding rework (2026-12-04)
+
+- **Intro:** the People card says "take part in the census", glowing in and out.
+- **A centred box on desktop** for sign-in, the profile steps, onboarding and the welcome boxes, with the intro's corner brackets and a mono kicker with katakana. Phones keep the bottom sheet.
+- **Profile in 3 steps:** username and pronouns, avatar, then area and the 18+ box.
+- **First shade, step by step:** pick Music, Film or Books → pick a list (artists, albums, songs…) → add up to 5 → Done. Chips add the other lists without leaving.
+- **Welcome box:** "N others in Delhi have *X* in their top artists" (or "you're early, start exploring"), your archetype and card line, your 3 best matches, Share my card and the Interlinked test, and a nudge to add your area. **Start exploring** flies to your dot and pulses it pink.
+- **Events welcome** after choosing Events in the intro: the plan count and kinds of plan with counts; a kind opens the globe filtered to it.
+- **Globe:** three one-time tips above the HUD, and a "light your dot" checklist (Shade, Area, then Fist bump, or Save with Google for guests).
+- No more **Later** in the shade editor; toasts sit top centre.
+- API: `GET /users/me/shades/:shade/welcome`. The smoke script checks it (and runs again: its queue stubs were missing the queues added since Phase 9).
+
 ## Phase 35 — Coordinates instead of the admin pin map (2026-12-04)
 
 - The map and "Drop a pin" are removed from the admin event editor. The editor no longer creates a Mapbox map, so no `map-sessions` call.
