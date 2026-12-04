@@ -805,10 +805,10 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   OpenStreetMap Nominatim, §13.1). **Address first** (Phase 15): the form always shows the venue **name,
   full address and area** (all required, free text). Under a **collapsed "Optional" section** sits one search of our
   places and areas (a place fills the fields and the spot; an area sets `areaKey` and puts the
-  event near its centre). The **Google Maps link** (optional) sits with the fields; dropping a pin is admin-only. With neither, the event has **no map position** (`location` absent)
+  event near its centre). The **Google Maps link** (optional) sits with the fields; admins also get a **Coordinates** box (paste "latitude, longitude", Phase 35). With neither, the event has **no map position** (`location` absent)
   and is marked **approximate**. **Approving needs an exact spot**: the admin sets it in the review
-  editor (our places, a link or a pin) and the server refuses otherwise (`LOCATION_REQUIRED`).
-  **Admins** (Add an event, review editor) see the same form, with the map in the optional section; the address is only required when there is no place or spot (area optional). Events store `address`, `areaKey` and `approximate`;
+  editor (our places, a link or pasted coordinates) and the server refuses otherwise (`LOCATION_REQUIRED`).
+  **Admins** (Add an event, review editor) see the same form, with the Coordinates box (no map; Phase 35); the address is only required when there is no place or spot (area optional). Events store `address`, `areaKey` and `approximate`;
   "Take me there" opens Google Maps with the name and address when the point is approximate. Places
   must be inside Delhi NCR. Renaming or moving a place updates its upcoming events.
 - **Places library (admin):** search and filter by kind, rename, change kind, fix a spot with a Google
@@ -922,9 +922,10 @@ published without the admin** (owner, Phase 31).
 
 ## 14. Admin console (`/admin`, admin role)
 
-- **Events:** list and filter; create/edit with venue search, a draggable pin and a **saved venues**
-  library (no typing coordinates); recurrence; publish and cancel. The pin map is a small map on
-  `/admin` only (the one page outside the map shell, so still one map on screen). Tabs live in the URL
+- **Events:** list and filter; create/edit with venue search, pasted **coordinates** (latitude, longitude, as Google Maps gives
+  them: right-click a place) or a Google Maps link, and a **saved venues** library; recurrence;
+  publish and cancel. A spot set this way shows "Open in Google Maps ↗" to check it by eye.
+  `/admin` has no map of its own (Phase 35). Tabs live in the URL
   (`/admin?tab=queue`).
 - **Drafts** (Phase 31, §13.1): events the AI found in posts, by Ready / Incomplete / Possible
   duplicates / Published / Rejected, with a badge for open drafts; paste a post; each draft shows its
@@ -1175,3 +1176,4 @@ Update this table at the end of every phase.
 | 32 | Done (merged into `v3`) | 2026-12-03 | Instagram connection in the admin panel, groups checked at 09:00/14:00/20:00 IST, group scans (pinned + last 5), post links fetch caption and images, past drafts expire. Branch `v3-phase-32-instagram-watch` |
 | 33 | Done (merged into `v3`) | 2026-12-03 | Group drafts from an Instagram account (pinned posts first) and "Groups you might add" (accounts tagged twice or more). Branch `v3-phase-33-group-drafts` |
 | 34 | Done (merged into `v3`) | 2026-12-03 | No pinned-post guess (Meta doesn't mark them); a group draft reads 6 posts, one image each up to 4. Branch `v3-phase-34-lean-reads`. Also: up to 12 slides for line-up posts, failed reads retried (3 tries), a check stops when every AI provider fails, Reject from the drafts list. |
+| 35 | Done (merged into `v3`) | 2026-12-04 | The admin pin map is removed; admins paste coordinates (latitude, longitude) or a Maps link. Branch `v3-phase-35-coordinates` |

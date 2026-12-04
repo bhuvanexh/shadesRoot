@@ -2,6 +2,13 @@
 
 Newest first. One section per phase.
 
+## Phase 35 — Coordinates instead of the admin pin map (2026-12-04)
+
+- The map and "Drop a pin" are removed from the admin event editor. The editor no longer creates a Mapbox map, so no `map-sessions` call.
+- New **Coordinates (latitude, longitude)** box: paste what Google Maps gives on right-click (`28.5245, 77.2066`) and press Use or Enter. Junk is explained, a longitude-first pair is flipped and reported, anything outside Delhi NCR is refused, and our nearest area fills in. A set spot shows **Open in Google Maps ↗**.
+- Still available: our venue list search, the Google Maps link, and an AI draft's **Use this spot** (now with a "Check it in Google Maps" link). An area-centre suggestion is no longer a one-tap spot.
+- The reason Publish/Approve is disabled now shows right above the button.
+
 ## Phase 34 — Leaner Instagram reads (2026-12-03)
 
 - Pinned posts are no longer guessed (Meta's API doesn't mark them, and the guess didn't work). Scans read a group's last 5 posts.
