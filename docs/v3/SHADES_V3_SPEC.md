@@ -468,7 +468,10 @@ edits a shade.
 - Mode, shade and the selected person or event are kept in the URL so every state can be linked.
   Format: `/?mode=events&shade=music&event=<id>`; defaults (People, All) are omitted and each change
   is a history entry, so Back undoes it.
-- Sign-in and onboarding are panels over the map too. Only `/admin` is a separate page.
+- Sign-in and onboarding are panels over the map too. Only `/admin` is a separate page. On desktop
+  (Phase 36) sign-in, the profile steps, onboarding and the welcome boxes open as **one centred box**
+  over the dimmed globe instead of the side panel; phones keep the bottom sheet. Toasts sit top
+  centre.
 - Until Phase 8 gives events shades, Events-mode chips map to event types on the client
   (Music → music, Film → film-art, Books → books).
 - The intro's pick preselects the chips: one shade selects that chip; several, or Skip, select All.
@@ -548,7 +551,12 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **A dot appears once someone has a location and at least one filled shade.** That is "claiming your
   dot".
 - HUD line: **"{n} anons putting Delhi on the map"** ("1 anon" for one) and a **Claim your dot**
-  button for anyone who hasn't. The milestone text ("N more to 1000") was dropped in Phase 10; the
+  button for visitors. Signed-in people (Phase 36) get a **"light your dot" checklist** instead:
+  Shade, Area, then **Fist bump** (Google users; done once they have sent a bump or have a
+  connection) or **Google** (guests: "Save with Google"), with the next step as the button, until all
+  are done.
+- **First-run tips (Phase 36):** three one-time hints above the HUD (what area labels mean, tap a dot,
+  the shade chips), once per device, for a signed-in person when nothing else is open. The milestone text ("N more to 1000") was dropped in Phase 10; the
   server still returns `nextMilestone`.
 - A dot is hidden while its owner is a guest inactive for more than 14 days.
 - **Founding dots:** the first 100 Google users to complete a shade get `foundingNumber` 1–100, shown as
@@ -981,7 +989,8 @@ published without the admin** (owner, Phase 31).
   IP. The admin Launch board links to Umami's share page (`VITE_ANALYTICS_DASHBOARD_URL`).
   Events: intro_completed, shade_picked, account_created (guest | google), shade_filled,
   dot_claimed, profile_opened, gate_shown, fist_bump_sent, fist_bump_accepted, test_created,
-  test_opened, test_completed, card_shared, event_opened, submission_sent, chat_message_sent.
+  test_opened, test_completed, card_shared, event_opened, submission_sent, chat_message_sent,
+  welcome_shown (people | events) and tips_done (Phase 36).
 
 ---
 
@@ -1041,6 +1050,10 @@ published without the admin** (owner, Phase 31).
   opens when a visitor taps the PEOPLE toggle or opens `?mode=people`. The People API (`/people/dots`,
   `/areas`, `/picks`) needs an account on the server too; `/people/stats` stays public. The old shade
   pick is gone (the shade chips start on All); the intro's seen-flag is v5, so everyone sees it once more.
+- The People card carries a line that glows in and out, **"take part in the census"** (Phase 36;
+  opacity only, steady with reduced motion). Choosing **Events** (not Skip) opens the **events
+  welcome box** (Phase 36): "your weekend, sorted", the plan count and up to 8 kinds of plan with
+  counts; a kind opens the globe filtered to it.
 - **Art direction and final copy belong to the owner.** Build it with placeholder visuals and copy that
   are easy to swap (all strings and asset paths in one config).
 - Current version (Phase 10, owner's direction): neon-noir over a full-screen still (a film still as a
@@ -1060,6 +1073,31 @@ published without the admin** (owner, Phase 31).
   motion there is no scramble, rain or glitch (the words simply swap) and the camera jumps instead of
   flying. Settings → "Replay intro"
   opens `/?intro=1`.
+
+### 16.1 Onboarding and the welcome box (Phase 36)
+
+- **Profile in three steps:** username and pronouns → avatar → area (or "Skip for now") and the 18+
+  box → Create my dot.
+- **First shade, one decision at a time** (`/onboarding`): Music / Film / Books (Other faded) → which
+  list (artists, albums, songs; films, directors; books, authors) → add up to 5 with the picker →
+  **Done** (at least one item). Chips add the other lists of the same shade without leaving. Someone
+  who already has a shade is sent on. Later edits use the full editor (`/shades/:id/edit`), which no
+  longer has a "Later" button.
+- **Welcome box** (`/welcome/:shade`, after the first save):
+  - the pick the person shares with the **most others** on the globe: "12 others in Delhi have
+    *Drake* in their top artists" (a tie goes to their higher-ranked pick); with none, "Nobody here
+    has your picks yet. You're early. Start exploring.";
+  - their archetype and the share card's status line (§6.3, §11.1);
+  - their **3 best matches** (score above 0, strongest reason), each opening the person's preview;
+  - **Share my card** and the **Interlinked test**; without an area, "Add your area to light your
+    dot".
+  - **Start exploring** (or closing the box) goes back to where they were headed; on the globe the
+    camera flies to their new dot and pulses it pink (one temporary marker; reduced motion jumps and
+    shows a still ring).
+- "Others" are the people the globe counts (§7.3 rules), minus anyone blocked either way. API:
+  `GET /users/me/shades/:shade/welcome` → `{ shade, common: { others, item } | null, taste:
+  { archetype, line }, matches: [{ id, username, avatarId, pronouns, locality, percent, reason }],
+  hasDot }`.
 
 ---
 
@@ -1126,6 +1164,9 @@ and deployment/hosting (the owner decides later).
 | 12d | Admin add by name | 12c |
 | 12e | Hover and press feedback | 12d |
 | 14 | Our own Delhi NCR areas and places (no map search), event addresses | 13 |
+| 36 | Onboarding rework: centred box, 3-step profile, step-by-step first shade, welcome boxes, census line, tips, light-your-dot checklist | 35 |
+| 37 | Stats panel (top picks and who picked them), events linked to taste, area taste | 36 |
+| 38 | Look-and-feel pass: the intro's style in every panel, copy in its voice, small fixes | 37 |
 
 Run them in order. The prompts are in `docs/v3/PHASE_PROMPTS.md`.
 
@@ -1177,3 +1218,4 @@ Update this table at the end of every phase.
 | 33 | Done (merged into `v3`) | 2026-12-03 | Group drafts from an Instagram account (pinned posts first) and "Groups you might add" (accounts tagged twice or more). Branch `v3-phase-33-group-drafts` |
 | 34 | Done (merged into `v3`) | 2026-12-03 | No pinned-post guess (Meta doesn't mark them); a group draft reads 6 posts, one image each up to 4. Branch `v3-phase-34-lean-reads`. Also: up to 12 slides for line-up posts, failed reads retried (3 tries), a check stops when every AI provider fails, Reject from the drafts list. |
 | 35 | Done (merged into `v3`) | 2026-12-04 | The admin pin map is removed; admins paste coordinates (latitude, longitude) or a Maps link. Branch `v3-phase-35-coordinates` |
+| 36 | Done, awaiting owner review | 2026-12-04 | Onboarding in a centred box on desktop, profile in 3 steps, first shade step by step, welcome box (shared pick, taste, best matches, share) that lights up your dot, events welcome, "take part in the census", one-time globe tips, light-your-dot checklist. Branch `v3-phase-36-onboarding` |
