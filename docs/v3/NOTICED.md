@@ -145,7 +145,7 @@
 | N140 | Phase 37b | product | Medium | The seed guest dots count in the admin Launch board, the stats panel, the charts and "N others have X", so those numbers include ~20 made-up people until they're removed | Remove them (`admin.sh seed-guests --remove`) once real dots pass ~50, or flag them and leave them out of the admin numbers |
 | N141 | Phase 37b | ops | Low | Seed guests hide from the globe after 14 days without activity (deleted after 90) unless `admin.sh seed-guests --refresh` runs | A weekly cron line on the server, e.g. `0 6 * * 1 cd ~/shades && ./deploy/admin.sh seed-guests --refresh` |
 | N142 | Phase 38a | globe | Low | At the opening zoom (10) the speech bubble rarely shows: nearly every dot sits under a taste label, and the bubble never covers one. It shows readily from ~11 | Allow it beside a label (offset) if the owner wants it at the opening view |
-| N143 | Phase 38a | performance | Medium | Faces, twinkle and bubble were checked with software WebGL only; frame rate on a real mid-range Android is still unmeasured (N67) | Check on a real phone; drop the twinkle first if it costs frames |
+| N143 | Phase 38a | performance | Medium | Faces, twinkle and bubble were checked with software WebGL only. Phase 38b measured idle redraws (~0) and long tasks (baseline) at 4x CPU throttle, but frame rate on a real mid-range Android is still unmeasured (N67) | Check on a real phone; set `twinkleCount: 0` in `map/people/config.js` if it costs frames |
 
 ## Resolved
 
