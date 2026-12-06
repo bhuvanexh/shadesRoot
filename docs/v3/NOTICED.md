@@ -142,6 +142,8 @@
 | N137 | Phase 37 | data | Low | Demo picks have no `addedAt`, so "This week" is always empty in development | Give seeded entries recent `addedAt` dates |
 | N138 | Phase 37 | frontend | Low | The "N going also love X" line wasn't seen in a browser (the demo data has nobody going); the API is covered by tests | Check on a real event once people say they're in |
 | N139 | Phase 37 | frontend | Low | On phones the top bar now has 8 px to spare at 390 px wide; narrower phones (360 px) may need the Day/Night button moved into the account menu | Check at 360 px in Phase 38 |
+| N140 | Phase 37b | product | Medium | The seed guest dots count in the admin Launch board, the stats panel, the charts and "N others have X", so those numbers include ~20 made-up people until they're removed | Remove them (`admin.sh seed-guests --remove`) once real dots pass ~50, or flag them and leave them out of the admin numbers |
+| N141 | Phase 37b | ops | Low | Seed guests hide from the globe after 14 days without activity (deleted after 90) unless `admin.sh seed-guests --refresh` runs | A weekly cron line on the server, e.g. `0 6 * * 1 cd ~/shades && ./deploy/admin.sh seed-guests --refresh` |
 
 ## Resolved
 
