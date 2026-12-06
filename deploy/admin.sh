@@ -4,6 +4,8 @@
 #   ./deploy/admin.sh logs [api|worker|...]   follow logs
 #   ./deploy/admin.sh shell                   MongoDB shell on the production database
 #   ./deploy/admin.sh restore <s3-file-name>  restore a backup (REPLACES the current data)
+#   ./deploy/admin.sh seed-guests [--apply|--refresh|--remove]
+#                                             seed guest dots (dry run without a flag)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -31,8 +33,14 @@ case "${1:-}" in
     echo "Restored $2. Restarting the API and worker."
     "${COMPOSE[@]}" restart api worker
     ;;
+  seed-guests)
+    # The made-up guest dots from backend/scripts/data/seed-guests.json (DECISIONS 2026-12-06).
+    # No flag: dry run. --apply creates them, --refresh keeps them on the globe (guests are hidden
+    # after 14 days without activity), --remove deletes them all.
+    "${COMPOSE[@]}" exec api node scripts/seed-guests.js ${2:-} --allow-remote
+    ;;
   *)
-    sed -n '2,6p' "$0"
+    sed -n '2,8p' "$0"
     exit 1
     ;;
 esac

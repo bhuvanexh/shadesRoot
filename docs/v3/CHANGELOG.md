@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 37b — Seed guest dots (2026-12-06)
+
+- `scripts/seed-guests.js` (`npm run seed:guests`, or `./deploy/admin.sh seed-guests` on the server) adds ~20 made-up guest dots from `scripts/data/seed-guests.json`: dry run by default, `--apply`, `--refresh`, `--remove`. Picks come from our catalogue, then the provider, then typed text. Owner decision; see DECISIONS.
+- `deploy/admin.sh` gains the `seed-guests` command.
+
 ## Phase 37 — Stats panel and taste links (2026-12-06)
 
 - **Stats:** a chart button next to People | Events opens "what delhi loves": Music / Film / Books, All time | This week, the top 5 picks of each list with how many people list them (2+ only), covers, and a "you" tag on your own. Tap a pick to see who on the globe listed it, best match first.

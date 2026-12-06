@@ -1155,6 +1155,8 @@ These are acceptance criteria for every phase that touches the map.
 6. Deleting an account removes everything, including the user's contribution to catalogue counts.
 7. Demo/seed users exist only in development. Production code paths exclude `isDemo`, and the seed
    script refuses to run in production.
+   **Exception (owner, 2026-12-06):** ~20 made-up guest dots from `scripts/seed-guests.js` live in
+   production as ordinary guests (DECISIONS). `./deploy/admin.sh seed-guests --remove` deletes them.
 
 ---
 
