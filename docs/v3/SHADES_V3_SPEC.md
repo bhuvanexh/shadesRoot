@@ -162,6 +162,9 @@ music, film and books together is what separates Shades from single-medium apps.
 | **Other** | "Coming soon" card only | — |
 
 - Drag to reorder; rank 1 is the favourite.
+- **The crate (Phase 38):** in the shade editor each list shows its picks at a glance above the
+  ranked rows: covers with rank badges for albums, songs, films and books, name chips for
+  artists, directors and authors.
 - **"Interlinked."** toast when an item is confirmed. Debounce so rapid additions show a single toast.
   Respect reduced motion.
 - **Profile gate:** opening someone's *full* profile requires an account (guest or Google) **and any
@@ -1054,6 +1057,14 @@ published without the admin** (owner, Phase 31).
   highlight slides, presses shrink slightly, skeletons shimmer, and a thin bar shows first loads.
   Transform and opacity only; all off with reduced motion.
 - Input placeholders read as hints: lighter, softer colour, slightly italic.
+- **One panel style (Phase 38):** every panel opens with the same header (`PanelHead`): a mono
+  kicker with a katakana tag in the panel's accent, a display-font **lowercase** title with one
+  word lit in neon, and a muted line. Section labels are mono and uppercase; cards inside panels
+  have a hairline neon edge and faint scanlines, the main card HUD corner brackets. Titles and
+  empty states are written in the intro's voice and live in `frontend/src/theme/voice.js`;
+  buttons, form labels and error messages stay in sentence case.
+- **The clock** names the time of day in Delhi (morning, afternoon, evening, after dark), not the
+  lighting (Phase 38).
 - **Mapbox logo and attribution** always stay visible (Mapbox terms). The attribution is the
   compact ⓘ beside the logo; a panel's backdrop leaves them uncovered.
 - **Place names on the dot cloud:** the names of the busiest places (Connaught Place, Saket, Hauz Khas,
@@ -1263,3 +1274,4 @@ Update this table at the end of every phase.
 | 38a | Done (merged into `v3`) | 2026-12-06 | A living People globe: faces from zoom 11.5 with shade-coloured rings, faces on taste labels, a soft twinkle, one rotating speech bubble. Frontend only. Branch `v3-phase-38a-living-globe` |
 | 38b | Done (merged into `v3`) | 2026-12-06 | Twinkle moved off the map canvas (CSS glows): idle redraws from ~8–10/s to ~0, long tasks back to baseline; off on low-end phones. Branch `v3-phase-38b-twinkle-fix` |
 | 38c | Done (merged into `v3`) | 2026-12-06 | Mobile pass: Day/Night moved to the account page on phones, top bar fits 360 px, Plans switch wraps, sheets stay above the keyboard. Branch `v3-phase-38c-mobile-pass` |
+| 38 | Done, awaiting owner review | 2026-12-06 | Look pass: one panel header in the intro's style on every panel, lowercase titles from one copy file, neon-edged cards, mono labels, the shade editor's crate, clock by time of day, event-sign ellipsis, link tap areas. Branch `v3-phase-38-look-pass` |
