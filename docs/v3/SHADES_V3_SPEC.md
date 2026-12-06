@@ -462,7 +462,8 @@ edits a shade.
   recreated while moving between routes. Profiles, chat, settings and connections open as panels over
   it: bottom sheets with snap points on mobile, a ~420 px side panel on desktop. The admin console may
   be a separate route with its own small map.
-- Top controls: mode toggle **People | Events** (People by default), shade chips
+- Top controls: mode toggle **People | Events** (People by default) with the **stats button**
+  beside it (Phase 37, §7.5), shade chips
   **All · Music · Film · Books** (Other shown faded; hover, focus or a tap shows "Coming soon"),
   notifications bell, account.
 - Mode, shade and the selected person or event are kept in the URL so every state can be linked.
@@ -512,6 +513,9 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   not just the single #1 item), and either the match line or the gate prompt. A static stranger-safety
   note sits below (not shown on your own preview). Each dot has an invisible hit area about 3× its
   size, and its username label is tappable too; where hit areas overlap, the nearest dot wins (Phase 10).
+- **Area picks (Phase 37):** the area sheet's header shows the area's top 3 distinctive picks as
+  chips ("loves · Kayan · Masaan · Murakami", each with its shade icon); a chip opens who picked
+  it (§7.5).
 - **People lists follow the shade chip (Phase 10).** In "All" a row shows each shade's #1 item on one
   line. With a shade chip on, a row shows only that shade, still one line: one list's top 2–3 titles,
   titles only ("ALBUMS Blonde, AM, In Rainbows"). Rows rotate through the lists every ~3.5 s (Music:
@@ -597,7 +601,11 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   soonest; tapping it opens a short list of them. Cluster bubbles count plans, not places.
 - Event card keeps: details, directions, source link, I'm in, Save, and "who's going" (block-aware):
   everyone sees how many are going; signed-in people also see a few faces, never anyone blocked
-  either way. Weekly events show "Every Tue · Sat". A **Share** button shares the `/e/` link. It
+  either way. A signed-in viewer with a shade also sees **"3 going also love *Prateek Kuhad*"**
+  (Phase 37): the viewer's pick the most goers list, and how many (goers are active people other
+  than the viewer, minus blocks; shown from 1). The event page shows the same line, and the Plans
+  panel gets a **For you** sort (people with a shade only): plans with more such goers first, then
+  the Popular order. Weekly events show "Every Tue · Sat". A **Share** button shares the `/e/` link. It
   also links to **More details** (Phase 11).
 - **Event page** (`/e/:key`, Phase 11): a panel over the events globe, which flies to the event.
   Status (Live now / when), title, venue and distance, **I'm in** and **Take me there**, then **Share**,
@@ -607,6 +615,23 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **Organising group page** (`/g/:slug`, Phase 11): name, what they do, Instagram / WhatsApp /
   website, counts (upcoming, held lately, went), and Upcoming | Past plans.
 - "Add an event" (with `FEATURE_EVENT_SUBMISSIONS`) opens the submit form as a panel over the map.
+
+### 7.5 Stats: Delhi's top picks (Phase 37)
+
+- A chart button next to People | Events opens `/stats` (a panel over the People globe; visitors
+  get the "find your people" sign-in). Music / Film / Books tabs and an **All time | This week**
+  switch ("This week" counts picks added in the last 7 days; with none, "Nothing new this week
+  yet" and a button back to all time).
+- Each list (artists, albums, songs; films, directors; books, authors) shows its **top 5** picks
+  among people on the globe, with how many list each; only picks **2+ people** list. Rows show
+  the rank, the cover tile (§5.2 rules), title, subtitle and count, and a "you" tag on the
+  viewer's own picks.
+- A row opens `/stats/item/:id`: who on the globe lists it, best match first (the people list
+  used elsewhere); a person opens their preview on the globe.
+- API (accounts only): `GET /people/top?shade=&period=all|week` → `{ shade, period, lists: [{ id,
+  items: [{ id, kind, title, subtitle, thumbUrl, count }] }] }`, shared 10-minute cache;
+  `GET /people/by-item/:itemId` → `{ item, people: [{ id, rank, list }] }`, minus blocks either
+  way, up to 500. `/people/areas` items are `[title, kind, id]`.
 
 ---
 
@@ -990,7 +1015,7 @@ published without the admin** (owner, Phase 31).
   Events: intro_completed, shade_picked, account_created (guest | google), shade_filled,
   dot_claimed, profile_opened, gate_shown, fist_bump_sent, fist_bump_accepted, test_created,
   test_opened, test_completed, card_shared, event_opened, submission_sent, chat_message_sent,
-  welcome_shown (people | events) and tips_done (Phase 36).
+  welcome_shown (people | events) and tips_done (Phase 36), stats_opened (Phase 37).
 
 ---
 
@@ -1219,3 +1244,4 @@ Update this table at the end of every phase.
 | 34 | Done (merged into `v3`) | 2026-12-03 | No pinned-post guess (Meta doesn't mark them); a group draft reads 6 posts, one image each up to 4. Branch `v3-phase-34-lean-reads`. Also: up to 12 slides for line-up posts, failed reads retried (3 tries), a check stops when every AI provider fails, Reject from the drafts list. |
 | 35 | Done (merged into `v3`) | 2026-12-04 | The admin pin map is removed; admins paste coordinates (latitude, longitude) or a Maps link. Branch `v3-phase-35-coordinates` |
 | 36 | Done (merged into `v3`) | 2026-12-04 | Onboarding in a centred box on desktop, profile in 3 steps, first shade step by step, welcome box (shared pick, taste, best matches, share) that lights up your dot, events welcome, "take part in the census", one-time globe tips, light-your-dot checklist. Branch `v3-phase-36-onboarding` |
+| 37 | Done, awaiting owner review | 2026-12-06 | Stats panel (top 5 picks per list with counts, all time or this week, who picked each), area picks as chips, "N going also love X" on events and a For you sort. Branch `v3-phase-37-stats` |
