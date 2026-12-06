@@ -141,11 +141,13 @@
 | N136 | Phase 37 | backend | Low | Each events request with a signed-in viewer who has a shade now loads the goers' shades (one extra query) for "N going also love X"; fine at launch, but worth caching per occurrence if going counts grow | Cache goers' item sets per occurrence for a minute |
 | N137 | Phase 37 | data | Low | Demo picks have no `addedAt`, so "This week" is always empty in development | Give seeded entries recent `addedAt` dates |
 | N138 | Phase 37 | frontend | Low | The "N going also love X" line wasn't seen in a browser (the demo data has nobody going); the API is covered by tests | Check on a real event once people say they're in |
-| N139 | Phase 37 | frontend | Low | On phones the top bar now has 8 px to spare at 390 px wide; narrower phones (360 px) may need the Day/Night button moved into the account menu | Check at 360 px in Phase 38 |
 | N140 | Phase 37b | product | Medium | The seed guest dots count in the admin Launch board, the stats panel, the charts and "N others have X", so those numbers include ~20 made-up people until they're removed | Remove them (`admin.sh seed-guests --remove`) once real dots pass ~50, or flag them and leave them out of the admin numbers |
 | N141 | Phase 37b | ops | Low | Seed guests hide from the globe after 14 days without activity (deleted after 90) unless `admin.sh seed-guests --refresh` runs | A weekly cron line on the server, e.g. `0 6 * * 1 cd ~/shades && ./deploy/admin.sh seed-guests --refresh` |
 | N142 | Phase 38a | globe | Low | At the opening zoom (10) the speech bubble rarely shows: nearly every dot sits under a taste label, and the bubble never covers one. It shows readily from ~11 | Allow it beside a label (offset) if the owner wants it at the opening view |
 | N143 | Phase 38a | performance | Medium | Faces, twinkle and bubble were checked with software WebGL only. Phase 38b measured idle redraws (~0) and long tasks (baseline) at 4x CPU throttle, but frame rate on a real mid-range Android is still unmeasured (N67) | Check on a real phone; set `twinkleCount: 0` in `map/people/config.js` if it costs frames |
+| N144 | Phase 38c | frontend | Low | Visitors on phones can't switch Day/Night (the switch is on the account page, which needs an account) | Add it to the sign-in sheet's footer if anyone asks |
+| N145 | Phase 38c | frontend | Low | The keyboard handling was checked with a simulated keyboard (a shrunken VisualViewport), not a real iPhone or Android keyboard | Try the /b/ chat, the shade editor and the sign-up steps on a real phone |
+| N146 | Phase 38c | frontend | Low | Some inline text links are under 28 px tall (data credits, "rules of internet", "See what's on →"); inline links are allowed by WCAG, but they're fiddly on phones | Pad them in the Phase 38 look pass |
 
 ## Resolved
 

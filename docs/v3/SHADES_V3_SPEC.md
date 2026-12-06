@@ -458,6 +458,9 @@ edits a shade.
 
 ### 7.1 Shell
 
+- **Mobile first (Phase 38c):** every screen is checked at 360 × 740 and 390 × 844. Bottom sheets
+  sit above the phone keyboard and inside the visible area (VisualViewport API), and a focused
+  field's whole control scrolls into view.
 - **One Mapbox map instance for the whole app**, mounted in a persistent root layout and never
   recreated while moving between routes. Profiles, chat, settings and connections open as panels over
   it: bottom sheets with snap points on mobile, a ~420 px side panel on desktop. The admin console may
@@ -1064,6 +1067,8 @@ published without the admin** (owner, Phase 31).
   that aren't live show a faded name; hover or tap shows "Mumbai · coming soon" (Phase 10).
 - Theme override: Day / Night. Night is the default; the choice is remembered per device, never
   tied to the time of day.
+  On phones (≤ 720 px) the switch is on the account page, not the top bar (Phase 38c), so the bar
+  fits a 360 px screen. Visitors on phones keep the default (Night).
 - Texture: a light static grain or scanline overlay, off with reduced motion and on low-end devices.
 - Text contrast meets WCAG AA in every lighting state.
 - **Original art only.** No film stills, footage, logos, or recreations of copyrighted characters or
@@ -1257,3 +1262,4 @@ Update this table at the end of every phase.
 | 37 | Done (merged into `v3`) | 2026-12-06 | Stats panel (top 5 picks per list with counts, all time or this week, who picked each), area picks as chips, "N going also love X" on events and a For you sort. Branch `v3-phase-37-stats` |
 | 38a | Done (merged into `v3`) | 2026-12-06 | A living People globe: faces from zoom 11.5 with shade-coloured rings, faces on taste labels, a soft twinkle, one rotating speech bubble. Frontend only. Branch `v3-phase-38a-living-globe` |
 | 38b | Done (merged into `v3`) | 2026-12-06 | Twinkle moved off the map canvas (CSS glows): idle redraws from ~8–10/s to ~0, long tasks back to baseline; off on low-end phones. Branch `v3-phase-38b-twinkle-fix` |
+| 38c | Done, awaiting owner review | 2026-12-06 | Mobile pass: Day/Night moved to the account page on phones, top bar fits 360 px, Plans switch wraps, sheets stay above the keyboard. Branch `v3-phase-38c-mobile-pass` |

@@ -2,6 +2,13 @@
 
 Newest first. One section per phase.
 
+## Phase 38c — Mobile pass (2026-12-06)
+
+- Phones: the Day/Night switch is on your account page now; the top bar fits small phones (360 px) without anything overlapping or squeezed.
+- The Catalogue's All plans | Near me | Groups switch wraps under the title on small phones.
+- The phone keyboard no longer hides what you're typing: sheets move above it, and the chat box (with its Send button), search boxes, pickers and form fields scroll into view.
+- Bigger tap area for Edit on your shade cards.
+
 ## Phase 38b — Twinkle without lag (2026-12-06)
 
 - The twinkle no longer makes the map redraw: it was redrawing ~8–10 times a second while idle (measured at 4x CPU throttle). It's now three small CSS glows every 4 seconds, skipped on low-end phones. Idle redraws are back to ~0.
