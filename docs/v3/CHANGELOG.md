@@ -2,6 +2,16 @@
 
 Newest first. One section per phase.
 
+## Phase 38 — Look pass (2026-12-06)
+
+- Every panel now opens like the intro: a katakana tag and a small kicker, a big lowercase title with one word lit in neon ("tune your dot", "your people", "plans you're eyeing", "put a plan on the map"). Cards get a thin neon edge and faint scanlines; section labels are small mono caps.
+- New empty states: "dead chat. fix that", "no one's in yet. be the first", "nothing yet. go bump someone".
+- Shade editor: a crate above each list, your covers with rank badges (or name chips for artists, directors and authors).
+- The clock says morning, afternoon, evening or after dark, from the actual time.
+- Event signs end in "…" instead of being cut mid-word.
+- Small links (data credits, "rules of internet") are easier to tap.
+- All the wording is in one file, `frontend/src/theme/voice.js`.
+
 ## Phase 38c — Mobile pass (2026-12-06)
 
 - Phones: the Day/Night switch is on your account page now; the top bar fits small phones (360 px) without anything overlapping or squeezed.

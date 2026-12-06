@@ -38,7 +38,6 @@
 | N31 | Phase 2 | backend | Low | The Spotify service, `SPOTIFY_*` env vars and the parked Letterboxd/Goodreads workers remain in the code but unused | Remove in a cleanup pass |
 | N32 | Phase 3 | frontend | Medium | Frame rate was measured only in headless Chromium with software WebGL (SwiftShader): 60 fps at 390×844, 30 fps with 4× CPU throttle, ~12 fps at 1440×900 (software fill rate). Not yet measured on a real mid-range phone | Owner: run the manual frame-rate check in the Phase 3 report on a real device |
 | N33 | Phase 3 | frontend | Low | Two hook-dependency lint warnings remain by design: `MapView.jsx` keys the user-dot effect on `lat`/`lng` values, and `MapShell.jsx` reuses `geo.request` (stable). Reviewed in Phase 3: no stale closures (closes N3) | Add explicit eslint-disable comments with reasons when those files are next touched |
-| N34 | Phase 3 | frontend | Low | Event sign titles are cut at ~12 characters ("Poetry Corne") without an ellipsis | Phase 8 (events): add an ellipsis or wrap to two lines |
 | N35 | Phase 3 | frontend | Low | The "Signed in as …" toast sits over the top bar on phones for a few seconds | Move toasts below the chips row |
 | N37 | Phase 3 | frontend | Low | The old Event type sheet (`VibePicker`) and time scrubber still sit at the bottom in Events mode, overlapping the shade chips' job | Phase 8: merge into the chips / events panel |
 | N38 | Phase 3 | frontend | Low | `ProfileDrawer`, `BottomDrawer`, `SideDrawer` and `api/globe.js` are now only used by parked code (see DECISIONS → Parked); the backend `/globe` route was unmounted in Phase 4 | Delete in a cleanup pass once Phase 4 lands |
@@ -134,7 +133,6 @@
 | N118 | Phase 15 | admin | Low | A submission with no map spot has to be placed by hand; the admin sees the address but has no one-click "search Google Maps for this address" | Add an "Open in Google Maps" link on the review editor if it gets tedious |
 | N113 | Phase 13 | deploy | Low | Nothing watches the server's memory (2 GB plus 4 GB swap) or disk | UptimeRobot for uptime now; add a simple disk/memory alert if it ever gets tight |
 | N131 | Phase 36 | dev | Low | With `CATALOG_PROVIDER_MOCK=true` the browser still searches Apple's real catalogue, so an Apple pick fails to save locally ("That item wasn't found", 400): the mocked server can't look the id up. Production is unaffected | Mock Apple search in the browser when the API reports mock providers, or note it in the dev docs |
-| N132 | Phase 36 | frontend | Low | The clock HUD reads "AFTER DARK" at 2 pm: it shows the lighting (Night), not the time of day | Phase 38 look pass |
 | N133 | Phase 36 | product | Low | The welcome box's "others" count only people on the globe, so someone with the same pick but no area isn't counted (by design; the HUD count works the same way) | None unless the owner wants everyone counted |
 | N134 | Phase 36 | frontend | Low | The first-run tips are once per device (localStorage); a person who signs in on a new phone sees them again | Store "tips seen" on the account if it bothers anyone |
 | N135 | Phase 36 | backend | Low | `scripts/smoke-auth.js` had been failing at start-up since Phase 32 (its queue stub lacked `instagramWatchQueue`); fixed now, but nothing runs the smoke scripts automatically | Run both smoke scripts in a pre-merge check |
@@ -147,12 +145,16 @@
 | N143 | Phase 38a | performance | Medium | Faces, twinkle and bubble were checked with software WebGL only. Phase 38b measured idle redraws (~0) and long tasks (baseline) at 4x CPU throttle, but frame rate on a real mid-range Android is still unmeasured (N67) | Check on a real phone; set `twinkleCount: 0` in `map/people/config.js` if it costs frames |
 | N144 | Phase 38c | frontend | Low | Visitors on phones can't switch Day/Night (the switch is on the account page, which needs an account) | Add it to the sign-in sheet's footer if anyone asks |
 | N145 | Phase 38c | frontend | Low | The keyboard handling was checked with a simulated keyboard (a shrunken VisualViewport), not a real iPhone or Android keyboard | Try the /b/ chat, the shade editor and the sign-up steps on a real phone |
-| N146 | Phase 38c | frontend | Low | Some inline text links are under 28 px tall (data credits, "rules of internet", "See what's on →"); inline links are allowed by WCAG, but they're fiddly on phones | Pad them in the Phase 38 look pass |
+| N147 | Phase 38 | frontend | Low | On 360 px phones the shade editor's ranked rows still truncate titles hard ("S…") because of the up/down/remove buttons (N29); the crate above now shows the picks, but the rows could hide the arrow buttons on phones (drag still works) | Hide the up/down buttons under 400 px |
+| N148 | Phase 38 | copy | Low | The new titles and empty states are the agent's first draft (`theme/voice.js`), like the archetypes (N49) | Owner pass on the copy |
 
 ## Resolved
 
 | # | Item | Fixed in |
 |---|---|---|
+| N34 | Event sign titles cut at ~12 characters without an ellipsis | Phase 38: 14 characters with "…" |
+| N132 | The clock read "after dark" at 2 pm (it followed the lighting) | Phase 38: it follows the time of day |
+| N146 | Small inline links were hard to tap | Phase 38: credits, "rules of internet" and "See what's on" get a 6 px tap margin |
 | N139 | The phone top bar had 8 px to spare at 390 px and overlapped on 360 px phones | Phase 38c: Day/Night moved to the account page on phones; buttons never shrink |
 | N52 | The avatar sprite existed twice (frontend and backend) | Phase 10: `npm run avatars` builds both apps' avatars from one folder (`frontend/avatars-src/`) |
 | N62 | Admin event actions weren't audit-logged | Phase 9: every changing admin request is audit-logged by `requireAdmin` |
