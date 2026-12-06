@@ -5,7 +5,7 @@ Newest first. One section per phase.
 ## Phase 37b — Seed guest dots (2026-12-06)
 
 - `scripts/seed-guests.js` (`npm run seed:guests`, or `./deploy/admin.sh seed-guests` on the server) adds ~20 made-up guest dots from `scripts/data/seed-guests.json`: dry run by default, `--apply`, `--refresh`, `--remove`. Picks come from our catalogue, then the provider, then typed text. Owner decision; see DECISIONS.
-- The smoke script's queue stubs and the admin helper gain the new command.
+- `deploy/admin.sh` gains the `seed-guests` command.
 
 ## Phase 37 — Stats panel and taste links (2026-12-06)
 
