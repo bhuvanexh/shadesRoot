@@ -153,6 +153,7 @@
 
 | # | Item | Fixed in |
 |---|---|---|
+| N139 | The phone top bar had 8 px to spare at 390 px and overlapped on 360 px phones | Phase 38c: Day/Night moved to the account page on phones; buttons never shrink |
 | N52 | The avatar sprite existed twice (frontend and backend) | Phase 10: `npm run avatars` builds both apps' avatars from one folder (`frontend/avatars-src/`) |
 | N62 | Admin event actions weren't audit-logged | Phase 9: every changing admin request is audit-logged by `requireAdmin` |
 | N27 | Archetypes would send TMDb data to Gemini | Phase 6: film archetypes are rule-based; only MusicBrainz, Open Library and text items go to Gemini |
