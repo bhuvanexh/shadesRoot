@@ -138,6 +138,10 @@
 | N133 | Phase 36 | product | Low | The welcome box's "others" count only people on the globe, so someone with the same pick but no area isn't counted (by design; the HUD count works the same way) | None unless the owner wants everyone counted |
 | N134 | Phase 36 | frontend | Low | The first-run tips are once per device (localStorage); a person who signs in on a new phone sees them again | Store "tips seen" on the account if it bothers anyone |
 | N135 | Phase 36 | backend | Low | `scripts/smoke-auth.js` had been failing at start-up since Phase 32 (its queue stub lacked `instagramWatchQueue`); fixed now, but nothing runs the smoke scripts automatically | Run both smoke scripts in a pre-merge check |
+| N136 | Phase 37 | backend | Low | Each events request with a signed-in viewer who has a shade now loads the goers' shades (one extra query) for "N going also love X"; fine at launch, but worth caching per occurrence if going counts grow | Cache goers' item sets per occurrence for a minute |
+| N137 | Phase 37 | data | Low | Demo picks have no `addedAt`, so "This week" is always empty in development | Give seeded entries recent `addedAt` dates |
+| N138 | Phase 37 | frontend | Low | The "N going also love X" line wasn't seen in a browser (the demo data has nobody going); the API is covered by tests | Check on a real event once people say they're in |
+| N139 | Phase 37 | frontend | Low | On phones the top bar now has 8 px to spare at 390 px wide; narrower phones (360 px) may need the Day/Night button moved into the account menu | Check at 360 px in Phase 38 |
 
 ## Resolved
 

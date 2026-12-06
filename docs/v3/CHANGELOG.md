@@ -2,6 +2,13 @@
 
 Newest first. One section per phase.
 
+## Phase 37 — Stats panel and taste links (2026-12-06)
+
+- **Stats:** a chart button next to People | Events opens "what delhi loves": Music / Film / Books, All time | This week, the top 5 picks of each list with how many people list them (2+ only), covers, and a "you" tag on your own. Tap a pick to see who on the globe listed it, best match first.
+- **Area sheet:** "loves" chips with the area's top 3 picks; each opens who picked it.
+- **Events:** "3 going also love *Prateek Kuhad*" on the event card and page for signed-in people with a shade; Plans has a **For you** sort.
+- API: `GET /people/top`, `GET /people/by-item/:itemId`; events carry `taste`; area items carry their id. The smoke script checks the stats endpoints.
+
 ## Phase 36 — Onboarding rework (2026-12-04)
 
 - **Intro:** the People card says "take part in the census", glowing in and out.
