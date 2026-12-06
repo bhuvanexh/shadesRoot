@@ -2,6 +2,10 @@
 
 Newest first. One section per phase.
 
+## Phase 38b — Twinkle without lag (2026-12-06)
+
+- The twinkle no longer makes the map redraw: it was redrawing ~8–10 times a second while idle (measured at 4x CPU throttle). It's now three small CSS glows every 4 seconds, skipped on low-end phones. Idle redraws are back to ~0.
+
 ## Phase 38a — A living People globe (2026-12-06)
 
 - Zoom in past 11.5 and every dot becomes the person's avatar, ringed in their shade's colour (yours in pink with a white edge).

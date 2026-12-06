@@ -504,8 +504,8 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
 - **A living globe (Phase 38a):** from zoom **11.5** each dot is the person's avatar in a ring of
   their shade's colour (cyan music, pink film, amber books; in All, their first filled shade; your
   own in pink with a white edge), drawn by Mapbox as GPU icons with the plain dot underneath as a
-  fallback. Taste labels carry three faces of the people there. Every ~2.4 s a few people in view
-  softly light up, and every **6 s** one speech bubble rises over someone in view ("@name · their
+  fallback. Taste labels carry three faces of the people there. Every ~4 s three people in view
+  softly light up (CSS glows, so the map doesn't redraw; skipped on low-end phones, Phase 38b), and every **6 s** one speech bubble rises over someone in view ("@name · their
   #1 pick", tap → preview; never over a label or off screen; not at close-up zoom, where pills
   name everyone). Both pause while the camera moves, in hidden tabs and behind panels or the intro,
   and are off with reduced motion. Thresholds in `map/people/config.js`.
@@ -1256,3 +1256,4 @@ Update this table at the end of every phase.
 | 36 | Done (merged into `v3`) | 2026-12-04 | Onboarding in a centred box on desktop, profile in 3 steps, first shade step by step, welcome box (shared pick, taste, best matches, share) that lights up your dot, events welcome, "take part in the census", one-time globe tips, light-your-dot checklist. Branch `v3-phase-36-onboarding` |
 | 37 | Done (merged into `v3`) | 2026-12-06 | Stats panel (top 5 picks per list with counts, all time or this week, who picked each), area picks as chips, "N going also love X" on events and a For you sort. Branch `v3-phase-37-stats` |
 | 38a | Done (merged into `v3`) | 2026-12-06 | A living People globe: faces from zoom 11.5 with shade-coloured rings, faces on taste labels, a soft twinkle, one rotating speech bubble. Frontend only. Branch `v3-phase-38a-living-globe` |
+| 38b | Done, awaiting owner review | 2026-12-06 | Twinkle moved off the map canvas (CSS glows): idle redraws from ~8–10/s to ~0, long tasks back to baseline; off on low-end phones. Branch `v3-phase-38b-twinkle-fix` |
