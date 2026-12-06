@@ -2,6 +2,13 @@
 
 Newest first. One section per phase.
 
+## Phase 38a — A living People globe (2026-12-06)
+
+- Zoom in past 11.5 and every dot becomes the person's avatar, ringed in their shade's colour (yours in pink with a white edge).
+- Taste labels show three faces of the people there.
+- A few dots softly light up every couple of seconds, and every 6 seconds a speech bubble pops up over someone in view with their #1 pick; tap it to open their preview.
+- All of it stops while you pan or zoom, behind panels, in background tabs and with reduced motion.
+
 ## Phase 37b — Seed guest dots (2026-12-06)
 
 - `scripts/seed-guests.js` (`npm run seed:guests`, or `./deploy/admin.sh seed-guests` on the server) adds ~20 made-up guest dots from `scripts/data/seed-guests.json`: dry run by default, `--apply`, `--refresh`, `--remove`. Picks come from our catalogue, then the provider, then typed text. Owner decision; see DECISIONS.
