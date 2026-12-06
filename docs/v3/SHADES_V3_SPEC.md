@@ -1262,4 +1262,4 @@ Update this table at the end of every phase.
 | 37 | Done (merged into `v3`) | 2026-12-06 | Stats panel (top 5 picks per list with counts, all time or this week, who picked each), area picks as chips, "N going also love X" on events and a For you sort. Branch `v3-phase-37-stats` |
 | 38a | Done (merged into `v3`) | 2026-12-06 | A living People globe: faces from zoom 11.5 with shade-coloured rings, faces on taste labels, a soft twinkle, one rotating speech bubble. Frontend only. Branch `v3-phase-38a-living-globe` |
 | 38b | Done (merged into `v3`) | 2026-12-06 | Twinkle moved off the map canvas (CSS glows): idle redraws from ~8–10/s to ~0, long tasks back to baseline; off on low-end phones. Branch `v3-phase-38b-twinkle-fix` |
-| 38c | Done, awaiting owner review | 2026-12-06 | Mobile pass: Day/Night moved to the account page on phones, top bar fits 360 px, Plans switch wraps, sheets stay above the keyboard. Branch `v3-phase-38c-mobile-pass` |
+| 38c | Done (merged into `v3`) | 2026-12-06 | Mobile pass: Day/Night moved to the account page on phones, top bar fits 360 px, Plans switch wraps, sheets stay above the keyboard. Branch `v3-phase-38c-mobile-pass` |
