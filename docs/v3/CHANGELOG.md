@@ -2,6 +2,11 @@
 
 Newest first. One section per phase.
 
+## Phase 38d — Admin "Add an event" fix (2026-12-07)
+
+- Fixed: Submit did nothing on a new event in the admin form (a missing price-note field threw an error). Editing, approving and drafts were not affected.
+- Fixed: the Google Maps link's **Use** button (and other disabled admin buttons) showed a "loading" cursor while merely disabled. A Maps link lookup now gives up after 12 seconds with a clear message.
+
 ## Phase 38 — Look pass (2026-12-06)
 
 - Every panel now opens like the intro: a katakana tag and a small kicker, a big lowercase title with one word lit in neon ("tune your dot", "your people", "plans you're eyeing", "put a plan on the map"). Cards get a thin neon edge and faint scanlines; section labels are small mono caps.
