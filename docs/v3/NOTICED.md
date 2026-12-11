@@ -147,6 +147,10 @@
 | N145 | Phase 38c | frontend | Low | The keyboard handling was checked with a simulated keyboard (a shrunken VisualViewport), not a real iPhone or Android keyboard | Try the /b/ chat, the shade editor and the sign-up steps on a real phone |
 | N147 | Phase 38 | frontend | Low | On 360 px phones the shade editor's ranked rows still truncate titles hard ("S…") because of the up/down/remove buttons (N29); the crate above now shows the picks, but the rows could hide the arrow buttons on phones (drag still works) | Hide the up/down buttons under 400 px |
 | N148 | Phase 38 | copy | Low | The new titles and empty states are the agent's first draft (`theme/voice.js`), like the archetypes (N49) | Owner pass on the copy |
+| N149 | Phase 39 | product | Medium | Logos taken from Instagram profile pictures are shown publicly: an organiser could object, and Instagram's terms for using pictures from their API aren't checked | Keep a quick path to remove one (Admin → Groups → Edit → Remove); revisit if anyone complains |
+| N150 | Phase 39 | frontend | Low | The Instagram-picture checkbox and the "skipped / auto-rejected" counts in admin were covered by backend tests but not clicked through in a browser (needs a live Instagram connection) | Check after the first real group draft |
+| N151 | Phase 39 | backend | Low | Auto-rejection decides at creation time: a duplicate of a draft that is itself later rejected still stays rejected | Restore it by hand from the Rejected tab |
+| N152 | Phase 39 | frontend | Low | Safari before 17 can't encode WebP, so its logos are PNG (still shrunk; may be larger, up to the 150 KB limit) | None needed |
 
 ## Resolved
 
