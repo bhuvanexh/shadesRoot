@@ -878,6 +878,14 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   with the same title, start, venue name and area is skipped. They become drafts; the admins are notified (in the app and by email);
   the submitter is notified of the decision (approved, or rejected with the reason) and can see their
   submissions and statuses in the form.
+- **Automatic rejections (Phase 39, owner).** An AI draft is rejected at the moment it is made when
+  its date is before today (IST) or its weekly series has ended (**past**), or when it is a
+  **certain duplicate**: the same IST date, the same venue (name or within 300 m), a title at least
+  70% alike, and a start within 90 minutes of a **published** event or an **older open draft** (the
+  first copy stays). A match with no start time on either side is not certain. Each says why in its
+  reject note ("Automatic: …") and can be restored from the Rejected tab; everything less certain
+  stays a warning. An event happening today is never rejected for being past. The daily 04:15 sweep
+  still catches drafts that went past while waiting.
 - **Duplicate warning** at approval: same shade, start within ±90 min, venue within 300 m, similar title
   (Jaccard overlap ≥ 0.5 of the title words after lower-casing, removing accents and punctuation, and
   dropping filler words such as "live", "night", "the", "presents"). Compared with published events,
@@ -890,6 +898,17 @@ so they can be tuned. People mode opens at zoom 10, on the taste labels.
   `exceptions`, `queue`, `approve` with optional edits, `reject` with a reason, `duplicates`, types);
   venues `GET /venues/search`, `GET /venues/reverse` (Google users and admins) and the admin library
   `GET|POST|PATCH|DELETE /venues`.
+- **Group logos (Phase 39, owner).** A group can have a logo besides its emoji and colour: PNG, JPEG
+  or WebP (SVG is refused), at most 150 KB, centre-cropped and shrunk to 256 px WebP by the admin's
+  browser. It is **stored in the database** (collection `GroupLogo`, no S3, backed up with the
+  nightly database backup) and served publicly at `GET /groups/:slug/logo?v=<hash>` with a one-year
+  immutable cache (the hash changes with the image) and a sandbox policy; hidden groups serve
+  nothing. Groups and event summaries carry `logoHash`; the app shows the logo wherever the emoji
+  showed (group page, Catalogue chips and list, event page and rows) and falls back to the emoji.
+  Admin: `PUT|DELETE /groups/admin/:id/logo`. A group drafted from Instagram can take the
+  account's profile picture as its logo when the admin confirms (a ticked box when creating):
+  fetched then (the link expires) from Instagram's picture CDN only, over https, size-capped, and
+  shown publicly (this reverses Phase 33's admin-only rule for pictures the admin approves).
 ### 13.1 AI event drafts (Phase 31; Instagram watching Phase 32; group drafts Phase 33)
 
 Events are found in organisers' posts by AI and wait as **drafts** for the admin. **Nothing is ever
@@ -913,6 +932,11 @@ published without the admin** (owner, Phase 31).
   provider chain, so one key running out moves the read to the next provider; a post every provider
   failed on is read again at the next checks (3 tries in all, or by pasting it again), and a check
   stops as soon as every provider fails, leaving the remaining groups unread for the next run. Expired image links are fetched again when a draft is opened.
+- **Already-read posts are never read again (Phase 39 confirms and tightens).** Every post read is
+  logged by its id; a scan skips any logged post. Only a read that **failed** (up to 3 tries) or
+  **never finished** (still pending after 30 minutes, e.g. the server stopped mid-read) is tried
+  again. Admin → Instagram shows, per group, how many posts the last check skipped as already read
+  and how many drafts it rejected automatically.
 - **Reading.** The AI gets the caption and up to 4 images (`AI_MAX_IMAGES`; ~1,100 tokens each);
   a **line-up** carousel (more slides than that, and a caption with "this week", "schedule",
   "swipe", two or more weekdays or two or more dates) gets up to 12 (`AI_LINEUP_MAX_IMAGES`, Phase 34). It
@@ -1276,3 +1300,4 @@ Update this table at the end of every phase.
 | 38c | Done (merged into `v3`) | 2026-12-06 | Mobile pass: Day/Night moved to the account page on phones, top bar fits 360 px, Plans switch wraps, sheets stay above the keyboard. Branch `v3-phase-38c-mobile-pass` |
 | 38 | Done (merged into `v3`) | 2026-12-06 | Look pass: one panel header in the intro's style on every panel, lowercase titles from one copy file, neon-edged cards, mono labels, the shade editor's crate, clock by time of day, event-sign ellipsis, link tap areas. Branch `v3-phase-38-look-pass` |
 | 38d | Done (merged into `v3`) | 2026-12-07 | Admin "Add an event": Submit no longer throws on a new event; disabled buttons no longer show a wait cursor; Maps link lookup times out at 12 s. Branch `v3-phase-38d-admin-submit-fix` |
+| 39 | Done, awaiting owner review | 2026-12-11 | Drafts that are past or certain duplicates are rejected at once (restorable); group logos (stored in the database, uploaded in admin, shown everywhere the emoji was, Instagram picture suggested by the group draft helper); posts never re-read, stuck ones retried. Branch `v3-phase-39-drafts-logos` |

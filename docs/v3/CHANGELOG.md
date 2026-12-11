@@ -2,6 +2,14 @@
 
 Newest first. One section per phase.
 
+## Phase 39 — Cleaner drafts and group logos (2026-12-11)
+
+- **Drafts:** an AI draft whose date has passed, or that is clearly the same event as one already listed (same day, same venue, near-identical name, within 90 minutes), is rejected automatically, with the reason, and can be restored from the Rejected tab. Less certain duplicates still just carry a warning.
+- **Group logos:** add a logo to any group in Admin → Groups (also when adding one). It shows wherever the emoji did: group page, Catalogue, event page and rows; without one, the emoji stays.
+- **Drafting a group from Instagram** offers its profile picture as the logo; creating the group with the box ticked confirms it.
+- **Instagram scans** never read a post twice; a read that crashed halfway is now retried instead of staying stuck. Admin → Instagram shows how many posts were skipped and how many drafts were rejected automatically.
+- Also: the Catalogue's small heading no longer wraps beside its tabs.
+
 ## Phase 38d — Admin "Add an event" fix (2026-12-07)
 
 - Fixed: Submit did nothing on a new event in the admin form (a missing price-note field threw an error). Editing, approving and drafts were not affected.
